@@ -333,7 +333,7 @@ function NewsImage({ src, alt, category, fallbackUrl, previousUrl, className, ..
   );
 }
 
-// KATEGORİ VURGULU MODERN EDİTORYAL HABER KARTI
+// KATEGORİ VURGULU SADE EDİTORYAL HABER KARTI
 function NewsCard({
   news,
   onSelect,
@@ -353,76 +353,63 @@ function NewsCard({
     <article
       onClick={() => onSelect(news)}
       className={cn(
-        "bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] rounded-2xl transition-all duration-300 cursor-pointer group flex flex-col justify-between shadow-xl hover:-translate-y-1 relative overflow-hidden",
+        "bg-[#0B1220] border border-[#1E293B] hover:border-[#334155] rounded-2xl transition-all duration-200 cursor-pointer group flex flex-col justify-between shadow-lg hover:-translate-y-0.5 relative overflow-hidden",
         accent.borderClass
       )}
     >
-      {/* Category Accent Top Strip */}
-      <div className={cn("h-1 w-full bg-gradient-to-r", accent.topStripClass)} />
+      <div className={cn("h-0.5 w-full bg-gradient-to-r", accent.topStripClass)} />
 
-      <div className="p-5 flex flex-col justify-between flex-grow space-y-4">
+      <div className="p-4 sm:p-5 flex flex-col justify-between flex-grow space-y-3.5">
         <div className="space-y-3">
-          {/* Top Image & Overlay Badges */}
-          <div className="w-full aspect-video rounded-xl overflow-hidden relative border border-[#1E293B] bg-[#060913]">
+          {/* 16:9 Görsel + Tek Kategori Rozeti + Kaydet */}
+          <div className="w-full aspect-video rounded-xl overflow-hidden relative border border-[#1E293B] bg-[#070D19]">
             <NewsImage
               src={news.imageUrl}
               alt={news.title}
               category={news.category}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap pr-10">
-              <span className={cn("px-2.5 py-1 backdrop-blur-md text-[10px] font-extrabold rounded-lg uppercase tracking-wider shadow-md font-mono bg-[#060913]/85", accent.badgeClass)}>
-                {news.category}
-              </span>
-              {news.verifiedSource !== false && (
-                <span className="px-2 py-1 bg-[#060913]/85 backdrop-blur-md text-[#34D399] border border-[#10B981]/35 text-[9px] font-bold rounded-lg flex items-center gap-1 font-mono">
-                  <CheckCircle size={10} />
-                  Doğrulandı
-                </span>
-              )}
-            </div>
+            <span className={cn("absolute top-2.5 left-2.5 px-2.5 py-1 backdrop-blur-md text-[10px] font-bold rounded-lg uppercase tracking-wide shadow-sm bg-[#0B1220]/90", accent.badgeClass)}>
+              {getCleanCategoryBadge(news.category)}
+            </span>
             <button
               onClick={(e) => onToggleBookmark(news.id, e)}
               className={cn(
-                "absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all shadow-md border",
+                "absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all border",
                 bookmarked
                   ? "bg-[#2563EB] text-white border-[#38BDF8]/60"
-                  : "bg-[#060913]/75 text-[#CBD5E1] border-[#1E293B] hover:text-white"
+                  : "bg-[#0B1220]/80 text-[#CBD5E1] border-[#1E293B] hover:text-white"
               )}
               title="Yer İmlerine Ekle"
+              aria-label="Yer İmlerine Ekle"
             >
               <Bookmark size={14} />
             </button>
           </div>
 
-          {/* Subcategory + Read Time Meta */}
-          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#94A3B8]">
-            <span className="truncate max-w-[65%]">{news.subcategory || news.subCategory || 'Analiz'}</span>
-            <span className="flex items-center gap-1 shrink-0 text-[#CBD5E1] bg-[#111C33] border border-[#1E293B] px-2 py-0.5 rounded-md">
-              <Clock size={11} className={accent.textClass} />
-              {news.readTime || getDynamicReadTime(news)}
-            </span>
-          </div>
-
-          {/* Crisp Title */}
-          <h4 className="text-base sm:text-lg font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors leading-snug line-clamp-2">
+          {/* Başlık */}
+          <h4 className="text-[15px] sm:text-base font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors leading-snug line-clamp-2">
             {news.title}
           </h4>
 
-          {/* Body Excerpt */}
-          <p className="text-xs sm:text-sm text-[#CBD5E1] line-clamp-2 leading-relaxed font-sans">
+          {/* Kısa Spot */}
+          <p className="text-xs sm:text-[13px] text-[#CBD5E1] line-clamp-2 leading-relaxed">
             {news.excerpt}
           </p>
         </div>
 
-        {/* Footer & Clear Action Button */}
+        {/* Tarih / Okuma Süresi ve Tek Net Aksiyon */}
         <div className="pt-3 border-t border-[#1E293B] flex items-center justify-between gap-2 text-xs">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[#CBD5E1] font-semibold truncate">{news.author || 'WebdeHepSeeK Masası'}</span>
-            <span className="text-[10px] font-mono text-[#94A3B8]">{news.date}</span>
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[#94A3B8] min-w-0">
+            <span className="truncate">{news.date}</span>
+            <span className="text-[#334155]">•</span>
+            <span className="flex items-center gap-1 text-[#CBD5E1] shrink-0">
+              <Clock size={11} className={accent.textClass} />
+              {news.readTime || getDynamicReadTime(news)}
+            </span>
           </div>
-          <span className={cn("px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all flex items-center gap-1 shrink-0", accent.buttonClass)}>
-            <span>İncele</span>
+          <span className={cn("px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 shrink-0", accent.buttonClass)}>
+            <span>Haberi Oku</span>
             <ArrowRight size={12} />
           </span>
         </div>
@@ -447,120 +434,115 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
     if (isPaused || top5.length === 0) return;
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % top5.length);
-    }, 5000);
+    }, 5500);
     return () => clearInterval(interval);
   }, [isPaused, top5.length]);
 
   if (top5.length === 0) return null;
 
   const mainArticle = top5[activeIndex] || top5[0];
+  const mainAccent = getCategoryAccent(mainArticle.category);
 
   return (
-    <section className="space-y-4 my-4">
-      {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-[#2563EB]/30 pb-3">
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-[#2563EB] animate-pulse" />
-          <h3 className="text-lg font-serif font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <span>Günün Sıcak Manşetleri & Canlı Analizler</span>
-          </h3>
+    <section className="space-y-3.5">
+      {/* Sade Bölüm Başlığı */}
+      <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0" />
+          <h2 className="text-sm sm:text-base font-bold text-[#F8FAFC] tracking-tight truncate">
+            Günün Manşetleri
+          </h2>
         </div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#2563EB]">
-          <span className="hidden sm:inline bg-[#2563EB]/10 px-2.5 py-1 rounded border border-[#2563EB]/30">
-            {activeIndex + 1} / {top5.length} MANŞET
-          </span>
-        </div>
+        <span className="text-[11px] font-mono text-[#CBD5E1] bg-[#111A2E] px-2.5 py-0.5 rounded-md border border-[#1E293B] font-semibold shrink-0">
+          {activeIndex + 1} / {top5.length}
+        </span>
       </div>
 
-      {/* Grid: Left Main Big Slide (lg:col-span-7), Right Vertical 4 Headlines (lg:col-span-5) */}
+      {/* Grid: Sol Ana Manşet, Sağ 4 Öne Çıkan Başlık */}
       <div 
-        className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        {/* Left Main Hero Card */}
-        <div className="lg:col-span-7 bg-[#0D1526] border border-[#2563EB]/40 hover:border-[#2563EB] rounded-3xl overflow-hidden shadow-2xl relative group flex flex-col justify-between min-h-[420px] transition-all">
-          <div className="relative h-72 sm:h-80 overflow-hidden">
+        {/* Sol Ana Manşet Kartı */}
+        <div className="lg:col-span-7 bg-[#0B1220] border border-[#1E293B] hover:border-[#334155] rounded-2xl overflow-hidden shadow-xl relative group flex flex-col justify-between transition-all">
+          <div className="relative h-52 sm:h-72 overflow-hidden bg-[#070D19]">
             <NewsImage 
               src={mainArticle.imageUrl} 
               alt={mainArticle.title}
               category={mainArticle.category}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1526] via-[#0D1526]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220] via-[#0B1220]/25 to-transparent" />
             
-            {/* Badges & Bookmark */}
-            <div className="absolute top-4 left-4 flex items-center gap-2">
-              <span className="px-3 py-1 bg-[#2563EB] text-black text-xs font-black rounded-lg uppercase tracking-wider shadow-lg">
-                {getCleanCategoryBadge(mainArticle.category)}
-              </span>
-              <span className="px-2.5 py-1 bg-black/70 backdrop-blur-md text-[#2563EB] text-[10px] font-mono font-bold rounded-lg border border-[#2563EB]/30">
-                {getMasaImzasi(mainArticle.category)}
-              </span>
-            </div>
+            <span className={cn("absolute top-3 left-3 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold rounded-lg uppercase tracking-wide shadow-md bg-[#0B1220]/90 backdrop-blur-md", mainAccent.badgeClass)}>
+              {getCleanCategoryBadge(mainArticle.category)}
+            </span>
 
             <button 
               onClick={(e) => onToggleBookmark(mainArticle.id, e)}
               className={cn(
-                "absolute top-4 right-4 p-2.5 rounded-full backdrop-blur-md transition-all shadow-md",
-                bookmarkedIds.includes(mainArticle.id) ? "bg-[#2563EB] text-black" : "bg-black/60 text-white hover:text-[#2563EB]"
+                "absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all border",
+                bookmarkedIds.includes(mainArticle.id) ? "bg-[#2563EB] text-white border-[#38BDF8]/60" : "bg-[#0B1220]/80 text-[#F8FAFC] border-[#1E293B] hover:text-[#38BDF8]"
               )}
               title="Yer İmlerine Ekle"
+              aria-label="Yer İmlerine Ekle"
             >
-              <Bookmark size={16} />
+              <Bookmark size={15} />
             </button>
 
-            {/* Slide Navigation Buttons */}
             <button
               onClick={() => setActiveIndex((prev) => (prev - 1 + top5.length) % top5.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-[#2563EB] text-white hover:text-black transition-all border border-white/10 shadow-lg"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-[#0B1220]/80 hover:bg-[#2563EB] text-white transition-all border border-white/15"
               title="Önceki Manşet"
+              aria-label="Önceki Manşet"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={16} />
             </button>
             <button
               onClick={() => setActiveIndex((prev) => (prev + 1) % top5.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-[#2563EB] text-white hover:text-black transition-all border border-white/10 shadow-lg"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-[#0B1220]/80 hover:bg-[#2563EB] text-white transition-all border border-white/15"
               title="Sonraki Manşet"
+              aria-label="Sonraki Manşet"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={16} />
             </button>
           </div>
 
-          {/* Main Hero Card Text Body */}
           <div 
             onClick={() => onSelectArticle(mainArticle)}
-            className="p-6 space-y-3 cursor-pointer flex-grow flex flex-col justify-between"
+            className="p-4 sm:p-5 space-y-3 cursor-pointer flex-grow flex flex-col justify-between"
           >
             <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-white group-hover:text-[#2563EB] transition-colors leading-tight">
+              <h3 className="text-lg sm:text-2xl font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors leading-snug break-words">
                 {mainArticle.title}
-              </h2>
-              <p className="text-xs sm:text-sm text-zinc-300 line-clamp-2 leading-relaxed">
+              </h3>
+              <p className="text-xs sm:text-sm text-[#CBD5E1] line-clamp-2 leading-relaxed">
                 {mainArticle.excerpt}
               </p>
             </div>
 
-            <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-white truncate max-w-[140px]">{mainArticle.author}</span>
-                <span className="text-zinc-600">•</span>
-                <span className="text-[11px] font-mono text-zinc-400">{mainArticle.date}</span>
-                <span className="text-zinc-600">•</span>
-                <span className="px-1.5 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20 rounded text-[9px] font-mono font-bold shrink-0">{getDynamicReadTime(mainArticle)}</span>
+            <div className="pt-3 border-t border-[#1E293B] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-[11px] font-mono text-[#94A3B8]">
+                <span>{mainArticle.date}</span>
+                <span className="text-[#334155]">•</span>
+                <span className="text-[#CBD5E1] flex items-center gap-1">
+                  <Clock size={11} className="text-[#38BDF8]" />
+                  {getDynamicReadTime(mainArticle)}
+                </span>
               </div>
 
-              {/* Slider Dots/Numbers */}
               <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 {top5.map((_, idx) => (
                   <button
                     key={`dot-${idx}`}
                     onClick={() => setActiveIndex(idx)}
                     className={cn(
-                      "h-2 rounded-full transition-all",
-                      idx === activeIndex ? "bg-[#2563EB] w-6" : "bg-zinc-700 hover:bg-zinc-500 w-2"
+                      "h-1.5 rounded-full transition-all",
+                      idx === activeIndex ? "bg-[#38BDF8] w-5" : "bg-[#334155] hover:bg-[#64748B] w-1.5"
                     )}
                     title={`Manşet ${idx + 1}`}
+                    aria-label={`Manşet ${idx + 1}`}
                   />
                 ))}
               </div>
@@ -568,61 +550,57 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
           </div>
         </div>
 
-        {/* Right Column: 4 Hot Headlines (2, 3, 4, 5) */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+        {/* Sağ Sütun: 5 Manşet Listesi */}
+        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
           {top5.map((item, idx) => {
             const isActive = idx === activeIndex;
+            const itemAccent = getCategoryAccent(item.category);
             return (
               <div
                 key={`side-headline-${item.id}`}
-                onClick={() => {
-                  setActiveIndex(idx);
-                }}
+                onClick={() => setActiveIndex(idx)}
                 className={cn(
-                  "p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 group relative overflow-hidden",
+                  "p-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer flex items-center gap-3 group min-w-0",
                   isActive 
-                    ? "bg-[#1c1c24] border-[#2563EB] shadow-lg ring-1 ring-[#2563EB]/50" 
-                    : "bg-[#0D1526] border-zinc-800/80 hover:border-[#2563EB]/50 hover:bg-[#16161b]"
+                    ? "bg-[#111A2E] border-[#38BDF8]/70 shadow-md" 
+                    : "bg-[#0B1220] border-[#1E293B] hover:border-[#334155] hover:bg-[#111A2E]"
                 )}
               >
-                <div className="relative w-28 h-20 shrink-0 rounded-xl overflow-hidden border border-zinc-800">
+                <div className="relative w-20 h-16 sm:w-24 sm:h-[68px] shrink-0 rounded-lg overflow-hidden border border-[#1E293B] bg-[#070D19]">
                   <NewsImage 
                     src={item.imageUrl} 
                     alt={item.title} 
                     category={item.category}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <span className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 text-[#2563EB] font-mono text-[9px] font-bold rounded">
-                    #{idx + 1}
-                  </span>
                 </div>
 
                 <div className="space-y-1 flex-grow min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 bg-[#2563EB]/15 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-bold rounded uppercase truncate">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className={cn("px-1.5 py-0.5 text-[9px] font-bold rounded uppercase truncate", itemAccent.badgeClass)}>
                       {getCleanCategoryBadge(item.category)}
                     </span>
-                    <span className="text-[10px] text-zinc-500 font-mono shrink-0">{item.date}</span>
+                    <span className="text-[10px] text-[#94A3B8] font-mono shrink-0">{item.date}</span>
                   </div>
 
                   <h4 className={cn(
-                    "text-xs font-bold leading-snug line-clamp-2 transition-colors",
-                    isActive ? "text-[#2563EB]" : "text-white group-hover:text-[#2563EB]"
+                    "text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 transition-colors break-words",
+                    isActive ? "text-[#F8FAFC]" : "text-[#E2E8F0] group-hover:text-[#38BDF8]"
                   )}>
                     {item.title}
                   </h4>
 
-                  <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1">
-                    <span className="truncate max-w-[120px]">{item.author}</span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-[#94A3B8]">
+                    <span className="font-mono">{getDynamicReadTime(item)}</span>
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectArticle(item);
                       }}
-                      className="text-[#2563EB] hover:underline font-bold text-[10px] flex items-center gap-0.5"
+                      className="text-[#38BDF8] hover:text-[#7DD3FC] font-bold text-[11px] flex items-center gap-0.5 shrink-0"
                     >
                       <span>Oku</span>
-                      <ChevronRight size={10} />
+                      <ChevronRight size={11} />
                     </button>
                   </div>
                 </div>
@@ -713,7 +691,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
   if (layout === 'inline') {
     return (
       <div className="p-5 my-6 bg-[#060913] border border-[#2563EB]/40 rounded-xl space-y-4 shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 right-0 bg-[#2563EB] text-black font-mono font-bold px-3 py-0.5 text-[8px] uppercase tracking-widest shadow-sm">
+        <div className="absolute top-0 right-0 bg-[#2563EB] text-white font-mono font-bold px-3 py-0.5 text-[8px] uppercase tracking-widest shadow-sm">
           {customCta?.badge || "TIER 1 SPONSORLU TEKLİF"}
         </div>
         
@@ -733,8 +711,8 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
           />
           <div className="space-y-1.5 flex-grow">
             <div className="flex items-center gap-2">
-              <span className="text-[9px] font-mono text-[#2563EB] uppercase tracking-wider font-extrabold flex items-center gap-1">
-                <Sparkles size={11} className="text-[#2563EB]" />
+              <span className="text-[9px] font-mono text-[#38BDF8] uppercase tracking-wider font-extrabold flex items-center gap-1">
+                <Sparkles size={11} className="text-[#38BDF8]" />
                 SPONSORLU FİNANS & TEKNOLOJİ TEKLİFİ
               </span>
             </div>
@@ -753,7 +731,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
           </span>
           <button 
             onClick={handleCtaClick}
-            className="px-4 py-2 bg-[#2563EB] text-black text-[11px] font-extrabold rounded-lg hover:brightness-110 uppercase transition-all flex items-center gap-1.5 shrink-0 shadow-md"
+            className="px-4 py-2 bg-[#2563EB] text-white text-[11px] font-extrabold rounded-lg hover:brightness-110 uppercase transition-all flex items-center gap-1.5 shrink-0 shadow-md"
           >
             <span>{product.buttonText}</span>
             <ExternalLink size={11} />
@@ -766,11 +744,11 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
   return (
     <div className="p-4 bg-[#060913] border border-[#2563EB]/30 hover:border-[#2563EB] rounded-xl space-y-3.5 shadow-sm relative overflow-hidden transition-all duration-300">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-        <span className="text-[9px] font-mono text-[#2563EB] uppercase tracking-wider font-bold flex items-center gap-1">
+        <span className="text-[9px] font-mono text-[#38BDF8] uppercase tracking-wider font-bold flex items-center gap-1">
           <Sparkles size={10} />
           ÖNERİLEN FIRSAT
         </span>
-        <span className="text-[8px] font-mono text-[#2563EB] uppercase font-bold bg-[#2563EB]/10 px-1.5 py-0.5 rounded border border-[#2563EB]/20">Affiliate</span>
+        <span className="text-[8px] font-mono text-[#38BDF8] uppercase font-bold bg-[#2563EB]/10 px-1.5 py-0.5 rounded border border-[#2563EB]/20">Affiliate</span>
       </div>
 
       <img
@@ -796,7 +774,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
         </p>
         
         {product.discountNote && (
-          <div className="p-1.5 bg-[#2563EB]/10 border border-[#2563EB]/30 text-[#2563EB] text-[9px] font-mono font-bold rounded text-center">
+          <div className="p-1.5 bg-[#2563EB]/10 border border-[#2563EB]/30 text-[#38BDF8] text-[9px] font-mono font-bold rounded text-center">
             🎁 {product.discountNote}
           </div>
         )}
@@ -804,7 +782,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
 
       <button 
         onClick={handleCtaClick}
-        className="w-full py-2 bg-[#2563EB] text-black font-extrabold text-[10px] rounded-lg hover:brightness-110 shadow-sm transition-all uppercase flex items-center justify-center gap-1"
+        className="w-full py-2 bg-[#2563EB] text-white font-extrabold text-[10px] rounded-lg hover:brightness-110 shadow-sm transition-all uppercase flex items-center justify-center gap-1"
       >
         <span>{product.buttonText}</span>
         <ExternalLink size={10} />
@@ -852,12 +830,12 @@ function HotDealsWidget() {
     <div className="bg-[#0D1526] border border-[#2563EB]/35 rounded-2xl p-4 space-y-4 shadow-xl font-sans">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
         <div className="flex items-center gap-2">
-          <Zap size={18} className="text-[#2563EB] animate-pulse" />
+          <Zap size={18} className="text-[#38BDF8] animate-pulse" />
           <h3 className="font-serif font-bold text-white text-sm">
             🔥 Günün Fırsatları
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-[#2563EB] bg-[#2563EB]/15 border border-[#2563EB]/30 px-2 py-0.5 rounded font-extrabold uppercase">
+        <span className="text-[10px] font-mono text-[#38BDF8] bg-[#2563EB]/15 border border-[#2563EB]/30 px-2 py-0.5 rounded font-extrabold uppercase">
           DonanımHaber Radar
         </span>
       </div>
@@ -885,16 +863,16 @@ function HotDealsWidget() {
             <div className="space-y-1 flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[9px] font-mono text-zinc-400 truncate">{deal.category}</span>
-                <span className="text-[9px] font-mono font-extrabold text-black bg-[#2563EB] px-1.5 py-0.2 rounded shrink-0">
+                <span className="text-[9px] font-mono font-extrabold text-white bg-[#2563EB] px-1.5 py-0.5 rounded shrink-0">
                   {deal.discount}
                 </span>
               </div>
-              <h4 className="text-xs font-bold text-white truncate group-hover:text-[#2563EB] transition-colors">
+              <h4 className="text-xs font-bold text-white truncate group-hover:text-[#38BDF8] transition-colors">
                 {deal.title}
               </h4>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-zinc-500 line-through text-[10px] font-mono">{deal.oldPrice}</span>
-                <span className="text-[#2563EB] font-extrabold font-mono text-xs">{deal.newPrice}</span>
+                <span className="text-[#38BDF8] font-extrabold font-mono text-xs">{deal.newPrice}</span>
               </div>
             </div>
           </div>
@@ -904,7 +882,7 @@ function HotDealsWidget() {
       <div className="pt-2 border-t border-zinc-800 text-center">
         <button 
           onClick={() => window.open('https://webdehepseek.com/firsatlar', '_blank')}
-          className="w-full py-2 bg-[#2563EB] text-black text-xs font-extrabold rounded-xl hover:brightness-110 uppercase transition-all shadow-md flex items-center justify-center gap-1.5"
+          className="w-full py-2 bg-[#2563EB] text-white text-xs font-extrabold rounded-xl hover:brightness-110 uppercase transition-all shadow-md flex items-center justify-center gap-1.5"
         >
           <span>Fırsatı Yakala (Affiliate Radar)</span>
           <ExternalLink size={12} />
@@ -1035,36 +1013,36 @@ function SidebarCalculatorWidget() {
     <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-5 space-y-4 shadow-xl text-left font-sans">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
         <div className="flex items-center gap-2">
-          <Calculator size={16} className="text-[#2563EB]" />
+          <Calculator size={16} className="text-[#38BDF8]" />
           <h4 className="font-serif font-bold text-white text-xs uppercase tracking-wider">
             Finans & Getiri Hesaplayıcı
           </h4>
         </div>
-        <span className="text-[9px] font-mono text-[#2563EB] bg-[#2563EB]/10 px-1.5 py-0.5 rounded font-bold">PRO PLUS</span>
+        <span className="text-[9px] font-mono text-[#7DD3FC] bg-[#2563EB]/20 px-1.5 py-0.5 rounded font-bold">PRO PLUS</span>
       </div>
 
       <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-[#060913] rounded-lg border border-zinc-850 text-[10px]">
         <button 
           onClick={() => setCalcTab('profit_loss')}
-          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'profit_loss' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'profit_loss' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
         >
           Kâr/Zarar
         </button>
         <button 
           onClick={() => { setCalcTab('deposit'); setRate(45); setDuration(32); }}
-          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'deposit' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'deposit' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
         >
           Mevduat Getirisi
         </button>
         <button 
           onClick={() => setCalcTab('currency')}
-          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'currency' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'currency' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
         >
           Altın & Döviz
         </button>
         <button 
           onClick={() => setCalcTab('severance')}
-          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'severance' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+          className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'severance' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
         >
           Kıdem Tazminatı
         </button>
@@ -1265,11 +1243,11 @@ function SidebarCalculatorWidget() {
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-500">Altın (Gram):</span>
-                <strong className="text-[#2563EB]">{currencyResult.XAU.toFixed(3)} gr</strong>
+                <strong className="text-[#38BDF8]">{currencyResult.XAU.toFixed(3)} gr</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-500">Altın (Çeyrek):</span>
-                <strong className="text-[#2563EB]">{currencyResult.XAQ.toFixed(2)} Adet</strong>
+                <strong className="text-[#38BDF8]">{currencyResult.XAQ.toFixed(2)} Adet</strong>
               </div>
             </div>
           )}
@@ -1286,7 +1264,7 @@ function SidebarCalculatorWidget() {
               </div>
               <div className="flex justify-between border-t border-zinc-900 pt-1.5 text-xs">
                 <span className="text-zinc-400 font-bold">Net Kıdem Tazminatı:</span>
-                <strong className="text-[#2563EB] font-black">{severanceResult.netSeverance.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺</strong>
+                <strong className="text-[#38BDF8] font-black">{severanceResult.netSeverance.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺</strong>
               </div>
             </div>
           )}
@@ -1300,16 +1278,16 @@ function SidebarCalculatorWidget() {
           <div className="grid grid-cols-2 gap-2">
             <button 
               onClick={handleShareCalculation}
-              className="py-2 bg-zinc-900 border border-zinc-800 hover:border-[#2563EB]/50 text-zinc-300 hover:text-[#2563EB] font-bold text-[10px] uppercase rounded-xl transition-all flex items-center justify-center gap-1.5"
+              className="py-2 bg-zinc-900 border border-zinc-800 hover:border-[#2563EB]/50 text-zinc-300 hover:text-[#38BDF8] font-bold text-[10px] uppercase rounded-xl transition-all flex items-center justify-center gap-1.5"
             >
               <Copy size={11} />
               <span>Sonucu Kopyala</span>
             </button>
             <button 
               onClick={() => setIsEmbedModalOpen(true)}
-              className="py-2 bg-zinc-900 border border-zinc-800 hover:border-[#2563EB]/50 text-zinc-300 hover:text-[#2563EB] font-bold text-[10px] uppercase rounded-xl transition-all flex items-center justify-center gap-1.5"
+              className="py-2 bg-zinc-900 border border-zinc-800 hover:border-[#2563EB]/50 text-zinc-300 hover:text-[#38BDF8] font-bold text-[10px] uppercase rounded-xl transition-all flex items-center justify-center gap-1.5"
             >
-              <Code size={11} className="text-[#2563EB]" />
+              <Code size={11} className="text-[#38BDF8]" />
               <span>Sitene Ekle</span>
             </button>
           </div>
@@ -1338,14 +1316,14 @@ function StickyAnchorBanner({ isCookieConsentVisible }: { isCookieConsentVisible
   if (isDismissed || isCookieConsentVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#060913]/95 border-t border-[#2563EB]/30 shadow-2xl backdrop-blur-md px-3 py-2.5 transition-all">
+    <div className="hidden lg:block fixed bottom-0 left-0 right-0 z-30 bg-[#0D1526]/95 border-t border-[#1E293B] shadow-2xl backdrop-blur-md px-4 py-2.5 transition-all">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-hidden flex-1">
-          <span className="px-2 py-0.5 bg-[#2563EB] text-black text-[9px] font-extrabold rounded shrink-0 uppercase tracking-wider">
-            SPONSOR
+        <div className="flex items-center gap-2.5 overflow-hidden flex-1">
+          <span className="px-2 py-0.5 bg-[#059669] text-white text-[10px] font-extrabold rounded shrink-0 uppercase tracking-wider">
+            FIRSAT
           </span>
-          <p className="text-[11px] text-zinc-300 font-medium truncate font-sans">
-            WebdeHepSeeK ayrıcalıkları ile SaaS, Kripto ve Finans dünyasının en yeni fırsatlarını keşfedin.
+          <p className="text-xs text-[#E2E8F0] font-medium truncate font-sans">
+            WebdeHepSeeK ayrıcalıkları ile SaaS, AI, Kripto ve Finans dünyasının doğrulanmış fırsatlarını keşfedin.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -1356,14 +1334,14 @@ function StickyAnchorBanner({ isCookieConsentVisible }: { isCookieConsentVisible
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="px-3 py-1 bg-[#2563EB] text-white text-[10px] font-bold rounded-lg hover:bg-[#38BDF8] hover:text-[#060913] shrink-0 uppercase font-sans shadow-sm transition-colors"
+            className="px-3.5 py-1.5 bg-[#2563EB] text-white text-[11px] font-bold rounded-lg hover:bg-[#1D4ED8] shrink-0 uppercase font-sans shadow-sm transition-colors"
           >
             İncele
           </button>
           <button 
             onClick={() => setIsDismissed(true)}
-            className="p-1 text-zinc-400 hover:text-white rounded-full bg-zinc-800 shrink-0 transition-colors"
-            title="Reklamı Kapat"
+            className="p-1.5 text-[#CBD5E1] hover:text-white rounded-full bg-[#111C33] border border-[#1E293B] shrink-0 transition-colors"
+            title="Bandı Kapat"
           >
             <X size={14} />
           </button>
@@ -1422,7 +1400,6 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyBookmarks, setOnlyBookmarks] = useState(false);
-  const [isMobileAdBannerVisible, setIsMobileAdBannerVisible] = useState(true);
 
   // Coupon & Comparison Community Interaction Handlers
   const handleVoteCoupon = useCallback((couponId: string, voteType: 'worked' | 'failed') => {
@@ -1996,8 +1973,15 @@ export default function App() {
   // Legal Modal & Cookie Consent
   const [activeLegalModal, setActiveLegalModal] = useState<keyof typeof LEGAL_DOCUMENTS | null>(null);
   const [cookieConsentAccepted, setCookieConsentAccepted] = useState<boolean>(() => {
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem('whsk_cookie_consent') === 'accepted';
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('whsk_cookie_consent') === 'accepted') {
+        return true;
+      }
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('whsk_cookie_consent') === 'accepted') {
+        return true;
+      }
+    } catch {
+      // Ignore storage access errors
     }
     return false;
   });
@@ -2067,16 +2051,7 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Pro Plus: 4 seconds timer to show Native-like Browser Push Notification Opt-in bar
-  useEffect(() => {
-    const isActed = localStorage.getItem('whsk_push_acted');
-    if (!isActed) {
-      const timer = setTimeout(() => {
-        setShowPushBar(true);
-      }, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
+  // Keep push opt-in strictly user-initiated via the bell action (no intrusive auto-popup bar)
 
   // Fetch Live Rates API & External News & Comments Persistence
   useEffect(() => {
@@ -2427,10 +2402,19 @@ export default function App() {
   }, []);
 
   const handleAcceptCookies = () => {
-    localStorage.setItem('whsk_cookie_consent', 'accepted');
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('whsk_cookie_consent', 'accepted');
+      }
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('whsk_cookie_consent', 'accepted');
+      }
+    } catch {
+      // Ignore private browsing storage limits
+    }
     setCookieConsentAccepted(true);
     loadConsentGatedAnalytics(ga4Id || 'G-J8QMESNXY7');
-    showToast("Çerez politikası ve KVKK rızası onaylandı.");
+    showToast("Çerez tercihleriniz kaydedildi.");
   };
 
   // Dynamic URL Deep Linking & Browser History Sync (?haber=NEWS-01)
@@ -3139,8 +3123,8 @@ export default function App() {
 
   return (
     <div className={cn(
-      "min-h-screen flex flex-col transition-colors duration-300 font-sans antialiased selection:bg-[#2563EB] selection:text-black pb-16 sm:pb-0", 
-      isDarkMode ? "bg-[#060913] text-zinc-100" : "bg-zinc-50 text-zinc-900"
+      "min-h-screen flex flex-col transition-colors duration-300 font-sans antialiased selection:bg-[#2563EB] selection:text-white pb-16 lg:pb-0", 
+      isDarkMode ? "bg-[#070D19] text-[#F8FAFC]" : "bg-zinc-50 text-zinc-900"
     )}>
       
       {/* Toast Notification */}
@@ -3150,195 +3134,54 @@ export default function App() {
             initial={{ opacity: 0, y: -50, x: '-50%' }}
             animate={{ opacity: 1, y: 20, x: '-50%' }}
             exit={{ opacity: 0, y: -50, x: '-50%' }}
-            className="fixed top-0 left-1/2 z-50 bg-[#0D1526] border border-[#2563EB] text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 backdrop-blur-md"
+            className="fixed top-0 left-1/2 z-50 bg-[#111A2E] border border-[#38BDF8]/60 text-[#F8FAFC] text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-2.5 backdrop-blur-md"
           >
-            <Sparkles size={16} className="text-[#2563EB]" />
+            <Sparkles size={15} className="text-[#38BDF8] shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Pro Plus: Native Browser Push Notification Opt-in Bar */}
-      <AnimatePresence>
-        {showPushBar && (
-          <motion.div
-            initial={{ opacity: 0, y: -60 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -60 }}
-            className="sticky top-0 left-0 right-0 z-50 bg-[#0D1526]/95 border-b border-[#2563EB]/50 shadow-xl backdrop-blur-md px-4 py-3"
-          >
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-left font-sans">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#2563EB]/10 flex items-center justify-center border border-[#2563EB]/35 text-[#2563EB] shrink-0 animate-pulse">
-                  <Bell size={15} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-white font-serif">⚡ Son Dakika Finans ve Teknoloji Gelişmelerini Kaçırmayın!</h4>
-                  <p className="text-[10px] text-zinc-400">Anlık piyasa kırılmaları ve otonom PR raporlarından anında haberdar olmak için izin verin.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
-                <button
-                  onClick={() => {
-                    localStorage.setItem('whsk_push_acted', 'dismissed');
-                    setShowPushBar(false);
-                    showToast("Bildirim daveti daha sonra gösterilmek üzere kapatıldı.");
-                  }}
-                  className="px-3 py-1.5 bg-[#060913] border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white text-[10px] font-bold rounded-xl transition-all"
-                >
-                  Daha Sonra
-                </button>
-                <button
-                  onClick={() => {
-                    localStorage.setItem('whsk_push_acted', 'accepted');
-                    setShowPushBar(false);
-                    if ('Notification' in window) {
-                      Notification.requestPermission().then((permission) => {
-                        if (permission === 'granted') {
-                          showToast("⚡ Bildirim aboneliğiniz başarıyla aktif edildi!");
-                        } else {
-                          showToast("Bildirim izni onaylanmadı veya engellendi.");
-                        }
-                      });
-                    } else {
-                      showToast("⚡ Bildirim aboneliğiniz sanal olarak aktif edildi!");
-                    }
-                  }}
-                  className="px-4 py-1.5 bg-[#2563EB] hover:brightness-110 text-black text-[10px] font-extrabold uppercase rounded-xl transition-all whitespace-nowrap"
-                >
-                  Bildirimleri Aç
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* TOP CURRENCY & ASSET TICKER BAR */}
-      <div className="bg-[#060913] text-[#2563EB] py-2 border-b border-[#2563EB]/20 overflow-hidden text-[11px] font-mono">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-3 shrink-0 text-[#2563EB] font-bold uppercase text-[10px] tracking-wider">
-            <div className="flex items-center gap-1 text-[#2563EB]">
-              <TrendingUp size={13} />
-              <span>PİYASA BÜLTENİ:</span>
-            </div>
-            <div className="hidden lg:flex items-center gap-1.5 bg-[#0D1526] border border-[#2563EB]/40 px-2 py-0.5 rounded-full text-[#2563EB] text-[9px]">
-              <span>Korku & Açgözlülük:</span>
-              <strong className="text-emerald-400 font-bold">{liveFearGreed}/100 Boğa</strong>
-            </div>
-          </div>
-          <div className="flex items-center gap-8 overflow-x-auto no-scrollbar scroll-smooth whitespace-nowrap py-0.5">
+      {/* Desktop-Only Slim Utility Bar (Markets + Live Status — hidden on mobile for clean compact header) */}
+      <div className="hidden lg:block bg-[#070D19] border-b border-[#1E293B] py-1.5 text-[11px] font-mono">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar whitespace-nowrap">
             {liveRates.map((curr) => (
-              <div key={curr.symbol} className="flex items-center gap-2 shrink-0">
-                <span className="text-zinc-400 font-medium">{curr.label}:</span>
-                <strong className="text-[#2563EB] font-extrabold tracking-wide">{curr.value}</strong>
+              <div key={curr.symbol} className="flex items-center gap-1.5 shrink-0">
+                <span className="text-[#94A3B8]">{curr.label}</span>
+                <strong className="text-[#F8FAFC] font-bold">{curr.value}</strong>
                 <span className={cn(
-                  "font-bold text-[10px] px-1.5 py-0.5 rounded border",
-                  curr.isPositive ? "text-emerald-400 bg-emerald-950/60 border-emerald-500/30" : "text-rose-400 bg-rose-950/60 border-rose-500/30"
+                  "font-bold text-[10px]",
+                  curr.isPositive ? "text-[#34D399]" : "text-rose-400"
                 )}>{curr.change}</span>
               </div>
             ))}
           </div>
-        </div>
-      </div>
 
-      {/* Top Ticker Marquee Header */}
-      <div className="bg-[#060913] text-[#2563EB] py-2.5 border-b border-[#2563EB]/30 overflow-hidden text-xs">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-4 overflow-hidden flex-grow">
-            <div className="flex items-center gap-2 bg-[#2563EB] text-black text-[10px] font-extrabold px-3 py-1 rounded tracking-widest shrink-0 uppercase shadow-md">
-              <Radio size={12} className="animate-pulse" />
-              <span>CANLI AKIŞ</span>
-            </div>
-            
-            <div className="overflow-hidden w-full relative flex items-center">
-              <div className="animate-marquee whitespace-nowrap font-mono text-xs flex items-center gap-12 text-[#2563EB]">
-                {/* Loop items rendered twice for seamless animation without gaps */}
-                {[
-                  { icon: TrendingUp, label: "BIST 100 & Finans:", text: "Borsa İstanbul 10,845 Seviyesiyle Yıllık Zirveyi Yeniledi." },
-                  { icon: Zap, label: "Kripto Varlıklar:", text: "Bitcoin $152,000 Sınırını Aştı, ETF Fonlarına Rekor Nakit Girişi." },
-                  { icon: Sparkles, label: "Yapay Zeka & Teknoloji:", text: "Yeni Nesil Otonom AI Modellerinde Akıl Yürütme Kapasitesi Rekor Seviyede." },
-                  { icon: Shield, label: "Siber Güvenlik:", text: "Küresel Finans Ağları Post-Kuantum Şifreleme Protokollerine Geçiyor." },
-                  // Duplicated set for infinite loop
-                  { icon: TrendingUp, label: "BIST 100 & Finans:", text: "Borsa İstanbul 10,845 Seviyesiyle Yıllık Zirveyi Yeniledi." },
-                  { icon: Zap, label: "Kripto Varlıklar:", text: "Bitcoin $152,000 Sınırını Aştı, ETF Fonlarına Rekor Nakit Girişi." },
-                  { icon: Sparkles, label: "Yapay Zeka & Teknoloji:", text: "Yeni Nesil Otonom AI Modellerinde Akıl Yürütme Kapasitesi Rekor Seviyede." },
-                  { icon: Shield, label: "Siber Güvenlik:", text: "Küresel Finans Ağları Post-Kuantum Şifreleme Protokollerine Geçiyor." }
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 shrink-0">
-                    <item.icon size={13} className="text-[#2563EB] shrink-0" />
-                    <strong className="text-[#2563EB] font-bold">{item.label}</strong>
-                    <span className="text-zinc-200 font-medium">{item.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Sync Status Indicator ("Canlı Veri Senkronize" / "Önbellek Akışı Aktif") */}
           <div className={cn(
-            "flex items-center gap-2 px-3 py-1 rounded-full shrink-0 text-[10px] font-mono font-bold border",
-            syncMode === 'live'
-              ? "bg-[#10B981]/15 border-[#10B981]/40 text-[#34D399]"
-              : "bg-[#111C33] border-[#38BDF8]/35 text-[#38BDF8]"
+            "flex items-center gap-1.5 shrink-0 text-[10px] font-semibold",
+            syncMode === 'live' ? "text-[#34D399]" : "text-[#7DD3FC]"
           )}>
             <span className={cn(
-              "w-2 h-2 rounded-full animate-pulse",
-              syncMode === 'live' ? "bg-[#10B981]" : "bg-[#38BDF8]"
+              "w-1.5 h-1.5 rounded-full",
+              syncMode === 'live' ? "bg-[#34D399]" : "bg-[#38BDF8]"
             )} />
-            <span>{syncMode === 'live' ? 'Canlı Veri Senkronize' : 'Önbellek Akışı Aktif'}</span>
+            <span>{syncMode === 'live' ? 'Canlı Veri' : 'Hızlı Akış'}</span>
           </div>
         </div>
       </div>
 
-      {/* Dynamic Trending Categories Top Bar ("🔥 Bu Hafta En Çok Okunanlar") */}
-      <div className="bg-[#0D1526] border-b border-[#2563EB]/20 py-2 px-4 shadow-inner">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5">
-            <span className="flex items-center gap-1.5 px-3 py-1 bg-[#2563EB] text-black font-extrabold rounded-lg text-[11px] tracking-wide uppercase shadow-sm shrink-0">
-              <Flame size={14} className="text-amber-950 animate-bounce" />
-              <span>BU HAFTA EN ÇOK OKUNANLAR</span>
-            </span>
-            <span className="text-zinc-400 text-[11px] font-mono hidden sm:inline">
-              (Anlık Ziyaretçi İlgi Ağırlaştırması)
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            {top3TrendingCategories.map(([catName, count], idx) => (
-              <button
-                key={catName}
-                onClick={() => {
-                  setSelectedCategory(catName);
-                  setSelectedSubcategory(null);
-                  setActiveTab('news');
-                  trackCategoryClick(catName);
-                  showToast(`${catName} kategorisi öne çıkarıldı.`);
-                }}
-                className="flex items-center gap-2 px-3 py-1 bg-[#060913] border border-[#2563EB]/35 hover:border-[#2563EB] text-zinc-200 hover:text-white rounded-xl text-[11px] font-semibold transition-all group shrink-0 shadow-sm"
-              >
-                <span className="w-4 h-4 rounded-full bg-[#2563EB] text-black font-extrabold flex items-center justify-center text-[10px]">
-                  {idx + 1}
-                </span>
-                <span className="group-hover:text-[#2563EB] transition-colors">{catName}</span>
-                <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-[#2563EB]/15 text-[#2563EB] rounded-md border border-[#2563EB]/25 group-hover:bg-[#2563EB] group-hover:text-black transition-colors">
-                  {count} İlgilenim
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      {/* CLEAN EDITORIAL STICKY HEADER */}
       <header className={cn(
         "sticky top-0 z-40 border-b backdrop-blur-xl transition-all",
-        isDarkMode ? "bg-[#060913]/90 border-[#2563EB]/25" : "bg-white/90 border-zinc-200"
+        isDarkMode ? "bg-[#0B1220]/95 border-[#1E293B]" : "bg-white/95 border-zinc-200"
       )}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-14 sm:h-16 items-center gap-2">
             
-            {/* Logo */}
+            {/* Brand Logo */}
             <div 
-              className="flex items-center gap-3 cursor-pointer group" 
+              className="flex items-center gap-2.5 cursor-pointer group min-w-0" 
               onClick={() => {
                 setSelectedCategory(null);
                 setSelectedSubcategory(null);
@@ -3346,21 +3189,18 @@ export default function App() {
                 setActiveTab('news');
               }}
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-[#0D1526] to-[#27272A] rounded-xl flex items-center justify-center border border-[#2563EB]/50 shadow-md group-hover:border-[#2563EB] transition-all">
-                <span className="gold-gradient-text font-serif font-black text-2xl italic">W</span>
+              <div className="w-8 h-8 sm:w-9 sm:h-9 bg-[#111A2E] rounded-lg flex items-center justify-center border border-[#38BDF8]/40 group-hover:border-[#38BDF8] transition-all shrink-0">
+                <span className="gold-gradient-text font-serif font-black text-lg sm:text-xl italic">W</span>
               </div>
-              <div>
-                <h1 className="text-2xl font-serif font-bold tracking-tight flex items-center gap-1">
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-xl font-serif font-bold tracking-tight flex items-center gap-0.5 text-[#F8FAFC] truncate">
                   WebdeHep<span className="gold-gradient-text">SeeK</span>
                 </h1>
-                <p className="text-[9px] uppercase tracking-widest font-mono text-[#2563EB]">
-                  Teknoloji & Finans Haber Portalı
-                </p>
               </div>
             </div>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-1">
+            {/* Clean Desktop Primary Links */}
+            <nav className="hidden lg:flex items-center gap-1">
               <button
                 onClick={() => {
                   setSelectedCategory(null);
@@ -3369,14 +3209,13 @@ export default function App() {
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
                   (activeTab === 'news' && !selectedCategory && !onlyBookmarks)
-                    ? "bg-[#111C33] text-[#38BDF8] border border-[#38BDF8]/50 shadow-sm font-bold"
-                    : "text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#111C33]"
+                    ? "bg-[#111A2E] text-[#7DD3FC] border border-[#38BDF8]/40 font-bold"
+                    : "text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#111A2E]"
                 )}
               >
-                <Radio size={14} className={activeTab === 'news' && !selectedCategory ? "text-[#38BDF8]" : "opacity-70"} />
-                <span>Gündem</span>
+                Gündem
               </button>
 
               <button
@@ -3387,14 +3226,13 @@ export default function App() {
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
                   selectedCategory === 'Canlı Kuponlar'
-                    ? "bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/50 shadow-sm font-bold"
-                    : "text-[#CBD5E1] hover:text-[#34D399] hover:bg-[#111C33]"
+                    ? "bg-[#059669]/25 text-[#6EE7B7] border border-[#34D399]/40 font-bold"
+                    : "text-[#CBD5E1] hover:text-[#6EE7B7] hover:bg-[#111A2E]"
                 )}
               >
-                <Gift size={14} className="text-[#10B981]" />
-                <span>Canlı Kuponlar</span>
+                Kuponlar
               </button>
 
               <button
@@ -3405,74 +3243,28 @@ export default function App() {
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
                   selectedCategory === 'Kıyaslamalar'
-                    ? "bg-[#F59E0B]/20 text-[#FBBF24] border border-[#F59E0B]/50 shadow-sm font-bold"
-                    : "text-[#CBD5E1] hover:text-[#FBBF24] hover:bg-[#111C33]"
+                    ? "bg-[#D97706]/25 text-[#FDE68A] border border-[#FBBF24]/40 font-bold"
+                    : "text-[#CBD5E1] hover:text-[#FDE68A] hover:bg-[#111A2E]"
                 )}
               >
-                <Scale size={14} className="text-[#F59E0B]" />
-                <span>X vs Y</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setSelectedCategory('Yapay Zeka & Ajanlar');
-                  setSelectedSubcategory(null);
-                  setOnlyBookmarks(false);
-                  setActiveTab('news');
-                }}
-                className={cn(
-                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
-                  selectedCategory === 'Yapay Zeka & Ajanlar'
-                    ? "bg-[#6366F1]/20 text-[#C084FC] border border-[#A855F7]/50 shadow-sm font-bold"
-                    : "text-[#CBD5E1] hover:text-[#C084FC] hover:bg-[#111C33]"
-                )}
-              >
-                <Sparkles size={14} className="text-[#A855F7]" />
-                <span>Yapay Zeka</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setSelectedCategory('Finans & Ekonomi');
-                  setSelectedSubcategory(null);
-                  setOnlyBookmarks(false);
-                  setActiveTab('news');
-                }}
-                className={cn(
-                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
-                  selectedCategory === 'Finans & Ekonomi'
-                    ? "bg-[#14B8A6]/20 text-[#2DD4BF] border border-[#14B8A6]/50 shadow-sm font-bold"
-                    : "text-[#CBD5E1] hover:text-[#2DD4BF] hover:bg-[#111C33]"
-                )}
-              >
-                <TrendingUp size={14} className="text-[#14B8A6]" />
-                <span>Finans</span>
+                Kıyaslamalar
               </button>
 
               <button
                 onClick={() => setIsPressReleaseModalOpen(true)}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:text-[#38BDF8] hover:bg-[#111C33] transition-all flex items-center gap-1.5 shrink-0"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#111A2E] transition-all"
               >
-                <Send size={13} className="text-[#38BDF8]" />
-                <span>Basın Bülteni</span>
-              </button>
-
-              <button
-                onClick={() => setIsLeadGenModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#34D399] border border-[#10B981]/35 bg-[#10B981]/10 hover:bg-[#10B981]/20 transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
-              >
-                <Building2 size={13} className="text-[#10B981]" />
-                <span>Teklif Al</span>
+                Basın Bülteni
               </button>
             </nav>
 
-            {/* Actions */}
-            <div className="flex items-center gap-3">
-              {/* Search Bar */}
+            {/* Right Utility Controls */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Desktop Search */}
               <div className="relative hidden md:flex items-center">
-                <Search size={14} className="absolute left-3 text-zinc-400 pointer-events-none" />
+                <Search size={14} className="absolute left-3 text-[#94A3B8] pointer-events-none" />
                 <input 
                   type="text" 
                   value={searchQuery} 
@@ -3480,82 +3272,56 @@ export default function App() {
                     setSearchQuery(e.target.value);
                     if (e.target.value) setActiveTab('news');
                   }} 
-                  placeholder="Haberlerde ara..." 
-                  className="pl-9 pr-3 py-1.5 bg-[#0D1526] border border-zinc-800 focus:border-[#2563EB] text-xs text-white rounded-xl focus:outline-none w-36 xl:w-52 transition-all placeholder:text-zinc-500 font-sans" 
+                  placeholder="Haber veya araç ara..." 
+                  className="pl-8 pr-3 py-1.5 bg-[#111A2E] border border-[#1E293B] focus:border-[#38BDF8] text-xs text-[#F8FAFC] rounded-lg focus:outline-none w-44 xl:w-56 transition-all placeholder:text-[#94A3B8]" 
                 />
                 {searchQuery && (
                   <button 
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 text-zinc-400 hover:text-white p-0.5"
+                    className="absolute right-2 text-[#94A3B8] hover:text-white p-0.5"
+                    aria-label="Aramayı Temizle"
                   >
                     <X size={12} />
                   </button>
                 )}
               </div>
 
-              {/* Manager & Reader Profile Badge */}
               <button
                 onClick={() => setIsProfileModalOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#2563EB] text-black hover:brightness-110 transition-all shadow-md"
-                title="Yönetici & Okur Profili"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#111A2E] border border-[#1E293B] hover:border-[#38BDF8] text-[#F8FAFC] transition-all"
+                title="Profil"
+                aria-label="Profil"
               >
-                <User size={15} className="text-black shrink-0" />
-                <span className="hidden sm:inline font-bold">Yönetici</span>
-                <span className="text-[9px] bg-black/20 text-black px-1.5 py-0.5 rounded font-mono font-bold hidden md:inline">
-                  Doğrulanmış
-                </span>
-              </button>
-
-              {/* Web Push Subscription Button */}
-              <button
-                onClick={handleTogglePush}
-                className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shadow-sm shrink-0",
-                  isPushSubscribed
-                    ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-400 font-extrabold"
-                    : "bg-[#0D1526] border-zinc-800 text-zinc-300 hover:text-white hover:border-[#2563EB]"
-                )}
-                title="Web Push Bildirim Aboneliği"
-              >
-                <Bell size={14} className={isPushSubscribed ? "text-emerald-400 animate-pulse" : "text-[#2563EB]"} />
-                <span className="hidden xl:inline">{isPushSubscribed ? "Bildirimler Açık" : "BİLDİRİMLERİ AÇ"}</span>
-              </button>
-
-              <button 
-                onClick={() => {
-                  const next = language === 'TR' ? 'EN' : 'TR';
-                  setLanguage(next);
-                  showToast(`Dil değiştirildi: ${next}`);
-                }}
-                className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-[#2563EB]/30 hover:bg-[#2563EB]/10 transition-colors"
-              >
-                <Globe size={13} className="text-[#2563EB]" />
-                <span>{language}</span>
+                <User size={14} className="text-[#38BDF8] shrink-0" />
+                <span className="hidden sm:inline">Hesap</span>
               </button>
 
               <button 
                 onClick={() => {
                   setIsDarkMode(!isDarkMode);
-                  showToast(isDarkMode ? "Açık Lüks Tema Aktif" : "Obsidian Gold Koyu Tema Aktif");
+                  showToast(isDarkMode ? "Açık Tema Aktif" : "Koyu Tema Aktif");
                 }}
-                className="p-2 rounded-xl border border-zinc-700/50 hover:border-[#2563EB] transition-all text-[#2563EB]"
+                className="hidden sm:flex p-2 rounded-lg border border-[#1E293B] bg-[#111A2E] hover:border-[#38BDF8] transition-all text-[#FBBF24]"
+                title="Tema Değiştir"
+                aria-label="Tema Değiştir"
               >
-                {isDarkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-zinc-700" />}
+                {isDarkMode ? <Sun size={15} className="text-[#FBBF24]" /> : <Moon size={15} className="text-[#CBD5E1]" />}
               </button>
 
               <button 
-                className="p-2 text-zinc-300 hover:text-white lg:hidden" 
+                className="p-2 text-[#F8FAFC] bg-[#111A2E] border border-[#1E293B] hover:border-[#38BDF8] rounded-lg lg:hidden" 
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label="Menüyü Aç"
               >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
             </div>
           </div>
         </div>
 
-        {/* 10 KATEGORİ & MODÜL YATAY NAVİGASYON ÇUBUĞU (RENK KODLU PILL TABS) */}
-        <div className="border-t border-[#1E293B] bg-[#060913]/95 py-3 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
+        {/* TEK SATIR YATAY KAYDIRILABİLİR ANA KATEGORİ ŞERİDİ */}
+        <div className="border-t border-[#1E293B]/80 bg-[#0B1220] py-2 px-3 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth">
             <button
               onClick={() => {
                 setSelectedCategory(null);
@@ -3564,14 +3330,13 @@ export default function App() {
                 setActiveTab('news');
               }}
               className={cn(
-                "px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
+                "px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 border",
                 (!selectedCategory && !onlyBookmarks && activeTab === 'news')
-                  ? "bg-[#2563EB] text-white border-[#38BDF8]/60 shadow-lg shadow-[#2563EB]/25 font-extrabold"
-                  : "bg-[#0D1526] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
+                  ? "bg-[#2563EB] text-white border-[#38BDF8]/70 shadow-sm font-bold"
+                  : "bg-[#111A2E] text-[#E2E8F0] border-[#1E293B] hover:border-[#334155] hover:text-white"
               )}
             >
-              <span>🔥</span>
-              <span>Tümü</span>
+              Tümü
             </button>
 
             {PLATFORM_TABS.map((tab) => {
@@ -3588,39 +3353,33 @@ export default function App() {
                     trackCategoryClick(tab.name);
                   }}
                   className={cn(
-                    "px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
+                    "px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 border",
                     isSelected
-                      ? cn(tabAccent.activeTabClass, "font-extrabold")
-                      : "bg-[#0D1526] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
+                      ? cn(tabAccent.activeTabClass, "font-bold")
+                      : "bg-[#111A2E] text-[#E2E8F0] border-[#1E293B] hover:border-[#334155] hover:text-white"
                   )}
                 >
-                  <span>{tab.icon}</span>
-                  <span>{tab.shortLabel}</span>
+                  {tab.shortLabel}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 2. KADEME: DİNAMİK ALT KATEGORİ ÇUBUĞU (PILL TABS) */}
+        {/* 2. KADEME: SADE ALT KATEGORİ ŞERİDİ (SADECE KATEGORİ SEÇİLİ İKEN) */}
         {selectedCategory && (LEVEL_2_SUBCATEGORIES[selectedCategory] || []).length > 0 && (
-          <div className="border-t border-[#1E293B] bg-[#0D1526]/95 py-2.5 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-              <span className={cn("text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1", activeAccent.textClass)}>
-                <Sliders size={12} />
-                Alt Konular:
-              </span>
-
+          <div className="border-t border-[#1E293B]/70 bg-[#0E1729] py-1.5 px-3 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
               <button
                 onClick={() => setSelectedSubcategory(null)}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
+                  "px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap transition-all shrink-0 border",
                   !selectedSubcategory
                     ? activeAccent.activeTabClass
-                    : "bg-[#111C33] text-[#94A3B8] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
+                    : "bg-[#111A2E] text-[#CBD5E1] border-[#1E293B] hover:text-white"
                 )}
               >
-                <span>Tümü</span>
+                Tümü
               </button>
 
               {(LEVEL_2_SUBCATEGORIES[selectedCategory] || []).map(sub => {
@@ -3630,157 +3389,170 @@ export default function App() {
                     key={sub}
                     onClick={() => setSelectedSubcategory(isSubSelected ? null : sub)}
                     className={cn(
-                      "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
+                      "px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-all shrink-0 border",
                       isSubSelected
                         ? activeAccent.activeTabClass
-                        : "bg-[#111C33] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
+                        : "bg-[#111A2E] text-[#CBD5E1] border-[#1E293B] hover:text-white"
                     )}
                   >
-                    <span>{sub}</span>
+                    {sub}
                   </button>
                 );
               })}
             </div>
           </div>
         )}
-
-          {/* TAG CLOUD HORIZONTAL ARCHIVE BAR */}
-          <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-900/80 mt-2">
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
-              <Tag size={10} className="text-[#2563EB]" />
-              Etiketler:
-            </span>
-            {selectedTag && (
-              <button 
-                onClick={() => setSelectedTag(null)}
-                className="px-2 py-0.5 bg-[#2563EB] text-black text-[10px] font-bold rounded flex items-center gap-1 shrink-0"
-              >
-                <span>#{selectedTag}</span>
-                <X size={10} />
-              </button>
-            )}
-            {TAG_CLOUD.map(tag => (
-              <button
-                key={tag}
-                onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                className={cn(
-                  "px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap shrink-0 transition-colors",
-                  selectedTag === tag ? "bg-[#2563EB] text-black font-bold" : "bg-zinc-900 text-zinc-400 hover:text-[#2563EB]"
-                )}
-              >
-                #{tag}
-              </button>
-            ))}
-          </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Sade Mobil Menü */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#0D1526] border-b border-[#2563EB]/30 p-4 space-y-2 z-30"
+            className="lg:hidden bg-[#0B1220] border-b border-[#1E293B] p-4 space-y-4 z-30 shadow-2xl"
           >
-            {[
-              { id: 'news', label: 'Haber Akışı', icon: Newspaper },
-              { id: 'nav', label: 'Kategoriler (180 Alt Başlık)', icon: LayoutGrid },
-              { id: 'analytics', label: 'Google Analitik Konsolu', icon: BarChart2, isAdmin: true },
-              { id: 'system', label: 'Sistem Metrikleri', icon: Shield, isAdmin: true },
-              { id: 'ai', label: 'AI Analiz & Sınıflandırma', icon: Zap },
-              { id: 'wp', label: 'WordPress Export', icon: FileJson, isAdmin: true },
-              { id: 'legal', label: 'Kurumsal & Yasal Metinler', icon: Scale }
-            ].filter(item => !item.isAdmin || showAdminTabs).map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  if (item.id === 'news') {
+            {/* Mobil Arama */}
+            <div className="flex items-center gap-2 bg-[#111A2E] border border-[#1E293B] focus-within:border-[#38BDF8] rounded-xl px-3 py-2">
+              <Search size={15} className="text-[#94A3B8] shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (e.target.value) setActiveTab('news');
+                }}
+                placeholder="Haber, araç veya kupon ara..."
+                className="bg-transparent text-xs text-[#F8FAFC] placeholder:text-[#94A3B8] outline-none w-full"
+              />
+              {searchQuery && (
+                <button onClick={() => setSearchQuery('')} className="text-[#94A3B8] hover:text-white">
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#94A3B8]">
+                Kategoriler
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
                     setSelectedCategory(null);
                     setSelectedSubcategory(null);
-                  }
-                  setActiveTab(item.id as any);
+                    setOnlyBookmarks(false);
+                    setActiveTab('news');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={cn(
+                    "px-3 py-2 rounded-lg text-xs font-semibold text-left border transition-all truncate",
+                    activeTab === 'news' && !selectedCategory
+                      ? "bg-[#2563EB] text-white border-[#38BDF8]/70 font-bold"
+                      : "bg-[#111A2E] text-[#F8FAFC] border-[#1E293B]"
+                  )}
+                >
+                  Tümü
+                </button>
+                {PLATFORM_TABS.map(tab => {
+                  const isSelected = activeTab === 'news' && selectedCategory === tab.name;
+                  const tabAccent = getCategoryAccent(tab.name);
+                  return (
+                    <button
+                      key={`mob-${tab.id}`}
+                      onClick={() => {
+                        setSelectedCategory(tab.name);
+                        setSelectedSubcategory(null);
+                        setOnlyBookmarks(false);
+                        setActiveTab('news');
+                        trackCategoryClick(tab.name);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className={cn(
+                        "px-3 py-2 rounded-lg text-xs font-semibold text-left border transition-all truncate",
+                        isSelected
+                          ? cn(tabAccent.activeTabClass, "font-bold")
+                          : "bg-[#111A2E] text-[#F8FAFC] border-[#1E293B]"
+                      )}
+                    >
+                      {tab.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#1E293B] grid grid-cols-2 gap-2">
+              <button
+                onClick={() => {
+                  setIsPressReleaseModalOpen(true);
                   setIsMobileMenuOpen(false);
                 }}
-                className={cn(
-                  "w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between",
-                  activeTab === item.id 
-                    ? "bg-[#2563EB] text-black font-bold" 
-                    : "text-zinc-300 hover:bg-zinc-800"
-                )}
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#111A2E] text-[#CBD5E1] border border-[#1E293B] hover:text-white text-center"
               >
-                <div className="flex items-center gap-2">
-                  <item.icon size={16} />
-                  <span>{item.label}</span>
-                </div>
-                <ChevronRight size={14} />
+                Basın Bülteni
               </button>
-            ))}
+              <button
+                onClick={() => {
+                  setActiveTab('legal');
+                  setIsMobileMenuOpen(false);
+                }}
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#111A2E] text-[#CBD5E1] border border-[#1E293B] hover:text-white text-center"
+              >
+                Künye & Yasal
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Main Content Area */}
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-12">
+      <main className="flex-grow max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 w-full space-y-8">
         
-        {/* TAB 1: ELEGANT HORIZONTAL JOURNALISTIC SLIDERS & BENTOS */}
+        {/* TAB 1: EDİTORYAL HABER AKIŞI */}
         {activeTab === 'news' && (
-          <div className="space-y-12">
+          <div className="space-y-7 sm:space-y-9">
             
-            {/* SEARCH / CATEGORY HERO HEADER BAR WITH SYNC STATUS */}
-            <div className="bg-[#0D1526] border border-[#1E293B] rounded-2xl overflow-hidden shadow-xl">
-              <div className={cn("h-1 w-full bg-gradient-to-r", activeAccent.topStripClass)} />
-              <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className={cn("px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold", activeAccent.badgeClass)}>
-                      {selectedCategory ? activeAccent.label : 'WEBDEHEPSEEK CANLI PORTAL'}
-                    </span>
-                    <span className={cn(
-                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold border",
-                      syncMode === 'live'
-                        ? "bg-[#10B981]/15 border-[#10B981]/35 text-[#34D399]"
-                        : "bg-[#111C33] border-[#38BDF8]/30 text-[#38BDF8]"
-                    )}>
-                      <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse", syncMode === 'live' ? "bg-[#10B981]" : "bg-[#38BDF8]")} />
-                      {syncMode === 'live' ? 'Canlı Veri Senkronize' : 'Önbellek Akışı Aktif'}
-                    </span>
+            {/* SADE KATEGORİ BAŞLIĞI (Yalnızca kategori / yer imi / arama aktifken) */}
+            {(selectedCategory || onlyBookmarks || searchQuery) && (
+              <div className="bg-[#0B1220] border border-[#1E293B] rounded-2xl overflow-hidden shadow-md">
+                <div className={cn("h-0.5 w-full bg-gradient-to-r", activeAccent.topStripClass)} />
+                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-lg sm:text-2xl font-bold text-[#F8FAFC] leading-tight">
+                        {onlyBookmarks
+                          ? "Kaydedilen Haberler"
+                          : (selectedSubcategory || selectedCategory || `"${searchQuery}" Arama Sonuçları`)}
+                      </h2>
+                      <span className={cn("text-[11px] font-mono font-bold px-2 py-0.5 rounded-md", activeAccent.badgeClass)}>
+                        {filteredNews.length} İçerik
+                      </span>
+                    </div>
+                    {selectedCategory && !onlyBookmarks && (
+                      <p className="text-xs text-[#94A3B8] max-w-2xl leading-relaxed">
+                        {PLATFORM_TABS.find(t => t.name === selectedCategory)?.description}
+                      </p>
+                    )}
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <span>
-                      {onlyBookmarks
-                        ? "Yer İmlerine Eklenen Haberler"
-                        : (selectedSubcategory || (selectedCategory ? `${selectedCategory}` : "Günün Öne Çıkan Gelişmeleri, Kuponları & Kıyaslamaları"))}
-                    </span>
-                  </h2>
-                  {selectedCategory && (
-                    <p className="text-xs text-[#94A3B8] max-w-2xl">
-                      {PLATFORM_TABS.find(t => t.name === selectedCategory)?.description ||
-                        `${selectedCategory} kategorisinde doğrulanmış rehberler, canlı fırsatlar ve kıyaslamalar.`}
-                    </p>
-                  )}
-                </div>
 
-                {/* Search input */}
-                <div className="flex items-center gap-2 bg-[#111C33] border border-[#1E293B] focus-within:border-[#38BDF8] rounded-xl px-4 py-2.5 w-full sm:w-72 transition-all">
-                  <Search size={16} className="text-[#38BDF8]" />
-                  <input 
-                    type="text" 
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="İçerik, araç veya kupon ara..." 
-                    className="bg-transparent border-none focus:ring-0 text-xs w-full text-[#F8FAFC] placeholder:text-[#94A3B8] outline-none"
-                  />
-                  {searchQuery && (
-                    <button onClick={() => setSearchQuery('')} className="text-[#94A3B8] hover:text-[#F8FAFC]">
-                      <X size={14} />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setSelectedSubcategory(null);
+                      setOnlyBookmarks(false);
+                      setSearchQuery('');
+                    }}
+                    className="text-xs font-semibold text-[#7DD3FC] hover:text-white bg-[#111A2E] border border-[#1E293B] px-3 py-1.5 rounded-lg self-start sm:self-auto shrink-0 transition-colors"
+                  >
+                    ← Tüm Haberler
+                  </button>
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* DEDICATED FULL MODULES FOR CANLI KUPONLAR & KIYASLAMALAR TABS */}
+            {/* KUPONLAR SEKMESİ: DOĞRUDAN CANLI KUPON AKIŞI */}
             {selectedCategory === 'Canlı Kuponlar' && !onlyBookmarks && (
               <LiveCouponsSection
                 coupons={liveCoupons}
@@ -3794,6 +3566,7 @@ export default function App() {
               />
             )}
 
+            {/* KIYASLAMALAR SEKMESİ: DOĞRUDAN X vs Y KARAR MOTORU */}
             {selectedCategory === 'Kıyaslamalar' && !onlyBookmarks && (
               <ComparisonEngine
                 presets={comparisonPresets}
@@ -3803,30 +3576,30 @@ export default function App() {
               />
             )}
 
-            {/* EMPTY STATE ONLY FOR EMPTY BOOKMARKS OR UNMATCHED SEARCH */}
+            {/* BOŞ SONUÇ DURUMU */}
             {filteredNews.length === 0 ? (
-              <div className="bg-[#0D1526] border border-[#1E293B] rounded-2xl p-10 text-center space-y-4 my-6 shadow-xl">
-                <div className="w-14 h-14 bg-[#111C33] border border-[#38BDF8]/40 text-[#38BDF8] rounded-2xl flex items-center justify-center mx-auto">
-                  <Newspaper size={28} />
+              <div className="bg-[#0B1220] border border-[#1E293B] rounded-2xl p-8 sm:p-10 text-center space-y-4">
+                <div className="w-12 h-12 bg-[#111A2E] border border-[#38BDF8]/35 text-[#38BDF8] rounded-xl flex items-center justify-center mx-auto">
+                  <Newspaper size={24} />
                 </div>
-                <h3 className="text-lg font-bold text-[#F8FAFC]">
-                  {onlyBookmarks ? "Yer İmlerinizde Henüz İçerik Yok" : "Arama Terimiyle Eşleşen Kayıt Bulunamadı"}
+                <h3 className="text-base sm:text-lg font-bold text-[#F8FAFC]">
+                  {onlyBookmarks ? "Henüz Kaydedilmiş Haber Yok" : "Arama Sonucu Bulunamadı"}
                 </h3>
                 <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
                   {onlyBookmarks
-                    ? "Kartların sağ üstündeki kaydet ikonuna tıklayarak makaleleri yer imlerinize ekleyebilirsiniz."
-                    : "Farklı bir anahtar kelime deneyebilir veya tüm doğrulanmış akışa dönebilirsiniz."}
+                    ? "Haber kartlarının sağ üstündeki kaydet ikonuna tıklayarak içerikleri listenize ekleyebilirsiniz."
+                    : "Farklı bir anahtar kelime deneyebilir veya tüm haber akışına dönebilirsiniz."}
                 </p>
                 <button 
                   onClick={() => { setSearchQuery(''); setSelectedCategory(null); setSelectedSubcategory(null); setOnlyBookmarks(false); }}
                   className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold rounded-xl"
                 >
-                  Tüm Akışa Dön
+                  Tüm Haberlere Dön
                 </button>
               </div>
             ) : (
               <>
-                {/* SECTION 1: HERO SLIDER ON HOME */}
+                {/* ANA SAYFA MANŞET ALANI */}
                 {!selectedCategory && !searchQuery && !onlyBookmarks && (
                   <HeroHeadlineSection 
                     newsList={filteredNews}
@@ -3837,56 +3610,26 @@ export default function App() {
                   />
                 )}
 
-                {/* FEATURED COMPARISON BOX ON EVERY TAB (Except when full ComparisonEngine is already shown) */}
-                {selectedCategory !== 'Kıyaslamalar' && !onlyBookmarks && (
-                  <FeaturedComparisonBox
-                    preset={featuredComparisonForTab}
-                    onOpenFullComparison={handleOpenFullComparison}
-                    onVoteComparison={handleVoteComparison}
-                    onShowToast={showToast}
-                  />
-                )}
-
-                {/* CATEGORY-MATCHED ACTIVE COUPONS STRIP ON EVERY TAB (Except when full LiveCouponsSection is already shown) */}
-                {selectedCategory !== 'Canlı Kuponlar' && !onlyBookmarks && (
-                  <LiveCouponsSection
-                    coupons={liveCoupons}
-                    activeCategory={selectedCategory}
-                    compact
-                    onVoteCoupon={handleVoteCoupon}
-                    onShowToast={showToast}
-                    onOpenSubmitDeal={() => {
-                      setSelectedCategory('Canlı Kuponlar');
-                      setSelectedSubcategory(null);
-                    }}
-                  />
-                )}
-
-                {/* GOOGLE ADSENSE HORIZONTAL BANNER (CLS-SAFE) */}
-                <div className="my-4">
-                  <AdSenseSlot format="horizontal" />
-                </div>
-
-                {/* SECTION 3: TWO-COLUMN MAIN LAYOUT (GUARANTEED 6+ CARDS & SIDEBAR WIDGETS) */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Left Column (Guaranteed 6+ Populated Content Cards) */}
-                  <div className="lg:col-span-2 space-y-6">
-                    <section className="space-y-5">
-                      <div className="border-b border-[#1E293B] pb-3 flex items-center justify-between gap-2">
-                        <h3 className="text-base sm:text-lg font-bold text-[#F8FAFC] flex items-center gap-2">
-                          <Newspaper size={18} className={activeAccent.textClass} />
+                {/* İKİ SÜTUNLU ANA EDİTORYAL AKIŞ (HABERLER + KATEGORİYE UYGUN KUPON & KIYASLAMA) */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
+                  {/* Sol 2 Sütun: Sade Haber Kartları */}
+                  <div className="lg:col-span-2 space-y-5">
+                    <section className="space-y-4">
+                      <div className="border-b border-[#1E293B] pb-2.5 flex items-center justify-between gap-2">
+                        <h3 className="text-sm sm:text-base font-bold text-[#F8FAFC] flex items-center gap-2">
+                          <Newspaper size={17} className={activeAccent.textClass} />
                           <span>
                             {selectedCategory
-                              ? `${selectedCategory} — Doğrulanmış İçerikler (${Math.max(6, filteredNews.length)})`
-                              : "Tüm Kategorilerden Öne Çıkan Analiz ve Rehberler"}
+                              ? `${selectedCategory} Haberleri`
+                              : "Güncel Haberler ve Analizler"}
                           </span>
                         </h3>
-                        <span className={cn("text-[10px] font-mono font-bold px-2 py-0.5 rounded-md", activeAccent.badgeClass)}>
-                          {filteredNews.length} Yayın
+                        <span className="text-[11px] font-mono text-[#94A3B8]">
+                          {filteredNews.length} haber
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                         {filteredNews.slice(0, selectedCategory ? 12 : 10).map((news) => (
                           <NewsCard
                             key={`grid-${news.id}`}
@@ -3901,184 +3644,115 @@ export default function App() {
                     </section>
                   </div>
 
-                  {/* Right Column (Sidebar Widgets) */}
-                  <div className="space-y-6">
-                    {/* LIVE VERIFIED COUPON HUB WIDGET */}
-                    <CouponHubCard
-                      coupons={categoryCoupons}
-                      title={selectedCategory ? `${selectedCategory} Kuponları` : 'Canlı Doğrulanmış Kuponlar'}
-                      onShowToast={showToast}
-                      onVoteCoupon={handleVoteCoupon}
-                      onViewAllCoupons={() => {
-                        setSelectedCategory('Canlı Kuponlar');
-                        setSelectedSubcategory(null);
-                        setOnlyBookmarks(false);
-                        if (typeof window !== 'undefined') window.scrollTo({ top: 180, behavior: 'smooth' });
-                      }}
-                    />
+                  {/* Sağ 1 Sütun: Kategoriyle İlgili Sade Kuponlar & Öne Çıkan Kıyaslama */}
+                  <div className="space-y-5">
+                    {selectedCategory !== 'Canlı Kuponlar' && (
+                      <CouponHubCard
+                        coupons={categoryCoupons.slice(0, 3)}
+                        title={selectedCategory ? `${selectedCategory} Kuponları` : 'Aktif İndirim Kuponları'}
+                        onShowToast={showToast}
+                        onVoteCoupon={handleVoteCoupon}
+                        onViewAllCoupons={() => {
+                          setSelectedCategory('Canlı Kuponlar');
+                          setSelectedSubcategory(null);
+                          setOnlyBookmarks(false);
+                          if (typeof window !== 'undefined') window.scrollTo({ top: 120, behavior: 'smooth' });
+                        }}
+                      />
+                    )}
 
-                    {/* GOOGLE ADSENSE SIDEBAR BANNER (CLS-SAFE) */}
-                    <AdSenseSlot format="sidebar" />
-
-                    {/* HOT DEALS WIDGET */}
-                    <HotDealsWidget />
-
-                    {/* INTERACTIVE FINANCE CALCULATOR WIDGET */}
-                    <SidebarCalculatorWidget />
-
-                    {/* AFFILIATE RECOMMENDATION CARD */}
-                    <AffiliateCtaCard layout="sidebar" customCta={selectedNewsArticle?.affiliateCta} />
+                    {selectedCategory !== 'Kıyaslamalar' && !onlyBookmarks && (
+                      <FeaturedComparisonBox
+                        preset={featuredComparisonForTab}
+                        onOpenFullComparison={handleOpenFullComparison}
+                        onVoteComparison={handleVoteComparison}
+                        onShowToast={showToast}
+                      />
+                    )}
                   </div>
                 </div>
 
-                {/* MINUTE-BY-MINUTE LIVE BLOGGING SECTION */}
-                <section className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4 my-8">
-                  <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Radio size={18} className="text-[#2563EB] animate-pulse" />
-                      <h3 className="font-serif font-bold text-white text-base uppercase tracking-wider">
-                        Dakika Dakika Canlı Takip & Anlık Borsa Gelişmeleri
-                      </h3>
-                    </div>
-                    <span className="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold rounded-full">
-                      Canlı Akış Aktif
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {LIVE_BLOG_ENTRIES.map(entry => (
-                      <div key={entry.id} className="p-3 bg-[#060913] border border-zinc-800 rounded-xl flex items-start gap-3">
-                        <span className="px-2 py-0.5 bg-[#2563EB] text-black font-mono font-bold text-[10px] rounded shrink-0">
-                          {entry.time}
-                        </span>
-                        <div className="space-y-1">
+                {/* ANA SAYFA ALT BÖLÜMLERİ (Kategori seçiliyken kalabalık yapmaz) */}
+                {!selectedCategory && !searchQuery && !onlyBookmarks && (
+                  <>
+                    {/* Günün Anketi & Bülten (Sade 2'li Bento) */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+                      <section className="bg-[#0B1220] border border-[#1E293B] rounded-2xl p-5 space-y-4">
+                        <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-white">{entry.title}</h4>
-                            {entry.badge && (
-                              <span className="text-[9px] bg-zinc-800 text-[#2563EB] px-1.5 py-0.2 rounded font-mono">
-                                {entry.badge}
-                              </span>
-                            )}
+                            <Vote size={17} className="text-[#38BDF8]" />
+                            <h3 className="font-bold text-[#F8FAFC] text-sm">Okur Anketi</h3>
                           </div>
-                          <p className="text-xs text-zinc-400">{entry.content}</p>
+                          <span className="text-[11px] font-mono text-[#CBD5E1] bg-[#111A2E] border border-[#1E293B] px-2 py-0.5 rounded-md">
+                            {totalPollVotes.toLocaleString()} oy
+                          </span>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
 
-                {/* RECENTLY VIEWED HISTORY SECTION */}
-                {recentlyViewedNews.length > 0 && (
-                  <section className="space-y-3 my-8">
-                    <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
-                      <Clock size={16} className="text-[#2563EB]" />
-                      <h4 className="text-sm font-serif font-bold text-white uppercase tracking-wider">
-                        Son Göz Atılan Haberler ({recentlyViewedNews.length})
-                      </h4>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3">
-                      {recentlyViewedNews.map(item => (
-                        <div 
-                          key={`rec-${item.id}`}
-                          onClick={() => handleSelectArticle(item)}
-                          className="bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] p-2.5 rounded-xl cursor-pointer space-y-2 transition-all group"
-                        >
-                          <div className="relative w-full h-20 rounded-lg overflow-hidden border border-zinc-800">
-                            <NewsImage src={item.imageUrl} alt={item.title} category={item.category} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <span className="absolute top-1 left-1 px-1.5 py-0.5 bg-black/80 backdrop-blur-md text-[#2563EB] border border-[#2563EB]/30 text-[8px] font-bold rounded uppercase tracking-wider">
-                              {getCleanCategoryBadge(item.category)}
-                            </span>
-                          </div>
-                          <h5 className="text-[11px] font-semibold text-zinc-100 group-hover:text-[#2563EB] line-clamp-2 leading-snug transition-colors">{item.title}</h5>
+                        <p className="text-sm font-semibold text-[#F8FAFC] leading-snug">
+                          {pollData.question}
+                        </p>
+
+                        <div className="space-y-2">
+                          {pollData.options.map((opt) => {
+                            const pct = totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
+                            const isSelected = pollVotedOption === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                onClick={() => handleVote(opt.id)}
+                                className={cn(
+                                  "w-full text-left p-2.5 rounded-xl border text-xs transition-all relative overflow-hidden flex items-center justify-between gap-2",
+                                  isSelected ? "bg-[#2563EB]/20 border-[#38BDF8] text-[#F8FAFC]" : "bg-[#111A2E] border-[#1E293B] hover:border-[#334155] text-[#CBD5E1]"
+                                )}
+                              >
+                                {pollVotedOption && (
+                                  <div 
+                                    className="absolute left-0 top-0 bottom-0 bg-[#2563EB]/20 transition-all duration-500" 
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                )}
+                                <span className="relative z-10 font-medium truncate">{opt.label}</span>
+                                {pollVotedOption && (
+                                  <span className="relative z-10 font-mono font-bold text-[#7DD3FC] shrink-0">%{pct}</span>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
-                      ))}
+                      </section>
+
+                      {/* Son Okunanlar veya Teknik Sözlük */}
+                      <section className="bg-[#0B1220] border border-[#1E293B] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2 border-b border-[#1E293B] pb-3">
+                            <HelpCircle size={17} className="text-[#A5B4FC]" />
+                            <h3 className="font-bold text-[#F8FAFC] text-sm">Teknoloji & AI Sözlüğü</h3>
+                          </div>
+                          <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                            Haberlerde geçen temel teknik kavramların kısa özetlerini görmek için terimlere tıklayın:
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {GLOSSARY_TERMS.map((gt) => (
+                              <button
+                                key={gt.term}
+                                onClick={() => setActiveGlossaryTerm(gt)}
+                                className="px-2.5 py-1.5 bg-[#111A2E] border border-[#1E293B] hover:border-[#818CF8] text-[#C7D2FE] rounded-lg text-xs font-mono font-semibold transition-all"
+                              >
+                                {gt.term}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </section>
                     </div>
-                  </section>
+                  </>
                 )}
               </>
             )}
 
-            {/* DAILY POLL WIDGET & GLOSSARY BENTO ROW */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 my-8">
-              {/* DAILY POLL WIDGET */}
-              <section className="col-span-1 lg:col-span-2 bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Vote size={20} className="text-[#2563EB]" />
-                    <h3 className="font-serif font-bold text-white text-base">
-                      Günün Anketi & Kamuoyu Araştırması
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded">
-                    {totalPollVotes.toLocaleString()} Katılım
-                  </span>
-                </div>
-
-                <p className="text-sm font-bold text-white leading-snug">
-                  {pollData.question}
-                </p>
-
-                <div className="space-y-2.5 pt-2">
-                  {pollData.options.map((opt) => {
-                    const pct = totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
-                    const isSelected = pollVotedOption === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        onClick={() => handleVote(opt.id)}
-                        className={cn(
-                          "w-full text-left p-3 rounded-2xl border text-xs transition-all relative overflow-hidden flex items-center justify-between",
-                          isSelected ? "bg-[#2563EB]/20 border-[#2563EB] text-white" : "bg-[#060913] border-zinc-800 hover:border-zinc-700 text-zinc-300"
-                        )}
-                      >
-                        {/* Vote progress fill bar */}
-                        {pollVotedOption && (
-                          <div 
-                            className="absolute left-0 top-0 bottom-0 bg-[#2563EB]/15 transition-all duration-700" 
-                            style={{ width: `${pct}%` }}
-                          />
-                        )}
-                        <span className="relative z-10 font-medium truncate max-w-[80%]">{opt.label}</span>
-                        {pollVotedOption && (
-                          <span className="relative z-10 font-mono font-bold text-[#2563EB]">{pct}%</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* GLOSSARY TOOLTIPS BENTO */}
-              <section className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 mb-3">
-                    <HelpCircle size={18} className="text-[#2563EB]" />
-                    <h3 className="font-serif font-bold text-white text-base">Teknik Sözlük & Kavramlar</h3>
-                  </div>
-                  <p className="text-xs text-zinc-400 leading-relaxed mb-4">
-                    Makalelerde geçen teknik terimlerin anlamlarını öğrenmek için üzerine tıklayabilirsiniz:
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {GLOSSARY_TERMS.map((gt) => (
-                      <button
-                        key={gt.term}
-                        onClick={() => setActiveGlossaryTerm(gt)}
-                        className="px-3 py-1.5 bg-[#060913] border border-zinc-700 hover:border-[#2563EB] text-[#2563EB] rounded-xl text-xs font-mono font-bold transition-all"
-                      >
-                        {gt.term}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#1E293B] text-[11px] text-[#94A3B8] font-mono">
-                  WebdeHepSeeK Teknoloji & Finans Sözlüğü v2026
-                </div>
-              </section>
-            </div>
-
-            {/* NEWSLETTER CAPTURE SECTION */}
-            <section className="bg-gradient-to-r from-[#0D1526] via-[#111C33] to-[#0D1526] border border-[#1E293B] rounded-2xl p-8 shadow-2xl relative overflow-hidden my-8">
+            {/* SADE HAFTALIK BÜLTEN (Yalnızca ana sayfada gösterilir) */}
+            {!selectedCategory && !searchQuery && !onlyBookmarks && (
+            <section className="bg-[#0B1220] border border-[#1E293B] rounded-2xl p-5 sm:p-7 shadow-lg relative overflow-hidden">
               <div className="max-w-3xl mx-auto text-center space-y-4">
                 <span className="px-3 py-1 bg-[#6366F1]/20 border border-[#A855F7]/40 text-[#C084FC] text-[10px] font-extrabold rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
                   <Mail size={12} />
@@ -4092,34 +3766,34 @@ export default function App() {
                 </p>
 
                 {/* Interest preference badges */}
-                <div className="flex items-center justify-center gap-2.5 pt-1.5 pb-1">
+                <div className="flex items-center justify-center gap-2 pt-1 pb-1 flex-wrap">
                   <button 
                     type="button"
                     onClick={() => setSelectedNewsletterInterest('finans')}
                     className={cn(
-                      "px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5",
+                      "px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all",
                       selectedNewsletterInterest === 'finans' 
-                        ? "bg-[#2563EB]/20 border-[#2563EB] text-[#2563EB] scale-102" 
-                        : "bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+                        ? "bg-[#2563EB]/25 border-[#38BDF8] text-[#7DD3FC]" 
+                        : "bg-[#111A2E] border-[#1E293B] text-[#CBD5E1] hover:text-white"
                     )}
                   >
-                    <span>📈 Finans & Piyasa</span>
+                    Finans & Piyasa
                   </button>
                   <button 
                     type="button"
                     onClick={() => setSelectedNewsletterInterest('ai')}
                     className={cn(
-                      "px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5",
+                      "px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all",
                       selectedNewsletterInterest === 'ai' 
-                        ? "bg-[#2563EB]/20 border-[#2563EB] text-[#2563EB] scale-102" 
-                        : "bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+                        ? "bg-[#4F46E5]/25 border-[#818CF8] text-[#C7D2FE]" 
+                        : "bg-[#111A2E] border-[#1E293B] text-[#CBD5E1] hover:text-white"
                     )}
                   >
-                    <span>🤖 Yapay Zeka & AI</span>
+                    Yapay Zeka & AI
                   </button>
                 </div>
 
-                <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-1">
+                <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto pt-1">
                   <input 
                     type="email" 
                     required
@@ -4127,17 +3801,17 @@ export default function App() {
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="E-posta adresinizi girin..." 
-                    className="w-full bg-[#060913] border border-zinc-700 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#2563EB] transition-all disabled:opacity-50"
+                    className="w-full bg-[#111A2E] border border-[#1E293B] rounded-xl px-4 py-2.5 text-xs text-[#F8FAFC] placeholder:text-[#94A3B8] outline-none focus:border-[#38BDF8] transition-all disabled:opacity-50"
                   />
                   <button 
                     type="submit"
                     disabled={isNewsletterSubmitting}
-                    className="w-full sm:w-auto px-6 py-3 bg-[#2563EB] text-black font-extrabold text-xs uppercase rounded-xl hover:brightness-110 shrink-0 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
+                    className="w-full sm:w-auto px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs rounded-xl shrink-0 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
                   >
                     {isNewsletterSubmitting ? (
                       <>
-                        <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        <span>Abone Olunuyor...</span>
+                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Kaydediliyor...</span>
                       </>
                     ) : (
                       <span>Abone Ol</span>
@@ -4146,6 +3820,7 @@ export default function App() {
                 </form>
               </div>
             </section>
+            )}
 
             {/* ULUSLARARASI HABER AJANSI STANDARTLARINDA TAM EKRAN HABER OKUMA SAYFASI */}
             <AnimatePresence>
@@ -4184,9 +3859,9 @@ export default function App() {
                         {/* ← Tüm Haberler Butonu */}
                         <button 
                           onClick={handleCloseArticle}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0D1526] border border-zinc-700 hover:border-[#2563EB] hover:text-[#2563EB] text-zinc-200 text-xs font-bold rounded-xl transition-all shadow-md group"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0D1526] border border-zinc-700 hover:border-[#2563EB] hover:text-[#38BDF8] text-zinc-200 text-xs font-bold rounded-xl transition-all shadow-md group"
                         >
-                          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform text-[#2563EB]" />
+                          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform text-[#38BDF8]" />
                           <span>← Tüm Haberler</span>
                         </button>
 
@@ -4195,21 +3870,21 @@ export default function App() {
                           <div className="flex items-center gap-1 bg-[#0D1526] border border-zinc-800 rounded-xl p-1 text-xs font-mono">
                             <button 
                               onClick={() => changeArticleFontSize('sm')}
-                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'sm' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'sm' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
                               title="Küçük Metin"
                             >
                               A-
                             </button>
                             <button 
                               onClick={() => changeArticleFontSize('md')}
-                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'md' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'md' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
                               title="Normal Metin"
                             >
                               A
                             </button>
                             <button 
                               onClick={() => changeArticleFontSize('lg')}
-                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'lg' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+                              className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'lg' ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
                               title="Büyük Metin"
                             >
                               A+
@@ -4218,7 +3893,7 @@ export default function App() {
 
                           <button 
                             onClick={() => handleCopy(selectedNewsArticle.canonicalUrl || 'https://webdehepseek.com', "Makale bağlantısı")}
-                            className="p-2 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] text-zinc-300 hover:text-[#2563EB] rounded-xl transition-all"
+                            className="p-2 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] text-zinc-300 hover:text-[#38BDF8] rounded-xl transition-all"
                             title="Bağlantıyı Kopyala"
                           >
                             <Share2 size={16} />
@@ -4240,7 +3915,7 @@ export default function App() {
                           setSelectedCategory(null);
                           setSelectedSubcategory(null);
                         }}
-                        className="hover:text-[#2563EB] transition-colors"
+                        className="hover:text-[#38BDF8] transition-colors"
                       >
                         Ana Sayfa
                       </button>
@@ -4252,12 +3927,12 @@ export default function App() {
                           setSelectedCategory(cat);
                           setSelectedSubcategory(null);
                         }}
-                        className="hover:text-[#2563EB] transition-colors"
+                        className="hover:text-[#38BDF8] transition-colors"
                       >
                         {selectedNewsArticle.category}
                       </button>
                       <ChevronRight size={10} className="text-zinc-600" />
-                      <span className="text-[#2563EB] font-semibold truncate max-w-xs sm:max-w-md">
+                      <span className="text-[#38BDF8] font-semibold truncate max-w-xs sm:max-w-md">
                         {selectedNewsArticle.subcategory}
                       </span>
                     </nav>
@@ -4266,14 +3941,14 @@ export default function App() {
                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-zinc-800/60">
                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-400 font-mono">
                          {/* Tek Sade Kategori Rozeti */}
-                         <span className="px-2.5 py-1 bg-[#2563EB] text-black text-[10px] font-black rounded-md tracking-wider uppercase">
+                         <span className="px-2.5 py-1 bg-[#2563EB] text-white text-[10px] font-black rounded-md tracking-wider uppercase">
                            {getCleanCategoryBadge(selectedNewsArticle.category)}
                          </span>
                          <span>•</span>
                          {/* Tarih & Okuma Süresi */}
                          <span>{selectedNewsArticle.date}</span>
                          <span>•</span>
-                         <span className="text-[#2563EB] font-semibold">{currentArticleReadTime} okuma</span>
+                         <span className="text-[#38BDF8] font-semibold">{currentArticleReadTime} okuma</span>
                          <span>•</span>
                          {/* Kurumsal Masa İmzası */}
                          <span className="text-zinc-500 font-bold italic">{getMasaImzasi(selectedNewsArticle.category)}</span>
@@ -4281,7 +3956,7 @@ export default function App() {
 
                        <button 
                          onClick={() => setIsAiSummaryExpanded(!isAiSummaryExpanded)}
-                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB]/15 border border-[#2563EB]/50 text-[#2563EB] hover:bg-[#2563EB] hover:text-black text-xs font-extrabold rounded-xl transition-all shadow-sm self-start sm:self-auto"
+                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2563EB]/15 border border-[#2563EB]/50 text-[#38BDF8] hover:bg-[#2563EB] hover:text-white text-xs font-extrabold rounded-xl transition-all shadow-sm self-start sm:self-auto"
                        >
                          <Sparkles size={14} />
                          <span>{isAiSummaryExpanded ? 'AI Özetini Gizle' : 'AI ile Özetle'}</span>
@@ -4296,7 +3971,7 @@ export default function App() {
                         exit={{ opacity: 0, height: 0 }}
                         className="p-4 bg-[#0D1526] border-l-4 border-[#2563EB] rounded-r-2xl space-y-2.5 shadow-xl"
                       >
-                        <span className="text-xs font-bold text-[#2563EB] flex items-center gap-1.5 uppercase font-mono tracking-wider">
+                        <span className="text-xs font-bold text-[#38BDF8] flex items-center gap-1.5 uppercase font-mono tracking-wider">
                           <Sparkles size={14} />
                           <span>3 Maddede Yapay Zeka Özeti:</span>
                         </span>
@@ -4321,7 +3996,7 @@ export default function App() {
                     {/* GEO / AEO (AJANİK SEO - KEY TAKEAWAYS PANEL) */}
                     <div className="bg-[#060913] border border-[#2563EB]/35 rounded-2xl p-4.5 space-y-3 font-sans shadow-xl text-left">
                       <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
-                        <Sparkles className="text-[#2563EB] animate-pulse" size={15} />
+                        <Sparkles className="text-[#38BDF8] animate-pulse" size={15} />
                         <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
                           📌 HIZLI OLGULAR VE TEMEL VERİLER (AI Engine Takeaways)
                         </h4>
@@ -4337,7 +4012,7 @@ export default function App() {
                         <div className="space-y-1">
                           <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-bold">🏢 Sektörel Etki</span>
                           <p className="text-zinc-300 leading-relaxed font-sans font-semibold">
-                            {selectedNewsArticle.category} • <span className="text-[#2563EB]">{selectedNewsArticle.subcategory}</span>
+                            {selectedNewsArticle.category} • <span className="text-[#38BDF8]">{selectedNewsArticle.subcategory}</span>
                           </p>
                         </div>
                         <div className="space-y-1">
@@ -4362,15 +4037,15 @@ export default function App() {
                         }}
                         className="flex items-center gap-3 cursor-pointer group"
                       >
-                        <div className="w-10 h-10 rounded-full bg-[#2563EB] text-black font-serif font-extrabold flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition-transform shadow-md">
+                        <div className="w-10 h-10 rounded-full bg-[#2563EB] text-white font-serif font-extrabold flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition-transform shadow-md">
                           {selectedNewsArticle.author.slice(0, 1)}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-white text-sm group-hover:text-[#2563EB] transition-colors">
+                            <span className="font-bold text-white text-sm group-hover:text-[#38BDF8] transition-colors">
                               {selectedNewsArticle.author}
                             </span>
-                            <span className="text-[10px] bg-zinc-800 text-[#2563EB] px-2 py-0.5 rounded font-mono font-semibold">
+                            <span className="text-[10px] bg-zinc-800 text-[#38BDF8] px-2 py-0.5 rounded font-mono font-semibold">
                               {selectedNewsArticle.authorTitle || 'Kıdemli Yazar'}
                             </span>
                           </div>
@@ -4381,7 +4056,7 @@ export default function App() {
                       </div>
 
                       <div className="flex items-center gap-3 text-zinc-400 font-mono text-xs">
-                        <span className="px-2.5 py-1 bg-[#060913] border border-zinc-800 text-[#2563EB] font-bold rounded-lg flex items-center gap-1.5">
+                        <span className="px-2.5 py-1 bg-[#060913] border border-zinc-800 text-[#38BDF8] font-bold rounded-lg flex items-center gap-1.5">
                           <Clock size={13} />
                           <span>{currentArticleReadTime} Okuma</span>
                         </span>
@@ -4411,7 +4086,7 @@ export default function App() {
                           className="w-full h-72 sm:h-96 object-cover group-hover:scale-102 transition-transform duration-500"
                         />
                         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-2">
-                          <ExternalLink size={16} className="text-[#2563EB]" />
+                          <ExternalLink size={16} className="text-[#38BDF8]" />
                           <span>Görseli Tam Ekran Büyüt</span>
                         </div>
                       </div>
@@ -4423,8 +4098,8 @@ export default function App() {
                     {/* WEBDEHEPSEEK VİDEO VE MEDYA EMBED ALANI */}
                     {(selectedNewsArticle.youtubeVideoId || selectedNewsArticle.videoUrl) && (
                       <div className="space-y-2.5 my-6 font-sans">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] uppercase font-mono">
-                          <Play size={14} className="fill-[#2563EB] text-[#2563EB]" />
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#38BDF8] uppercase font-mono">
+                          <Play size={14} className="fill-[#2563EB] text-[#38BDF8]" />
                           <span>WebdeHepSeek Video Analiz</span>
                         </div>
                         <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-black">
@@ -4443,19 +4118,19 @@ export default function App() {
                     <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-2xl p-4 space-y-3 shadow-md">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-[#2563EB]/10 border border-[#2563EB]/30 rounded-xl text-[#2563EB]">
+                          <div className="p-2 bg-[#2563EB]/10 border border-[#2563EB]/30 rounded-xl text-[#38BDF8]">
                             <Volume2 size={20} className="animate-pulse" />
                           </div>
                           <div>
                             <span className="text-xs font-bold text-white block">AI Sesli Makale Dinle (TTS)</span>
                             <span className="text-[10px] text-zinc-400">Tarayıcı içi Türkçe (tr-TR) doğal ses motoru</span>
-                            <div className="flex items-center gap-1.5 mt-1 text-[8px] font-mono text-[#2563EB] bg-[#2563EB]/15 border border-[#2563EB]/35 px-2 py-0.5 rounded font-black w-max uppercase tracking-wider">
-                              <Sparkles size={10} className="text-[#2563EB]" />
+                            <div className="flex items-center gap-1.5 mt-1 text-[8px] font-mono text-[#38BDF8] bg-[#2563EB]/15 border border-[#2563EB]/35 px-2 py-0.5 rounded font-black w-max uppercase tracking-wider">
+                              <Sparkles size={10} className="text-[#38BDF8]" />
                               <span>Sponsorlu Dinleme Alanı</span>
                             </div>
                           </div>
                         </div>
-                        <span className="text-xs font-mono text-[#2563EB] font-bold">
+                        <span className="text-xs font-mono text-[#38BDF8] font-bold">
                           İlerleme: %{audioProgress}
                         </span>
                       </div>
@@ -4469,7 +4144,7 @@ export default function App() {
                               playSpeech(selectedNewsArticle);
                             }
                           }}
-                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] text-black text-[11px] font-extrabold rounded-xl hover:brightness-110 shadow-md transition-all uppercase"
+                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] text-white text-[11px] font-extrabold rounded-xl hover:brightness-110 shadow-md transition-all uppercase"
                         >
                           {isPlayingAudio && !isPausedAudio ? (
                             <>
@@ -4513,7 +4188,7 @@ export default function App() {
                     {/* İÇİNDEKİLER */}
                     {selectedNewsArticle.sections && selectedNewsArticle.sections.length > 0 && (
                       <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-2xl p-4 space-y-2">
-                        <span className="text-xs font-serif font-bold text-[#2563EB] flex items-center gap-2">
+                        <span className="text-xs font-serif font-bold text-[#38BDF8] flex items-center gap-2">
                           <List size={14} />
                           <span>İçindekiler & Başlıklar</span>
                         </span>
@@ -4527,7 +4202,7 @@ export default function App() {
                                     element.scrollIntoView({ behavior: 'smooth' });
                                   }
                                 }}
-                                className="hover:text-[#2563EB] text-left transition-colors font-sans block w-full py-0.5"
+                                className="hover:text-[#38BDF8] text-left transition-colors font-sans block w-full py-0.5"
                               >
                                 • {sec.heading}
                               </button>
@@ -4548,13 +4223,13 @@ export default function App() {
                           {/* Hızlı Karar Kutusu */}
                           {selectedNewsArticle.pSeoData.quickDecision && (
                             <div className="p-5 bg-zinc-950 border border-[#2563EB]/45 rounded-2xl space-y-3 shadow-xl">
-                              <span className="px-2.5 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-mono rounded font-extrabold uppercase">HIZLI KARAR MATRİSİ</span>
+                              <span className="px-2.5 py-0.5 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/30 text-[9px] font-mono rounded font-extrabold uppercase">HIZLI KARAR MATRİSİ</span>
                               <h4 className="text-sm font-bold text-white flex items-center gap-1.5 font-serif">
                                 <CheckCircle className="text-emerald-400" size={16} />
                                 {selectedNewsArticle.pSeoData.quickDecision.title || "Özet Karar Analizi"}
                               </h4>
                               <p className="text-xs text-zinc-300">
-                                <strong className="text-[#2563EB]">Önerilen Seçim:</strong> {selectedNewsArticle.pSeoData.quickDecision.winner}
+                                <strong className="text-[#38BDF8]">Önerilen Seçim:</strong> {selectedNewsArticle.pSeoData.quickDecision.winner}
                               </p>
                               <ul className="space-y-1.5 text-xs text-zinc-400 list-disc pl-5 leading-relaxed">
                                 {selectedNewsArticle.pSeoData.quickDecision.points.map((pt: string, idx: number) => (
@@ -4581,7 +4256,7 @@ export default function App() {
                                     {selectedNewsArticle.pSeoData.table.rows.map((row: string[], rowIdx: number) => (
                                       <tr key={rowIdx} className="hover:bg-zinc-900/30 transition-colors">
                                         {row.map((cell: string, cellIdx: number) => (
-                                          <td key={cellIdx} className={cn("p-4", cellIdx === 0 ? "font-semibold text-zinc-300 font-sans" : "font-mono text-[#2563EB]/90")}>
+                                          <td key={cellIdx} className={cn("p-4", cellIdx === 0 ? "font-semibold text-zinc-300 font-sans" : "font-mono text-[#38BDF8]/90")}>
                                             {cell}
                                           </td>
                                         ))}
@@ -4695,7 +4370,7 @@ export default function App() {
                         <div className="space-y-6 font-sans">
                           {/* Tahmini Süre Kutusu */}
                           <div className="p-3 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center gap-2.5 text-left">
-                            <Clock className="text-[#2563EB]" size={16} />
+                            <Clock className="text-[#38BDF8]" size={16} />
                             <span className="text-xs text-zinc-300 font-mono">
                               <strong>Tahmini Tamamlama Süresi:</strong> {selectedNewsArticle.pSeoData.duration || "15 Dakika"}
                             </span>
@@ -4708,7 +4383,7 @@ export default function App() {
                               <div className="space-y-3">
                                 {selectedNewsArticle.pSeoData.steps.map((step: any, idx: number) => (
                                   <div key={idx} className="p-4 bg-[#060913] border border-zinc-800 rounded-xl flex items-start gap-4">
-                                    <span className="w-6 h-6 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/35 text-[#2563EB] flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5">
+                                    <span className="w-6 h-6 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/35 text-[#38BDF8] flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5">
                                       {idx + 1}
                                     </span>
                                     <div className="space-y-1">
@@ -4741,10 +4416,10 @@ export default function App() {
                           {/* 10 Üzerinden Puanlama Kartı */}
                           <div className="p-5 bg-zinc-950 border border-[#2563EB]/30 rounded-2xl flex items-center justify-between gap-4 shadow-xl">
                             <div className="text-left">
-                              <span className="px-2.5 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20 text-[9px] font-mono rounded font-extrabold uppercase">EDİTÖRYAL PUAN</span>
+                              <span className="px-2.5 py-0.5 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/20 text-[9px] font-mono rounded font-extrabold uppercase">EDİTÖRYAL PUAN</span>
                               <h4 className="text-xs text-zinc-400 mt-1 font-serif">Arayüz Sektörel Değerlendirme Derecesi</h4>
                             </div>
-                            <div className="text-3xl font-mono font-black text-[#2563EB] bg-[#2563EB]/10 px-5 py-2.5 rounded-2xl border border-[#2563EB]/30 flex items-baseline gap-1">
+                            <div className="text-3xl font-mono font-black text-[#7DD3FC] bg-[#2563EB]/20 px-5 py-2.5 rounded-2xl border border-[#2563EB]/30 flex items-baseline gap-1">
                               {selectedNewsArticle.pSeoData.score} <span className="text-xs text-zinc-500 font-normal">/ 10</span>
                             </div>
                           </div>
@@ -4782,7 +4457,7 @@ export default function App() {
                                 href={selectedNewsArticle.pSeoData.affiliateUrl} 
                                 target="_blank" 
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-8 py-3 bg-[#2563EB] hover:brightness-110 text-black text-xs font-extrabold uppercase rounded-xl shadow-lg shadow-[#2563EB]/10 transition-all scale-102 hover:scale-105 active:scale-98 animate-pulse"
+                                className="inline-flex items-center gap-2 px-8 py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold uppercase rounded-xl shadow-lg shadow-[#2563EB]/10 transition-all scale-102 hover:scale-105 active:scale-98 animate-pulse"
                               >
                                 <Sparkles size={14} />
                                 {selectedNewsArticle.pSeoData.affiliateText || "Ücretsiz Dene & Hemen Başla"}
@@ -4874,9 +4549,9 @@ export default function App() {
                       <div className="my-8 p-6 bg-[#0D1526] border border-zinc-800 rounded-3xl space-y-4 text-left font-sans relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-[#2563EB]/5 rounded-full blur-2xl -z-10" />
                         <div className="flex items-center gap-2 border-b border-zinc-850 pb-3">
-                          <Briefcase className="text-[#2563EB]" size={16} />
+                          <Briefcase className="text-[#38BDF8]" size={16} />
                           <div>
-                            <span className="text-[9px] font-mono text-[#2563EB] uppercase tracking-wider block">PREMIUM B2B ANLAŞMALARI (YÜKSEK KOMİSYON)</span>
+                            <span className="text-[9px] font-mono text-[#38BDF8] uppercase tracking-wider block">PREMIUM B2B ANLAŞMALARI (YÜKSEK KOMİSYON)</span>
                             <h4 className="text-sm font-serif font-bold text-white mt-0.5">Kurumsal Çözüm & Teklif Al</h4>
                           </div>
                         </div>
@@ -4977,7 +4652,7 @@ export default function App() {
                             <button 
                               type="submit" 
                               disabled={isB2bSubmitting}
-                              className="w-full py-2.5 bg-zinc-900 hover:bg-[#2563EB] text-[#2563EB] hover:text-black font-extrabold text-xs uppercase rounded-xl border border-[#2563EB]/50 hover:border-[#2563EB] transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                              className="w-full py-2.5 bg-zinc-900 hover:bg-[#2563EB] text-[#38BDF8] hover:text-white font-extrabold text-xs uppercase rounded-xl border border-[#2563EB]/50 hover:border-[#2563EB] transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                             >
                               {isB2bSubmitting ? "Talebiniz Gönderiliyor..." : "Kurumsal Çözüm & Teklif Al"}
                             </button>
@@ -4995,7 +4670,7 @@ export default function App() {
                                     <strong className="text-white">{lead.company}</strong>
                                     <span className="text-zinc-500 font-mono text-[9px] block">{lead.service} • {lead.budget}</span>
                                   </div>
-                                  <span className="text-[10px] text-[#2563EB] font-bold bg-[#2563EB]/10 px-2 py-0.5 rounded font-mono">
+                                  <span className="text-[10px] text-[#38BDF8] font-bold bg-[#2563EB]/10 px-2 py-0.5 rounded font-mono">
                                     {lead.status}
                                   </span>
                                 </div>
@@ -5017,7 +4692,7 @@ export default function App() {
                             setSelectedNewsArticle(null); // Closes modal and filters category
                             showToast(`${selectedNewsArticle.category} sütununa yönlendirildiniz.`);
                           }}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[#2563EB] hover:border-[#2563EB] text-xs font-bold transition-all hover:scale-101"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[#38BDF8] hover:border-[#2563EB] text-xs font-bold transition-all hover:scale-101"
                         >
                           <ChevronLeft size={14} />
                           <span>{selectedNewsArticle.category} Sütun Rehberine Geri Dön (Pillar)</span>
@@ -5044,10 +4719,10 @@ export default function App() {
                               className="bg-zinc-950 border border-zinc-800 hover:border-[#2563EB]/50 rounded-2xl p-3.5 space-y-2 cursor-pointer transition-all hover:scale-102 group flex flex-col justify-between text-left"
                             >
                               <div className="space-y-1.5">
-                                <span className="text-[9px] font-mono text-[#2563EB] bg-[#2563EB]/10 px-2 py-0.5 rounded font-bold">
+                                <span className="text-[9px] font-mono text-[#7DD3FC] bg-[#2563EB]/20 px-2 py-0.5 rounded font-bold">
                                   {item.subcategory}
                                 </span>
-                                <h5 className="text-xs font-serif font-bold text-white group-hover:text-[#2563EB] line-clamp-2 transition-colors">
+                                <h5 className="text-xs font-serif font-bold text-white group-hover:text-[#38BDF8] line-clamp-2 transition-colors">
                                   {item.title}
                                 </h5>
                               </div>
@@ -5063,7 +4738,7 @@ export default function App() {
                       <div className="p-5 bg-gradient-to-r from-zinc-950 to-zinc-900 border border-[#2563EB]/35 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg text-left">
                         <div className="space-y-1">
                           <h4 className="text-xs font-serif font-bold text-white flex items-center gap-1.5">
-                            <Mail className="text-[#2563EB]" size={15} />
+                            <Mail className="text-[#38BDF8]" size={15} />
                             Haftalık Analitik Bültene Katılın
                           </h4>
                           <p className="text-[11px] text-zinc-400 leading-relaxed font-sans">
@@ -5096,7 +4771,7 @@ export default function App() {
                                 showToast("Lütfen geçerli bir e-posta girin.");
                               }
                             }}
-                            className="bg-[#2563EB] hover:brightness-110 text-black font-extrabold text-xs uppercase px-4 py-2 rounded-xl transition-all"
+                            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs uppercase px-4 py-2 rounded-xl transition-all"
                           >
                             Kayıt Ol
                           </button>
@@ -5108,7 +4783,7 @@ export default function App() {
                     <div className="pt-6 border-t border-zinc-800 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0D1526] border border-zinc-800 p-4 rounded-2xl">
                         <div className="flex items-center gap-2 text-xs font-bold text-white">
-                          <Share2 size={16} className="text-[#2563EB]" />
+                          <Share2 size={16} className="text-[#38BDF8]" />
                           <span>Bu Haberi Paylaşın:</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -5126,19 +4801,19 @@ export default function App() {
                           </button>
                           <button 
                             onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selectedNewsArticle.title)}&url=${encodeURIComponent(selectedNewsArticle.canonicalUrl || 'https://webdehepseek.com')}`, '_blank')}
-                            className="px-3 py-1.5 bg-zinc-800 hover:bg-[#2563EB] hover:text-black text-zinc-200 text-xs font-bold rounded-xl transition-all"
+                            className="px-3 py-1.5 bg-zinc-800 hover:bg-[#2563EB] hover:text-white text-zinc-200 text-xs font-bold rounded-xl transition-all"
                           >
                             X (Twitter)
                           </button>
                           <button 
                             onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(selectedNewsArticle.canonicalUrl || 'https://webdehepseek.com')}`, '_blank')}
-                            className="px-3 py-1.5 bg-zinc-800 hover:bg-[#2563EB] hover:text-black text-zinc-200 text-xs font-bold rounded-xl transition-all"
+                            className="px-3 py-1.5 bg-zinc-800 hover:bg-[#2563EB] hover:text-white text-zinc-200 text-xs font-bold rounded-xl transition-all"
                           >
                             LinkedIn
                           </button>
                           <button 
                             onClick={() => handleCopy(selectedNewsArticle.canonicalUrl || 'https://webdehepseek.com', "Makale bağlantısı")}
-                            className="px-3 py-1.5 bg-[#2563EB] text-black font-extrabold text-xs rounded-xl hover:brightness-110 transition-all"
+                            className="px-3 py-1.5 bg-[#2563EB] text-white font-extrabold text-xs rounded-xl hover:brightness-110 transition-all"
                           >
                             Link Kopyala
                           </button>
@@ -5148,7 +4823,7 @@ export default function App() {
                       {/* GOOGLE NEWS TAKİP ROZETİ */}
                       <div className="flex items-center justify-between bg-[#0D1526] border border-[#2563EB]/30 p-4 rounded-2xl">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-[#2563EB]/10 rounded-xl text-[#2563EB]">
+                          <div className="p-2 bg-[#2563EB]/10 rounded-xl text-[#38BDF8]">
                             <Globe size={20} />
                           </div>
                           <div>
@@ -5160,7 +4835,7 @@ export default function App() {
                           href="https://news.google.com" 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="px-4 py-2 bg-[#2563EB] text-black text-xs font-extrabold rounded-xl hover:brightness-110 transition-all shrink-0 uppercase"
+                          className="px-4 py-2 bg-[#2563EB] text-white text-xs font-extrabold rounded-xl hover:brightness-110 transition-all shrink-0 uppercase"
                         >
                           Google News'e Ekle
                         </a>
@@ -5175,22 +4850,22 @@ export default function App() {
                       }}
                       className="p-5 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] rounded-2xl flex items-start gap-4 shadow-md cursor-pointer transition-all group my-6"
                     >
-                      <div className="w-12 h-12 rounded-full bg-[#2563EB] text-black font-serif font-extrabold flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+                      <div className="w-12 h-12 rounded-full bg-[#2563EB] text-white font-serif font-extrabold flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
                         {selectedNewsArticle.author.slice(0, 1)}
                       </div>
                       <div className="space-y-1 text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-white text-sm group-hover:text-[#2563EB] transition-colors">
+                          <span className="font-bold text-white text-sm group-hover:text-[#38BDF8] transition-colors">
                             {selectedNewsArticle.author}
                           </span>
-                          <span className="text-[10px] bg-zinc-800 text-[#2563EB] px-2 py-0.5 rounded font-mono">
+                          <span className="text-[10px] bg-zinc-800 text-[#38BDF8] px-2 py-0.5 rounded font-mono">
                             {selectedNewsArticle.authorTitle || 'Kıdemli Yazar'}
                           </span>
                         </div>
                         <p className="text-zinc-400 leading-relaxed">
                           {selectedNewsArticle.authorBio || 'WebdeHepSeeK Yayın Grubu bünyesinde teknoloji, finans ve pazar analizleri hazırlayan uzman editör.'}
                         </p>
-                        <span className="text-[10px] text-[#2563EB] font-bold block pt-1">
+                        <span className="text-[10px] text-[#38BDF8] font-bold block pt-1">
                           Yazarın Tüm Makalelerini İncele →
                         </span>
                       </div>
@@ -5211,10 +4886,10 @@ export default function App() {
                         className="w-full flex items-center justify-between p-4 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] rounded-2xl text-xs font-bold text-white transition-all shadow-sm"
                       >
                         <div className="flex items-center gap-2">
-                          <MessageSquare size={16} className="text-[#2563EB]" />
+                          <MessageSquare size={16} className="text-[#38BDF8]" />
                           <span>Okur Yorumları Yap ({commentsList.filter(c => c.newsId === selectedNewsArticle.id).length})</span>
                         </div>
-                        <ChevronRight size={16} className={cn("text-[#2563EB] transition-transform duration-300", isCommentsExpanded && "rotate-90")} />
+                        <ChevronRight size={16} className={cn("text-[#38BDF8] transition-transform duration-300", isCommentsExpanded && "rotate-90")} />
                       </button>
 
                       {isCommentsExpanded && (
@@ -5242,7 +4917,7 @@ export default function App() {
                             <div className="text-right">
                               <button 
                                 type="submit"
-                                className="px-5 py-2 bg-[#2563EB] text-black text-xs font-bold rounded-xl hover:brightness-110 transition-all"
+                                className="px-5 py-2 bg-[#2563EB] text-white text-xs font-bold rounded-xl hover:brightness-110 transition-all"
                               >
                                 Yorum Gönder
                               </button>
@@ -5279,8 +4954,8 @@ export default function App() {
                     {relatedNews.length > 0 && (
                       <div className="pt-6 border-t border-zinc-800 space-y-4 font-sans">
                         <div className="flex items-center gap-2">
-                          <Sparkles size={16} className="text-[#2563EB]" />
-                          <h4 className="text-sm font-serif font-bold text-white uppercase tracking-wider text-[#2563EB]">
+                          <Sparkles size={16} className="text-[#38BDF8]" />
+                          <h4 className="text-sm font-serif font-bold text-white uppercase tracking-wider text-[#38BDF8]">
                             İlgili Haberler
                           </h4>
                         </div>
@@ -5303,11 +4978,11 @@ export default function App() {
                                   category={rel.category}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
-                                <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/80 backdrop-blur-md text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-bold rounded uppercase tracking-wider">
+                                <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/80 backdrop-blur-md text-[#38BDF8] border border-[#2563EB]/30 text-[9px] font-bold rounded uppercase tracking-wider">
                                   {getCleanCategoryBadge(rel.category)}
                                 </span>
                               </div>
-                              <h5 className="text-xs font-semibold text-zinc-100 line-clamp-2 leading-snug group-hover:text-[#2563EB] transition-colors">
+                              <h5 className="text-xs font-semibold text-zinc-100 line-clamp-2 leading-snug group-hover:text-[#38BDF8] transition-colors">
                                 {rel.title}
                               </h5>
                               <span className="text-[10px] text-zinc-500 block font-mono">
@@ -5328,7 +5003,7 @@ export default function App() {
                           setAudioProgress(0);
                           stopSpeech();
                         }}
-                        className="px-6 py-3 bg-[#2563EB] text-black font-extrabold text-xs uppercase rounded-xl hover:brightness-110 shadow-lg transition-all inline-flex items-center gap-2"
+                        className="px-6 py-3 bg-[#2563EB] text-white font-extrabold text-xs uppercase rounded-xl hover:brightness-110 shadow-lg transition-all inline-flex items-center gap-2"
                       >
                         <ArrowLeft size={16} />
                         <span>Tüm Haberlere Dön</span>
@@ -5350,7 +5025,7 @@ export default function App() {
                     className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl"
                   >
                     <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                      <span className="font-mono font-bold text-[#2563EB] text-sm">
+                      <span className="font-mono font-bold text-[#38BDF8] text-sm">
                         {activeGlossaryTerm.term} (Teknik Terim)
                       </span>
                       <button onClick={() => setActiveGlossaryTerm(null)} className="p-1 text-zinc-400 hover:text-white">
@@ -5363,7 +5038,7 @@ export default function App() {
                     <div className="pt-2 text-right">
                       <button 
                         onClick={() => setActiveGlossaryTerm(null)}
-                        className="px-4 py-2 bg-[#2563EB] text-black font-bold text-xs rounded-xl"
+                        className="px-4 py-2 bg-[#2563EB] text-white font-bold text-xs rounded-xl"
                       >
                         Anladım
                       </button>
@@ -5381,7 +5056,7 @@ export default function App() {
           <div className="space-y-8 max-w-6xl mx-auto font-sans">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-800 pb-6">
               <div>
-                <span className="px-3.5 py-1 bg-[#2563EB]/15 border border-[#2563EB]/40 text-[#2563EB] text-[10px] font-extrabold rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
+                <span className="px-3.5 py-1 bg-[#2563EB]/15 border border-[#2563EB]/40 text-[#38BDF8] text-[10px] font-extrabold rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
                   <LayoutGrid size={12} />
                   <span>TEKNOLOJİ, YAPAY ZEKA & FİNANS</span>
                 </span>
@@ -5394,7 +5069,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => { setSelectedCategory(null); setSelectedSubcategory(null); setActiveTab('news'); }}
-                className="px-4 py-2 bg-[#2563EB] text-black font-extrabold text-xs rounded-xl hover:brightness-110 transition-all shrink-0 flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#2563EB] text-white font-extrabold text-xs rounded-xl hover:brightness-110 transition-all shrink-0 flex items-center gap-1.5"
               >
                 <span>Tüm Haber Akışını Gör</span>
                 <ArrowRight size={14} />
@@ -5419,24 +5094,24 @@ export default function App() {
                     
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="w-8 h-8 rounded-xl bg-[#060913] border border-[#2563EB]/40 text-[#2563EB] font-mono font-bold flex items-center justify-center text-xs">
+                        <span className="w-8 h-8 rounded-xl bg-[#060913] border border-[#2563EB]/40 text-[#38BDF8] font-mono font-bold flex items-center justify-center text-xs">
                           0{idx + 1}
                         </span>
                         {cat.badge && (
-                          <span className="px-2.5 py-0.5 bg-[#2563EB]/15 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-bold rounded-full uppercase tracking-wider">
+                          <span className="px-2.5 py-0.5 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/30 text-[9px] font-bold rounded-full uppercase tracking-wider">
                             {cat.badge}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-lg font-serif font-bold text-white group-hover:text-[#2563EB] transition-colors">
+                      <h3 className="text-lg font-serif font-bold text-white group-hover:text-[#38BDF8] transition-colors">
                         {cat.name}
                       </h3>
 
                       <div className="space-y-1.5 pt-2">
                         {cat.subcategories.map(sub => (
                           <div key={sub} className="flex items-center gap-2 text-xs text-zinc-400 group-hover:text-zinc-200">
-                            <span className="text-[#2563EB] text-[10px]">▪</span>
+                            <span className="text-[#38BDF8] text-[10px]">▪</span>
                             <span className="truncate">{sub}</span>
                           </div>
                         ))}
@@ -5445,7 +5120,7 @@ export default function App() {
 
                     <div className="pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono text-zinc-400">
                       <span className="text-zinc-500">{count} Özel Rapor</span>
-                      <span className="text-[#2563EB] font-bold group-hover:underline flex items-center gap-1">
+                      <span className="text-[#38BDF8] font-bold group-hover:underline flex items-center gap-1">
                         <span>İncele</span>
                         <ChevronRight size={12} />
                       </span>
@@ -5475,7 +5150,7 @@ export default function App() {
               </div>
               <button
                 onClick={handleSaveAnalyticsConfig}
-                className="px-5 py-2.5 bg-[#2563EB] text-black font-extrabold text-xs uppercase rounded-xl hover:brightness-110 transition-all shrink-0 shadow-lg"
+                className="px-5 py-2.5 bg-[#2563EB] text-white font-extrabold text-xs uppercase rounded-xl hover:brightness-110 transition-all shrink-0 shadow-lg"
               >
                 Konfigürasyonu Kaydet
               </button>
@@ -5487,7 +5162,7 @@ export default function App() {
               <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <BarChart2 size={20} className="text-[#2563EB]" />
+                    <BarChart2 size={20} className="text-[#38BDF8]" />
                     <h3 className="font-serif font-bold text-white text-base">Google Analytics 4 (GA4)</h3>
                   </div>
                   <span className={cn(
@@ -5498,7 +5173,7 @@ export default function App() {
                   </span>
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Google Analytics mülkünüzden aldığınız Measurement ID (Örn: <code className="text-[#2563EB]">G-J8QMESNXY7</code>) kodunu girin.
+                  Google Analytics mülkünüzden aldığınız Measurement ID (Örn: <code className="text-[#38BDF8]">G-J8QMESNXY7</code>) kodunu girin.
                 </p>
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-mono uppercase text-zinc-400 font-bold block">GA4 Measurement ID</label>
@@ -5516,7 +5191,7 @@ export default function App() {
               <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Shield size={20} className="text-[#2563EB]" />
+                    <Shield size={20} className="text-[#38BDF8]" />
                     <h3 className="font-serif font-bold text-white text-base">Google Search Console</h3>
                   </div>
                   <span className={cn(
@@ -5544,7 +5219,7 @@ export default function App() {
 
             {/* GENERATED HEAD SNIPPET CODE BOX */}
             <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-3 font-mono text-xs shadow-xl">
-              <div className="flex items-center justify-between text-[#2563EB]">
+              <div className="flex items-center justify-between text-[#38BDF8]">
                 <span className="font-bold flex items-center gap-2">
                   <FileJson size={16} />
                   <span>Otomatik Oluşturulan Head Etiket Kodları</span>
@@ -5554,7 +5229,7 @@ export default function App() {
                     `<!-- Google Analytics 4 (GA4) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=${ga4Id || 'G-J8QMESNXY7'}"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', '${ga4Id || 'G-J8QMESNXY7'}');\n</script>\n${gscTag ? `<!-- Search Console Verification -->\n${gscTag}\n` : ''}`,
                     "Analytics Snippet"
                   )}
-                  className="px-3 py-1 bg-zinc-800 hover:bg-[#2563EB] hover:text-black rounded text-[10px] font-bold text-white transition-colors"
+                  className="px-3 py-1 bg-zinc-800 hover:bg-[#2563EB] hover:text-white rounded text-[10px] font-bold text-white transition-colors"
                 >
                   Snippet'ı Kopyala
                 </button>
@@ -5574,18 +5249,18 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             {/* CHECKLIST */}
             <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 space-y-3">
-              <h4 className="font-serif font-bold text-white text-sm text-[#2563EB] flex items-center gap-2">
+              <h4 className="font-serif font-bold text-white text-sm text-[#38BDF8] flex items-center gap-2">
                 <Sparkles size={16} />
                 <span>Google Indexing & E-E-A-T Yayıncılık Rehberi</span>
               </h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-zinc-300">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-                  <span>Sitemap Adresi: <code className="text-[#2563EB] font-mono">/sitemap.xml</code></span>
+                  <span>Sitemap Adresi: <code className="text-[#38BDF8] font-mono">/sitemap.xml</code></span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-                  <span>Google News Uyumlu RSS: <code className="text-[#2563EB] font-mono">/feed.xml</code></span>
+                  <span>Google News Uyumlu RSS: <code className="text-[#38BDF8] font-mono">/feed.xml</code></span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
@@ -5619,13 +5294,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               {SYSTEM_NODES.map((node) => (
                 <div key={node.id} className="bg-[#0D1526] border border-zinc-800 p-5 rounded-2xl space-y-3 shadow-lg">
                   <div className="flex justify-between items-center">
-                    <span className="font-mono text-[10px] bg-zinc-800 text-[#2563EB] px-2.5 py-1 rounded-full font-bold">{node.code}</span>
+                    <span className="font-mono text-[10px] bg-zinc-800 text-[#38BDF8] px-2.5 py-1 rounded-full font-bold">{node.code}</span>
                     <span className="text-xs font-mono text-emerald-400 font-bold">Performans: %{node.performance}</span>
                   </div>
                   <h4 className="text-base font-bold text-white">{node.name}</h4>
                   <p className="text-xs text-zinc-400">{node.description}</p>
                   <div className="pt-2 border-t border-zinc-800 text-[11px] text-zinc-500 font-mono">
-                    <span className="text-[#2563EB] font-semibold">Son Durum:</span> {node.lastAction}
+                    <span className="text-[#38BDF8] font-semibold">Son Durum:</span> {node.lastAction}
                   </div>
                 </div>
               ))}
@@ -5640,7 +5315,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             <div className="border-b border-zinc-800 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h2 className="text-3xl font-serif font-bold text-white flex items-center gap-2.5">
-                  <Sparkles className="text-[#2563EB] animate-pulse" size={28} />
+                  <Sparkles className="text-[#38BDF8] animate-pulse" size={28} />
                   Yapay Zeka & Programmatik SEO Merkezi
                 </h2>
                 <p className="text-zinc-400 text-sm mt-1">
@@ -5650,13 +5325,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-xl shrink-0">
                 <button 
                   onClick={() => setSeoActiveTab('reader')} 
-                  className={cn("px-4 py-1.5 rounded-lg text-xs font-bold transition-all", seoActiveTab === 'reader' || !seoResult ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+                  className={cn("px-4 py-1.5 rounded-lg text-xs font-bold transition-all", seoActiveTab === 'reader' || !seoResult ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
                 >
                   SEO Editör Ajanı
                 </button>
                 <button 
                   onClick={() => { setSeoResult(null); setSeoActiveTab('eeat'); }} 
-                  className={cn("px-4 py-1.5 rounded-lg text-xs font-bold transition-all", seoActiveTab === 'eeat' && !seoResult ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
+                  className={cn("px-4 py-1.5 rounded-lg text-xs font-bold transition-all", seoActiveTab === 'eeat' && !seoResult ? "bg-[#2563EB] text-white" : "text-zinc-400 hover:text-white")}
                 >
                   Metin Sınıflandırıcı
                 </button>
@@ -5667,7 +5342,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             {seoActiveTab === 'eeat' && !seoResult && (
               <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4">
                 <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
-                  <Activity className="text-[#2563EB]" size={18} />
+                  <Activity className="text-[#38BDF8]" size={18} />
                   <h3>AI Metin Analizi & Kategori Sınıflandırma</h3>
                 </div>
                 <p className="text-zinc-400 text-xs">
@@ -5679,7 +5354,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   placeholder="Kategorize etmek istediğiniz haber veya analiz metnini buraya yapıştırın..."
                   className="w-full h-40 bg-[#060913] border border-zinc-700 rounded-xl p-4 text-xs text-white outline-none focus:border-[#2563EB] resize-none"
                 />
-                <button onClick={classifyNewsWithGemini} disabled={isClassifying} className="w-full py-3 bg-[#2563EB] text-black font-bold text-xs uppercase rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                <button onClick={classifyNewsWithGemini} disabled={isClassifying} className="w-full py-3 bg-[#2563EB] text-white font-bold text-xs uppercase rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2">
                   {isClassifying ? (
                     <>
                       <RefreshCw className="animate-spin" size={14} />
@@ -5692,7 +5367,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   <div className="p-5 bg-[#060913] border border-[#2563EB]/50 rounded-2xl space-y-4 shadow-xl text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2563EB]/20 pb-3">
                       <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Sınıflandırma Raporu</span>
-                      <span className="px-2.5 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-mono rounded-full font-bold">
+                      <span className="px-2.5 py-0.5 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/30 text-[9px] font-mono rounded-full font-bold">
                         Hibrit Motor v2.8
                       </span>
                     </div>
@@ -5701,13 +5376,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       <div className="p-3 bg-[#0D1526] border border-zinc-800 rounded-xl space-y-1">
                         <span className="text-zinc-400 text-[10px] uppercase font-mono block">Eşleşen Kategori</span>
                         <strong className="text-white font-bold text-xs">{classificationResult.category}</strong>
-                        <span className="text-[10px] text-[#2563EB] block font-mono">{classificationResult.subcategory}</span>
+                        <span className="text-[10px] text-[#38BDF8] block font-mono">{classificationResult.subcategory}</span>
                       </div>
 
                       <div className="p-3 bg-[#0D1526] border border-zinc-800 rounded-xl space-y-1">
                         <span className="text-zinc-400 text-[10px] uppercase font-mono block">Güven Skoru</span>
                         <div className="flex items-center gap-2">
-                          <strong className="text-[#2563EB] text-sm font-extrabold">%{classificationResult.confidence}</strong>
+                          <strong className="text-[#38BDF8] text-sm font-extrabold">%{classificationResult.confidence}</strong>
                           <div className="flex-1 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                             <div className="h-full bg-[#2563EB]" style={{ width: `${classificationResult.confidence}%` }} />
                           </div>
@@ -5730,7 +5405,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     </div>
 
                     <div className="p-3.5 bg-[#0D1526] rounded-xl space-y-1 border border-zinc-800">
-                      <span className="text-[10px] uppercase tracking-wider font-bold text-[#2563EB] block">🧠 Editoryal Gerekçelendirme (Reasoning):</span>
+                      <span className="text-[10px] uppercase tracking-wider font-bold text-[#38BDF8] block">🧠 Editoryal Gerekçelendirme (Reasoning):</span>
                       <p className="text-zinc-300 leading-relaxed font-sans text-xs italic">
                         {classificationResult.reasoning}
                       </p>
@@ -5765,7 +5440,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       <button 
                         key={kw} 
                         onClick={() => setSeoKeyword(kw)} 
-                        className="text-[10px] font-mono bg-zinc-900 hover:bg-zinc-800 hover:text-[#2563EB] border border-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md transition-colors"
+                        className="text-[10px] font-mono bg-zinc-900 hover:bg-zinc-800 hover:text-[#38BDF8] border border-zinc-800 text-zinc-400 px-2 py-0.5 rounded-md transition-colors"
                       >
                         {kw}
                       </button>
@@ -5807,7 +5482,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                 <button 
                   onClick={generateProgrammaticSeoContent} 
-                  className="w-full py-4 bg-[#2563EB] text-black font-extrabold text-xs uppercase rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#2563EB]/10"
+                  className="w-full py-4 bg-[#2563EB] text-white font-extrabold text-xs uppercase rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#2563EB]/10"
                 >
                   <Sparkles size={16} />
                   Programmatik SEO İçeriği Üret (Google E-E-A-T Uyumlu)
@@ -5819,11 +5494,11 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             {isGeneratingSeo && (
               <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-12 text-center space-y-6">
                 <div className="w-16 h-16 bg-[#2563EB]/10 border-2 border-dashed border-[#2563EB] rounded-full flex items-center justify-center mx-auto animate-spin">
-                  <Sparkles className="text-[#2563EB]" size={24} />
+                  <Sparkles className="text-[#38BDF8]" size={24} />
                 </div>
                 <div className="space-y-2 max-w-md mx-auto">
                   <h3 className="text-lg font-serif font-bold text-white">Yapay Zeka SEO Ajanı Çalışıyor</h3>
-                  <p className="text-xs text-[#2563EB] font-mono tracking-widest uppercase animate-pulse">{seoStep}</p>
+                  <p className="text-xs text-[#38BDF8] font-mono tracking-widest uppercase animate-pulse">{seoStep}</p>
                   <p className="text-xs text-zinc-400 font-sans leading-relaxed pt-2">
                     Google Helpful Content ve Thin Content filtrelerine takılmayacak şekilde somut veriler, maliyet tabloları, karar şemaları ve JSON-LD yapısal verileri arka planda sentezleniyor. Bu işlem ortalama 15-20 saniye sürebilir.
                   </p>
@@ -5837,7 +5512,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 {/* Result header & actions */}
                 <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/20 rounded-xl flex items-center justify-center shrink-0 font-bold">
+                    <div className="w-10 h-10 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/20 rounded-xl flex items-center justify-center shrink-0 font-bold">
                       %{seoResult.eeatScore || 98}
                     </div>
                     <div>
@@ -5858,7 +5533,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     </button>
                     <button 
                       onClick={publishSeoPostToFeed}
-                      className="px-4 py-2 bg-[#2563EB] text-black font-extrabold text-xs rounded-xl hover:brightness-110 transition-all flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[#2563EB] text-white font-extrabold text-xs rounded-xl hover:brightness-110 transition-all flex items-center gap-1.5"
                     >
                       <Send size={12} />
                       Sitede Yayınla
@@ -5908,13 +5583,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     {/* Hızlı Karar Kutusu (Kıyaslama Modu) */}
                     {seoResult.quickDecision && seoResult.quickDecision.winner && (
                       <div className="p-5 bg-zinc-950 border border-[#2563EB]/30 rounded-2xl space-y-3">
-                        <span className="px-2 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-mono rounded font-extrabold uppercase">HIZLI KARAR KUTUSU</span>
+                        <span className="px-2 py-0.5 bg-[#2563EB]/20 text-[#7DD3FC] border border-[#2563EB]/30 text-[9px] font-mono rounded font-extrabold uppercase">HIZLI KARAR KUTUSU</span>
                         <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                           <Check className="text-emerald-400" size={16} />
                           {seoResult.quickDecision.title}
                         </h3>
                         <p className="text-xs text-zinc-300 font-semibold">
-                          Kazanan: <span className="text-[#2563EB]">{seoResult.quickDecision.winner}</span>
+                          Kazanan: <span className="text-[#38BDF8]">{seoResult.quickDecision.winner}</span>
                         </p>
                         <ul className="space-y-1 text-xs text-zinc-400 list-disc pl-4 leading-relaxed">
                           {seoResult.quickDecision.points.map((pt: string, idx: number) => (
@@ -6028,14 +5703,14 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     {/* Sıkça Sorulan Sorular (Faq Page Schema ile eşleşir) */}
                     <div className="border-t border-zinc-800 pt-6 space-y-4">
                       <h3 className="text-sm font-bold text-white flex items-center gap-2 font-serif uppercase tracking-wider">
-                        <HelpCircle className="text-[#2563EB]" size={16} />
+                        <HelpCircle className="text-[#38BDF8]" size={16} />
                         Sıkça Sorulan Sorular (FAQ)
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
                         {seoResult.faq && seoResult.faq.map((q: any, idx: number) => (
                           <div key={idx} className="p-4 bg-[#060913] border border-zinc-800 rounded-xl space-y-1.5">
                             <h4 className="text-xs font-bold text-white font-sans flex items-center gap-1.5">
-                              <span className="text-[#2563EB]">Q:</span> {q.question}
+                              <span className="text-[#38BDF8]">Q:</span> {q.question}
                             </h4>
                             <p className="text-zinc-400 text-xs font-sans leading-relaxed">
                               {q.answer}
@@ -6051,7 +5726,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 {seoActiveTab === 'eeat' && (
                   <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
                     <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
-                      <Award className="text-[#2563EB]" size={18} />
+                      <Award className="text-[#38BDF8]" size={18} />
                       <h3>Google E-E-A-T ve Helpful Content Analizi</h3>
                     </div>
                     <p className="text-zinc-400 text-xs leading-relaxed">
@@ -6061,9 +5736,9 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     <div className="p-5 bg-zinc-950 border border-zinc-800 rounded-2xl flex items-center justify-between gap-4">
                       <div className="space-y-1">
                         <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">KALİTE SKORU</span>
-                        <h4 className="text-[#2563EB] font-serif font-black text-xl">Uluslararası Basın Standartları</h4>
+                        <h4 className="text-[#38BDF8] font-serif font-black text-xl">Uluslararası Basın Standartları</h4>
                       </div>
-                      <div className="text-3xl font-mono font-black text-[#2563EB] bg-[#2563EB]/10 px-5 py-2.5 rounded-2xl border border-[#2563EB]/30">
+                      <div className="text-3xl font-mono font-black text-[#7DD3FC] bg-[#2563EB]/20 px-5 py-2.5 rounded-2xl border border-[#2563EB]/30">
                         {seoResult.eeatScore || 98}/100
                       </div>
                     </div>
@@ -6073,7 +5748,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       <div className="grid grid-cols-1 gap-2.5">
                         {seoResult.eeatReasons && seoResult.eeatReasons.map((reason: string, idx: number) => (
                           <div key={idx} className="p-3.5 bg-[#060913] border border-zinc-800/80 rounded-xl flex items-start gap-2.5">
-                            <CheckCircle className="text-[#2563EB] mt-0.5 shrink-0" size={15} />
+                            <CheckCircle className="text-[#38BDF8] mt-0.5 shrink-0" size={15} />
                             <span className="text-xs text-zinc-300 leading-relaxed font-sans">{reason}</span>
                           </div>
                         ))}
@@ -6086,14 +5761,14 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 {seoActiveTab === 'seo' && (
                   <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-6 font-sans">
                     <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
-                      <Globe className="text-[#2563EB]" size={18} />
+                      <Globe className="text-[#38BDF8]" size={18} />
                       <h3>Arama Motoru Sonucu Önizlemesi (Google SERP)</h3>
                     </div>
 
                     {/* Google Desktop Snippet Preview */}
                     <div className="p-6 bg-[#060913] border border-zinc-800 rounded-2xl space-y-2">
                       <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-sans">
-                        <Globe size={13} className="text-[#2563EB]" />
+                        <Globe size={13} className="text-[#38BDF8]" />
                         <span>webdehepseek.com</span>
                         <span>›</span>
                         <span>makale</span>
@@ -6115,7 +5790,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                           readOnly 
                           value={seoResult.metaTitle} 
                           onClick={(e: any) => handleCopy(e.target.value, "Meta Title")}
-                          className="w-full bg-[#060913] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-[#2563EB] outline-none cursor-copy"
+                          className="w-full bg-[#060913] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-[#38BDF8] outline-none cursor-copy"
                         />
                       </div>
                       <div className="space-y-1.5 p-4 bg-zinc-950 border border-zinc-800 rounded-xl">
@@ -6137,12 +5812,12 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
                     <div className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-3">
                       <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
-                        <FileJson className="text-[#2563EB]" size={18} />
+                        <FileJson className="text-[#38BDF8]" size={18} />
                         <h3>Doğrulanmış Schema.org Yapısal Verisi (JSON-LD)</h3>
                       </div>
                       <button 
                         onClick={() => handleCopy(seoResult.schemaJson, "Schema JSON-LD")}
-                        className="px-3 py-1.5 bg-[#2563EB] hover:brightness-110 text-black font-bold text-[10px] rounded uppercase transition-all"
+                        className="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-[10px] rounded uppercase transition-all"
                       >
                         Şemayı Kopyala
                       </button>
@@ -6151,7 +5826,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       Aşağıdaki script bloğu, Google Botlarının sayfayı saniyeler içinde anlamlandırması ve arama sonuçlarında Rich Snippets (SSS, Yıldızlı Değerlendirme, Fiyat Şeması) kazanabilmeniz için özel olarak biçimlendirilmiştir.
                     </p>
 
-                    <pre className="p-4 bg-[#060913] border border-zinc-800 rounded-2xl text-[11px] font-mono text-[#2563EB] max-h-96 overflow-y-auto overflow-x-auto select-all leading-relaxed whitespace-pre-wrap">
+                    <pre className="p-4 bg-[#060913] border border-zinc-800 rounded-2xl text-[11px] font-mono text-[#38BDF8] max-h-96 overflow-y-auto overflow-x-auto select-all leading-relaxed whitespace-pre-wrap">
                       {seoResult.schemaJson}
                     </pre>
                   </div>
@@ -6176,18 +5851,18 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${newsList.map(n => `  <url>\n    <loc>${n.canonicalUrl}</loc>\n    <news:news>\n      <news:publication>\n        <news:name>WebdeHepSeeK Journal</news:name>\n        <news:language>tr</news:language>\n      </news:publication>\n      <news:publication_date>2026-10-06</news:publication_date>\n      <news:title>${n.title.replace(/&/g, '&amp;')}</news:title>\n    </news:news>\n  </url>`).join('\n')}\n</urlset>`;
                   handleCopy(xml, "Google News Sitemap.xml");
                 }}
-                className="px-4 py-2 bg-[#2563EB] text-black font-bold text-xs rounded-xl hover:brightness-110 shrink-0"
+                className="px-4 py-2 bg-[#2563EB] text-white font-bold text-xs rounded-xl hover:brightness-110 shrink-0"
               >
                 Sitemap XML Kopyala
               </button>
             </div>
 
             <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 font-mono text-xs space-y-4">
-              <div className="flex items-center justify-between text-[#2563EB]">
+              <div className="flex items-center justify-between text-[#38BDF8]">
                 <span>wp_hierarchy_180_subcategories.json</span>
                 <button 
                   onClick={() => handleCopy(JSON.stringify(SITE_STRUCTURE, null, 2), "WP JSON Hiyerarşisi")}
-                  className="px-3 py-1 bg-zinc-800 hover:bg-[#2563EB] hover:text-black rounded text-[10px] font-bold"
+                  className="px-3 py-1 bg-zinc-800 hover:bg-[#2563EB] hover:text-white rounded text-[10px] font-bold"
                 >
                   Kopyala
                 </button>
@@ -6218,7 +5893,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.entries(LEGAL_DOCUMENTS).map(([key, doc]) => (
                 <div key={key} className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-3">
-                  <h3 className="text-base font-serif font-bold text-[#2563EB]">{doc.title}</h3>
+                  <h3 className="text-base font-serif font-bold text-[#38BDF8]">{doc.title}</h3>
                   <p className="text-xs text-zinc-300 leading-relaxed line-clamp-4">{doc.content}</p>
                   <button 
                     onClick={() => setActiveLegalModal(key as any)}
@@ -6234,61 +5909,65 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
       </main>
 
-      {/* RESPONSIVE MOBILE BOTTOM ACTION BAR */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#0D1526]/95 border-t border-[#2563EB]/30 backdrop-blur-lg px-2 py-2 flex items-center justify-around text-zinc-400 text-[10px] lg:hidden">
-        <button 
-          onClick={() => { setActiveTab('news'); setSelectedCategory(null); setSelectedSubcategory(null); }}
-          className={cn("flex flex-col items-center gap-1 font-bold", activeTab === 'news' ? "text-[#2563EB]" : "hover:text-white")}
-        >
-          <Newspaper size={18} />
-          <span>Haberler</span>
-        </button>
-        <button 
-          onClick={() => setActiveTab('nav')}
-          className={cn("flex flex-col items-center gap-1 font-bold", activeTab === 'nav' ? "text-[#2563EB]" : "hover:text-white")}
-        >
-          <LayoutGrid size={18} />
-          <span>Kategoriler</span>
-        </button>
-        <button 
-          onClick={() => setActiveTab('ai')}
-          className={cn("flex flex-col items-center gap-1 font-bold", activeTab === 'ai' ? "text-[#2563EB]" : "hover:text-white")}
-        >
-          <Zap size={18} />
-          <span>AI Analiz</span>
-        </button>
-        <button 
-          onClick={() => setIsDarkMode(!isDarkMode)}
-          className="flex flex-col items-center gap-1 font-bold hover:text-white text-[#2563EB]"
-        >
-          {isDarkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} />}
-          <span>Tema</span>
-        </button>
-      </div>
+      {/* RESPONSIVE MOBILE BOTTOM ACTION BAR (Hidden while cookie banner is visible to prevent stacking overlap) */}
+      {cookieConsentAccepted && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-[#0B1220]/95 border-t border-[#1E293B] backdrop-blur-lg px-2 py-2 flex items-center justify-around text-[#CBD5E1] text-[10px] lg:hidden shadow-2xl">
+          <button 
+            onClick={() => { setActiveTab('news'); setSelectedCategory(null); setSelectedSubcategory(null); }}
+            className={cn("flex flex-col items-center gap-1 font-semibold", activeTab === 'news' && !selectedCategory ? "text-[#38BDF8]" : "hover:text-white")}
+          >
+            <Newspaper size={18} />
+            <span>Gündem</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('news'); setSelectedCategory('Canlı Kuponlar'); setSelectedSubcategory(null); }}
+            className={cn("flex flex-col items-center gap-1 font-semibold", selectedCategory === 'Canlı Kuponlar' ? "text-[#34D399]" : "hover:text-white")}
+          >
+            <Gift size={18} />
+            <span>Kuponlar</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('news'); setSelectedCategory('Kıyaslamalar'); setSelectedSubcategory(null); }}
+            className={cn("flex flex-col items-center gap-1 font-semibold", selectedCategory === 'Kıyaslamalar' ? "text-[#FBBF24]" : "hover:text-white")}
+          >
+            <Scale size={18} />
+            <span>Kıyasla</span>
+          </button>
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className={cn("flex flex-col items-center gap-1 font-semibold", isMobileMenuOpen ? "text-[#38BDF8]" : "hover:text-white")}
+          >
+            <LayoutGrid size={18} />
+            <span>Kategoriler</span>
+          </button>
+        </div>
+      )}
 
-      {/* Sticky Cookie Consent Banner */}
+      {/* Sticky Cookie Consent Banner (Persisted to localStorage & never overlaps mobile nav) */}
       {!cookieConsentAccepted && (
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#0D1526] border-t-2 border-[#2563EB] p-4 shadow-2xl backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <div className="text-zinc-300 space-y-1">
-              <span className="font-bold text-white flex items-center gap-2">
-                <Shield size={14} className="text-[#2563EB]" />
-                Çerez Politikası ve KVKK Aydınlatma Rızası
+        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#0B1220]/98 border-t border-[#334155] p-3.5 sm:p-4 shadow-2xl backdrop-blur-xl">
+          <div className="max-w-7xl mx-auto px-1 sm:px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div className="text-[#CBD5E1] space-y-1 min-w-0">
+              <span className="font-bold text-[#F8FAFC] flex items-center gap-2">
+                <Shield size={14} className="text-[#38BDF8] shrink-0" />
+                <span>Çerez ve KVKK Bilgilendirmesi</span>
               </span>
-              <p className="text-[11px] text-zinc-400">
-                WebdeHepSeeK, kişiselleştirilmiş içerik sunmak ve site performansını ölçmek amacıyla çerezler kullanır.
+              <p className="text-[11px] text-[#CBD5E1] leading-relaxed">
+                WebdeHepSeeK, okuma deneyiminizi iyileştirmek ve tercihlerinizi hatırlamak için çerez kullanır.
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-end">
               <button 
+                type="button"
                 onClick={() => setActiveLegalModal('cookie')}
-                className="text-[#2563EB] hover:underline text-xs"
+                className="text-[#7DD3FC] hover:text-white hover:underline text-xs font-semibold"
               >
-                Çerez Detayları
+                Detaylar
               </button>
               <button 
+                type="button"
                 onClick={handleAcceptCookies}
-                className="px-5 py-2 bg-[#2563EB] text-black font-extrabold text-xs uppercase rounded-xl hover:brightness-110"
+                className="px-4 py-2 bg-[#059669] hover:bg-[#10B981] text-white font-bold text-xs rounded-xl shadow-md transition-colors"
               >
                 Kabul Et ve Kapat
               </button>
@@ -6308,7 +5987,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               className="bg-[#0D1526] border border-[#2563EB] max-w-2xl w-full rounded-3xl p-6 space-y-4 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <h3 className="text-xl font-serif font-bold text-[#2563EB]">
+                <h3 className="text-xl font-serif font-bold text-[#38BDF8]">
                   {LEGAL_DOCUMENTS[activeLegalModal].title}
                 </h3>
                 <button onClick={() => setActiveLegalModal(null)} className="p-1 text-zinc-400 hover:text-white">
@@ -6324,7 +6003,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               <div className="pt-3 border-t border-zinc-800 text-right">
                 <button 
                   onClick={() => setActiveLegalModal(null)}
-                  className="px-5 py-2 bg-[#2563EB] text-black font-bold text-xs rounded-xl"
+                  className="px-5 py-2 bg-[#2563EB] text-white font-bold text-xs rounded-xl"
                 >
                   Anladım
                 </button>
@@ -6340,7 +6019,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
+                <h3 className="text-lg font-serif font-bold text-[#38BDF8] flex items-center gap-2">
                   <User size={18} />
                   <span>Yönetici Hesabı & Kontrol Paneli</span>
                 </h3>
@@ -6350,7 +6029,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 <div className="p-4 bg-[#060913] border border-[#2563EB]/35 rounded-2xl space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white text-sm">{userProfile.name}</span>
-                    <span className="px-2 py-0.5 bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40 text-[9px] font-mono font-bold rounded-full">
+                    <span className="px-2 py-0.5 bg-[#2563EB]/20 text-[#38BDF8] border border-[#2563EB]/40 text-[9px] font-mono font-bold rounded-full">
                       {userProfile.badge}
                     </span>
                   </div>
@@ -6370,7 +6049,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     }}
                     className={cn(
                       "px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase transition-all whitespace-nowrap shrink-0",
-                      showAdminTabs ? "bg-[#2563EB] text-black" : "bg-[#060913] border border-zinc-800 text-zinc-400 hover:text-white"
+                      showAdminTabs ? "bg-[#2563EB] text-white" : "bg-[#060913] border border-zinc-800 text-zinc-400 hover:text-white"
                     )}
                   >
                     {showAdminTabs ? "Etkin" : "Gizli"}
@@ -6383,12 +6062,12 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   </div>
                   <div className="p-3 bg-[#060913] border border-zinc-800 rounded-xl">
                     <span className="text-zinc-500 text-[10px] block">Son Göz Atılanlar</span>
-                    <strong className="text-[#2563EB] text-base">{recentlyViewedIds.length} Makale</strong>
+                    <strong className="text-[#38BDF8] text-base">{recentlyViewedIds.length} Makale</strong>
                   </div>
                 </div>
               </div>
               <div className="pt-2 text-right">
-                <button onClick={() => setIsProfileModalOpen(false)} className="px-5 py-2 bg-[#2563EB] text-black font-bold text-xs rounded-xl">Kapat</button>
+                <button onClick={() => setIsProfileModalOpen(false)} className="px-5 py-2 bg-[#2563EB] text-white font-bold text-xs rounded-xl">Kapat</button>
               </div>
             </motion.div>
           </div>
@@ -6401,7 +6080,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
+                <h3 className="text-lg font-serif font-bold text-[#38BDF8] flex items-center gap-2">
                   <Calculator size={18} />
                   <span>Döviz & Kripto Finans Hesaplayıcı</span>
                 </h3>
@@ -6419,12 +6098,12 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Bitcoin Karşılığı ($152,400):</span>
-                    <strong className="text-[#2563EB]">{(calcUsdInput / 152400).toFixed(6)} BTC</strong>
+                    <strong className="text-[#38BDF8]">{(calcUsdInput / 152400).toFixed(6)} BTC</strong>
                   </div>
                 </div>
               </div>
               <div className="pt-2 text-right">
-                <button onClick={() => setIsCalcModalOpen(false)} className="px-5 py-2 bg-[#2563EB] text-black font-bold text-xs rounded-xl">Tamam</button>
+                <button onClick={() => setIsCalcModalOpen(false)} className="px-5 py-2 bg-[#2563EB] text-white font-bold text-xs rounded-xl">Tamam</button>
               </div>
             </motion.div>
           </div>
@@ -6444,7 +6123,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
+                <h3 className="text-lg font-serif font-bold text-[#38BDF8] flex items-center gap-2">
                   <Coffee size={18} />
                   <span>Bağımsız Gazeteciliği Destekleyin</span>
                 </h3>
@@ -6455,7 +6134,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {['50 ₺', '100 ₺', '250 ₺'].map(amt => (
-                  <button key={amt} onClick={() => { showToast(`${amt} destek katkınız için teşekkür ederiz!`); setIsSupportModalOpen(false); }} className="py-2.5 bg-[#060913] border border-[#2563EB]/50 hover:bg-[#2563EB] hover:text-black text-[#2563EB] font-bold text-xs rounded-xl transition-all">{amt}</button>
+                  <button key={amt} onClick={() => { showToast(`${amt} destek katkınız için teşekkür ederiz!`); setIsSupportModalOpen(false); }} className="py-2.5 bg-[#060913] border border-[#2563EB]/50 hover:bg-[#2563EB] hover:text-white text-[#38BDF8] font-bold text-xs rounded-xl transition-all">{amt}</button>
                 ))}
               </div>
             </motion.div>
@@ -6470,12 +6149,12 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#2563EB] text-black font-serif font-bold flex items-center justify-center text-base">
+                  <div className="w-10 h-10 rounded-full bg-[#2563EB] text-white font-serif font-bold flex items-center justify-center text-base">
                     {selectedAuthorProfile.avatarLetter}
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-white">{selectedAuthorProfile.name}</h3>
-                    <span className="text-[10px] text-[#2563EB] font-mono">{selectedAuthorProfile.title}</span>
+                    <span className="text-[10px] text-[#38BDF8] font-mono">{selectedAuthorProfile.title}</span>
                   </div>
                 </div>
                 <button onClick={() => setSelectedAuthorProfile(null)} className="p-1 text-zinc-400 hover:text-white"><X size={18} /></button>
@@ -6489,7 +6168,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   {newsList.filter(n => n.author === selectedAuthorProfile.name).map(article => (
                     <div key={article.id} onClick={() => { handleSelectArticle(article); setSelectedAuthorProfile(null); }} className="p-2 bg-[#060913] hover:border-[#2563EB] border border-zinc-800 rounded-lg text-xs cursor-pointer flex justify-between items-center">
                       <span className="truncate text-zinc-200">{article.title}</span>
-                      <ChevronRight size={12} className="text-[#2563EB] shrink-0" />
+                      <ChevronRight size={12} className="text-[#38BDF8] shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -6504,7 +6183,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
         {selectedLightboxImage && (
           <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="relative max-w-5xl w-full flex flex-col items-center">
-              <button onClick={() => setSelectedLightboxImage(null)} className="absolute -top-12 right-0 p-2 bg-[#2563EB] text-black font-bold rounded-full hover:brightness-110">
+              <button onClick={() => setSelectedLightboxImage(null)} className="absolute -top-12 right-0 p-2 bg-[#2563EB] text-white font-bold rounded-full hover:brightness-110">
                 <X size={20} />
               </button>
               <img
@@ -6525,36 +6204,36 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       </AnimatePresence>
 
       {/* Footer */}
-      <footer className="bg-[#0D1526] border-t border-[#2563EB]/25 text-zinc-400 py-12 mt-12 text-xs">
+      <footer className="bg-[#0D1526] border-t border-[#1E293B] text-[#CBD5E1] py-12 mt-12 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-3 col-span-1 md:col-span-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-[#2563EB] rounded-lg flex items-center justify-center text-black font-serif font-black italic">
+                <div className="w-8 h-8 bg-[#2563EB] rounded-lg flex items-center justify-center text-white font-serif font-black italic shadow-md shadow-[#2563EB]/30">
                   W
                 </div>
                 <span className="text-lg font-serif font-bold text-white">WebdeHepSeeK Journal</span>
               </div>
-              <p className="text-zinc-400 leading-relaxed max-w-md">
+              <p className="text-[#94A3B8] leading-relaxed max-w-md">
                 Teknoloji, yapay zeka, kripto ve finans dünyasının prestijli yayın organı.
               </p>
             </div>
             <div>
-              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest mb-3 text-[#2563EB]">Kurumsal & Yasal</h4>
-              <ul className="space-y-2">
+              <h4 className="font-bold uppercase text-[10px] tracking-widest mb-3 text-[#38BDF8]">Kurumsal & Yasal</h4>
+              <ul className="space-y-2 text-[#CBD5E1]">
                 <li onClick={() => setActiveLegalModal('kvkk')} className="hover:text-white cursor-pointer">KVKK Aydınlatma Metni</li>
                 <li onClick={() => setActiveLegalModal('editorial')} className="hover:text-white cursor-pointer">Gizlilik & Yayın İlkeleri</li>
                 <li onClick={() => setActiveLegalModal('disclaimer')} className="hover:text-white cursor-pointer">Finansal Sorumluluk Reddi</li>
                 <li onClick={() => setActiveLegalModal('cookie')} className="hover:text-white cursor-pointer">Çerez Politikası</li>
-                <li onClick={() => setIsPressReleaseModalOpen(true)} className="text-[#2563EB] hover:brightness-110 font-semibold cursor-pointer flex items-center gap-1">
+                <li onClick={() => setIsPressReleaseModalOpen(true)} className="text-[#38BDF8] hover:text-[#7DD3FC] font-semibold cursor-pointer flex items-center gap-1">
                   <Send size={11} />
                   <span>Basın Bülteni Gönder</span>
                 </li>
               </ul>
             </div>
             <div>
-              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest mb-3 text-[#2563EB]">Yayın Standartları</h4>
-              <ul className="space-y-2">
+              <h4 className="font-bold uppercase text-[10px] tracking-widest mb-3 text-[#38BDF8]">Yayın Standartları</h4>
+              <ul className="space-y-2 text-[#CBD5E1]">
                 <li>Google News Uyumlu</li>
                 <li>Tarafsız Gazetecilik İlkeleri</li>
                 <li>Core Web Vitals Skoru 98/100</li>
@@ -6562,32 +6241,14 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               </ul>
             </div>
           </div>
-          <div className="pt-8 border-t border-zinc-800 text-center text-zinc-500 font-mono text-[10px]">
-            © 2026 WebdeHepSeeK Journal. Tüm Hakları Saklıdır. Obsidian Gold Architecture.
+          <div className="pt-8 pb-16 lg:pb-8 border-t border-[#1E293B] text-center text-[#94A3B8] font-mono text-[10px]">
+            © 2026 WebdeHepSeeK. Tüm Hakları Saklıdır.
           </div>
         </div>
       </footer>
 
-      {/* Sticky Bottom Anchor Banner (ShiftDelete Style) */}
+      {/* Desktop Sticky Bottom Anchor Banner */}
       <StickyAnchorBanner isCookieConsentVisible={!cookieConsentAccepted} />
-
-      {/* Mobil Yapışkan Alt Reklam Barı (Sticky Bottom Banner - 320x50) */}
-      {isMobileAdBannerVisible && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 h-[65px] bg-[#060913]/95 border-t border-[#2563EB]/40 sm:hidden flex items-center justify-between px-3 shadow-[0_-5px_20px_rgba(212,175,55,0.1)]">
-          <div className="flex-grow flex flex-col justify-center text-left">
-            <span className="text-[7px] font-mono tracking-widest text-[#2563EB] uppercase font-bold block mb-0.5">SPONSORLU BAĞLANTI</span>
-            <div className="w-[320px] h-[40px] max-w-[75vw] bg-[#0D1526] border border-zinc-800 rounded flex items-center justify-center">
-              <span className="text-[9px] text-zinc-500 font-mono">Duyarlı Reklam Alanı (320x50 AdSense)</span>
-            </div>
-          </div>
-          <button 
-            onClick={() => setIsMobileAdBannerVisible(false)}
-            className="p-1.5 px-2 text-[9px] font-mono font-bold text-black bg-[#2563EB] hover:brightness-110 rounded-lg shrink-0 transition-all uppercase"
-          >
-            ✕ Kapat
-          </button>
-        </div>
-      )}
 
       {/* Exit-Intent Retention Akıllı Önerici Modal */}
       <ExitIntentRetention 

@@ -129,21 +129,21 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
   );
 
   return (
-    <section className="bg-[#0D1526] border border-[#1E293B] rounded-2xl overflow-hidden shadow-2xl">
+    <section className="bg-[#0B1220] border border-[#1E293B] rounded-2xl overflow-hidden shadow-2xl">
       <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#38BDF8]" />
 
-      <div className="p-5 sm:p-6 space-y-6">
+      <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#1E293B] pb-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30">
+          <div className="space-y-1.5 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#F59E0B]/20 text-[#FCD34D] border border-[#F59E0B]/40">
               <Scale size={12} />
-              PROGRAMATİK KARAR MOTORU (X vs Y)
+              KARAR MOTORU (X vs Y)
             </span>
-            <h3 className="text-lg sm:text-xl font-bold text-[#F8FAFC]">
+            <h3 className="text-base sm:text-xl font-bold text-[#F8FAFC] leading-snug">
               İki Aracı / AI Modelini Yan Yana Kıyasla
             </h3>
-            <p className="text-xs text-[#94A3B8]">
+            <p className="text-xs text-[#CBD5E1]">
               Hız, fiyat/performans, artı-eksi listesi ve aktif indirim kodlarıyla veriye dayalı karar verin.
             </p>
           </div>
@@ -158,8 +158,8 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                   onClick={() => handleSelectPreset(preset)}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all shrink-0 ${
                     isSelected
-                      ? 'bg-[#D97706] text-white border-[#F59E0B] shadow-md shadow-[#F59E0B]/20'
-                      : 'bg-[#111C33] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155]'
+                      ? 'bg-[#D97706] text-white border-[#FBBF24] shadow-md shadow-[#F59E0B]/20'
+                      : 'bg-[#111A2E] text-[#E2E8F0] border-[#334155] hover:border-[#F59E0B]/60'
                   }`}
                 >
                   {preset.title}
@@ -170,7 +170,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
         </div>
 
         {/* Interactive Dual Selectors */}
-        <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center bg-[#111C33] border border-[#1E293B] rounded-2xl p-4">
+        <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center bg-[#111A2E] border border-[#1E293B] rounded-2xl p-4">
           <div className="md:col-span-5 space-y-1">
             <label className="text-[10px] font-mono uppercase font-bold text-[#FBBF24]">1. Seçim (Araç / Model X)</label>
             <select
@@ -220,7 +220,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
             return (
               <div
                 key={`side-${idx}-${tool.id}`}
-                className="bg-[#111C33] border border-[#1E293B] hover:border-[#334155] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all"
+                className="bg-[#111A2E] border border-[#1E293B] hover:border-[#334155] rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
@@ -245,7 +245,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs bg-[#0D1526] border border-[#1E293B] rounded-xl px-3.5 py-2.5">
+                  <div className="flex items-center justify-between text-xs bg-[#0B1220] border border-[#1E293B] rounded-xl px-3.5 py-2.5">
                     <span className="text-[#94A3B8]">Başlangıç Fiyatı</span>
                     <span className="font-mono font-bold text-[#F8FAFC]">{tool.startingPrice}</span>
                   </div>
@@ -286,7 +286,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                     <button
                       onClick={() => handleCopyCoupon(tool)}
                       className={`px-3 py-2 rounded-lg text-[11px] font-extrabold transition-all flex items-center justify-center gap-1.5 shrink-0 ${
-                        isCopied ? 'bg-[#34D399] text-[#060913]' : 'bg-[#10B981] hover:bg-[#059669] text-[#060913]'
+                        isCopied ? 'bg-[#10B981] text-white' : 'bg-[#059669] hover:bg-[#10B981] text-white'
                       }`}
                     >
                       {isCopied ? <Check size={12} /> : <Copy size={12} />}
@@ -301,11 +301,11 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
         </div>
 
         {/* Performance Metric Bars */}
-        <div className="bg-[#111C33] border border-[#1E293B] rounded-2xl p-4 sm:p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs font-bold text-[#F8FAFC]">
-            <span className="text-[#FBBF24]">{toolA.name}</span>
-            <span className="text-[10px] font-mono uppercase text-[#94A3B8]">TEKNİK METRİK KARŞILAŞTIRMASI</span>
-            <span className="text-[#38BDF8]">{toolB.name}</span>
+        <div className="bg-[#111A2E] border border-[#1E293B] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap text-xs font-bold text-[#F8FAFC]">
+            <span className="text-[#FCD34D] truncate">{toolA.name}</span>
+            <span className="text-[10px] font-mono uppercase text-[#CBD5E1] hidden sm:inline">TEKNİK METRİK KARŞILAŞTIRMASI</span>
+            <span className="text-[#7DD3FC] truncate">{toolB.name}</span>
           </div>
           {renderMetricBar('Hız & Tepki Süresi', toolA.speedScore, toolB.speedScore)}
           {renderMetricBar('Fiyat / Performans', toolA.pricePerfScore, toolB.pricePerfScore)}
@@ -313,7 +313,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
         </div>
 
         {/* Editor Verdict + Community Voting */}
-        <div className="bg-[#111C33] border border-[#F59E0B]/30 rounded-2xl p-5 space-y-4">
+        <div className="bg-[#111A2E] border border-[#F59E0B]/30 rounded-2xl p-5 space-y-4">
           <div className="flex items-start gap-3">
             <Sparkles size={18} className="text-[#F59E0B] shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -341,7 +341,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                 className={`py-3 px-4 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-between ${
                   votedMap[voteKey] === 'worth_it'
                     ? 'bg-[#10B981]/20 border-[#10B981] text-[#34D399]'
-                    : 'bg-[#0D1526] border-[#1E293B] hover:border-[#10B981]/60 text-[#F8FAFC]'
+                    : 'bg-[#0B1220] border-[#1E293B] hover:border-[#10B981]/60 text-[#F8FAFC]'
                 }`}
               >
                 <span>🔥 Alınır / Mantıklı</span>
@@ -353,7 +353,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                 className={`py-3 px-4 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-between ${
                   votedMap[voteKey] === 'expensive'
                     ? 'bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]'
-                    : 'bg-[#0D1526] border-[#1E293B] hover:border-[#38BDF8]/60 text-[#CBD5E1]'
+                    : 'bg-[#0B1220] border-[#1E293B] hover:border-[#38BDF8]/60 text-[#CBD5E1]'
                 }`}
               >
                 <span>❄️ Pahalı / Bekle</span>
@@ -415,73 +415,72 @@ export const FeaturedComparisonBox: React.FC<FeaturedComparisonBoxProps> = ({
   };
 
   return (
-    <div className="bg-[#0D1526] border border-[#1E293B] hover:border-[#F59E0B]/50 rounded-2xl overflow-hidden shadow-xl transition-all">
-      <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#38BDF8]" />
-      <div className="p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/30">
-                ÖNE ÇIKAN KIYASLAMA (X vs Y)
-              </span>
-              <span className="text-[10px] font-mono text-[#94A3B8]">{preset.category}</span>
+    <div className="bg-[#0B1220] border border-[#1E293B] hover:border-[#FBBF24]/50 rounded-2xl overflow-hidden shadow-xl transition-all">
+      <div className="h-0.5 w-full bg-gradient-to-r from-[#FBBF24] via-[#F59E0B] to-[#D97706]" />
+      <div className="p-4 sm:p-5 space-y-3.5">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#D97706]/25 text-[#FDE68A] border border-[#FBBF24]/40">
+              KIYASLAMA (X vs Y)
+            </span>
+            <span className="text-[10px] font-mono text-[#CBD5E1]">{preset.category}</span>
+          </div>
+          <h4 className="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug break-words">{preset.title}</h4>
+        </div>
+
+        <div className="space-y-2">
+          <div className="p-3 bg-[#111A2E] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-[#F8FAFC] block truncate">{toolA.name}</span>
+              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolA.startingPrice}</span>
             </div>
-            <h4 className="text-base sm:text-lg font-bold text-[#F8FAFC]">{preset.title}</h4>
+            <span className="text-sm font-mono font-black text-[#FDE68A] shrink-0">{toolA.overallScore.toFixed(1)}/10</span>
+          </div>
+          <div className="p-3 bg-[#111A2E] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-[#F8FAFC] block truncate">{toolB.name}</span>
+              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolB.startingPrice}</span>
+            </div>
+            <span className="text-sm font-mono font-black text-[#7DD3FC] shrink-0">{toolB.overallScore.toFixed(1)}/10</span>
+          </div>
+        </div>
+
+        <p className="text-xs text-[#CBD5E1] leading-relaxed line-clamp-2">{preset.verdict}</p>
+
+        <div className="space-y-2.5 pt-2.5 border-t border-[#1E293B]">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => handleQuickVote('worth_it')}
+              className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-all text-center whitespace-nowrap ${
+                voted === 'worth_it'
+                  ? 'bg-[#059669]/25 border-[#34D399] text-[#6EE7B7]'
+                  : 'bg-[#111A2E] border-[#334155] hover:border-[#34D399]/60 text-[#F8FAFC]'
+              }`}
+            >
+              🔥 Alınır ({preset.worthItVotes})
+            </button>
+            <button
+              onClick={() => handleQuickVote('expensive')}
+              className={`px-2.5 py-2 rounded-lg text-[11px] font-bold border transition-all text-center whitespace-nowrap ${
+                voted === 'expensive'
+                  ? 'bg-[#2563EB]/25 border-[#38BDF8] text-[#7DD3FC]'
+                  : 'bg-[#111A2E] border-[#334155] hover:border-[#38BDF8]/60 text-[#CBD5E1]'
+              }`}
+            >
+              ❄️ Bekle ({preset.expensiveVotes})
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+            <span className="text-[#6EE7B7] font-bold">%{worthPct} Alınır</span>
+            <span className="text-[#94A3B8]">{total} oy</span>
           </div>
           <button
             onClick={() => onOpenFullComparison(preset.id)}
-            className="px-4 py-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#060913] text-xs font-extrabold rounded-xl transition-all flex items-center gap-1.5 self-start sm:self-auto shrink-0"
+            className="w-full py-2.5 bg-[#D97706] hover:bg-[#F59E0B] text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md"
           >
             <span>Detaylı Kıyasla</span>
             <ArrowRight size={13} />
           </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 bg-[#111C33] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-bold text-[#F8FAFC] block">{toolA.name}</span>
-              <span className="text-[11px] text-[#94A3B8]">{toolA.startingPrice} • Kod: {toolA.couponCode}</span>
-            </div>
-            <span className="text-base font-mono font-black text-[#FBBF24]">{toolA.overallScore.toFixed(1)}</span>
-          </div>
-          <div className="p-3.5 bg-[#111C33] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3">
-            <div>
-              <span className="text-xs font-bold text-[#F8FAFC] block">{toolB.name}</span>
-              <span className="text-[11px] text-[#94A3B8]">{toolB.startingPrice} • Kod: {toolB.couponCode}</span>
-            </div>
-            <span className="text-base font-mono font-black text-[#38BDF8]">{toolB.overallScore.toFixed(1)}</span>
-          </div>
-        </div>
-
-        <p className="text-xs text-[#CBD5E1] leading-relaxed">{preset.verdict}</p>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#1E293B]">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleQuickVote('worth_it')}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
-                voted === 'worth_it'
-                  ? 'bg-[#10B981]/20 border-[#10B981] text-[#34D399]'
-                  : 'bg-[#111C33] border-[#1E293B] hover:border-[#10B981]/50 text-[#F8FAFC]'
-              }`}
-            >
-              🔥 Alınır / Mantıklı ({preset.worthItVotes})
-            </button>
-            <button
-              onClick={() => handleQuickVote('expensive')}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
-                voted === 'expensive'
-                  ? 'bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]'
-                  : 'bg-[#111C33] border-[#1E293B] hover:border-[#334155] text-[#94A3B8]'
-              }`}
-            >
-              ❄️ Pahalı / Bekle ({preset.expensiveVotes})
-            </button>
-          </div>
-          <span className="text-[11px] font-mono font-bold text-[#34D399]">
-            %{worthPct} Alınır Oyu ({total} oy)
-          </span>
         </div>
       </div>
     </div>
