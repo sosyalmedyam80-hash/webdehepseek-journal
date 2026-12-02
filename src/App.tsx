@@ -104,6 +104,30 @@ import { AffiliateComparisonCard } from './components/AffiliateComparisonCard';
 import { CouponHubCard } from './components/CouponHubCard';
 import { PressReleaseModal } from './components/PressReleaseModal';
 import { LeadGenModal } from './components/LeadGenModal';
+import { LiveCouponsSection } from './components/LiveCouponsSection';
+import { ComparisonEngine, FeaturedComparisonBox } from './components/ComparisonEngine';
+import { DealSubmissionAndNewsletter } from './components/DealSubmissionAndNewsletter';
+import {
+  PLATFORM_TABS,
+  FALLBACK_NEWS_ITEMS,
+  LiveCoupon,
+  ComparisonPreset,
+  AffiliateToolRecommendation,
+  getCategoryAccent,
+  getGuaranteedTabArticles,
+  getCouponsForCategory,
+  getFeaturedComparisonForCategory
+} from './data/platformData';
+import {
+  APPS_SCRIPT_URL,
+  SyncStatusMode,
+  getInitialCachedBundle,
+  syncAllFromSheets,
+  postSheetsAction
+} from './services/sheetsSync';
+import { useDynamicSeoJsonLd } from './utils/seoJsonLd';
+
+export { APPS_SCRIPT_URL };
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -113,7 +137,6 @@ function cn(...inputs: ClassValue[]) {
 // Reuters/ShiftDelete style editoryal hiyerarşi yardımcıları
 const getCleanCategoryBadge = (category: string) => {
   const norm = (category || '').toLowerCase();
-  if (norm.includes('siber') || norm.includes('güvenlik') || norm.includes('security')) return 'SİBER GÜVENLİK';
   if (norm.includes('yapay zeka') || norm.includes('llm') || norm.includes('ai')) return 'YAPAY ZEKA';
   if (norm.includes('donanım') || norm.includes('çip') || norm.includes('işlemci') || norm.includes('gpu')) return 'DONANIM';
   if (norm.includes('finans') || norm.includes('piyasa') || norm.includes('borsa')) return 'FİNANS';
@@ -176,63 +199,9 @@ const DEFAULT_CATEGORY_FALLBACKS: Record<string, string> = {
   'default': 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&h=675&q=80'
 };
 
-export const LEVEL_2_SUBCATEGORIES: Record<string, string[]> = {
-  'Siber Güvenlik': [
-    'OSINT & İz Sürme',
-    'Ağ Keşfi & SIEM',
-    'Adli Bilişim (Forensics)',
-    'Zafiyet & Web Güvenliği',
-    'Sızma Testi & Red Team',
-    'Parola & Hashcat',
-    'Tersine Mühendislik & Malware'
-  ],
-  'Yapay Zeka': [
-    'Büyük Dil Modelleri (LLM)',
-    'Otonom AI Ajanları',
-    'Görsel & Video Üretimi',
-    'Prompt Mühendisliği',
-    'Nöromorfik Çipler'
-  ],
-  'Donanım': [
-    'Ekran Kartı & GPU',
-    'İşlemciler',
-    'Yazılımcı Laptopları',
-    'Monitör & Ergonomi',
-    'Depolama & NAS'
-  ],
-  'Finans & Ekonomi': [
-    'Borsa İstanbul',
-    'Merkez Bankası & Faiz',
-    'Döviz & Emtia',
-    'Kredi & Mevduat',
-    'Algoritmik Ticaret'
-  ],
-  'Kripto & Web3': [
-    'Bitcoin & ETF',
-    'Ethereum & DeFi',
-    'Layer 2',
-    'Altcoin Piyasası'
-  ],
-  'Otomotiv': [
-    'Elektrikli Araçlar (EV)',
-    'Batarya & Şarj',
-    'Hibrit Modeller',
-    'Otonom Sürüş',
-    'Akıllı Kokpit'
-  ],
-  'SaaS & Yazılım': [
-    'Geliştirici Araçları',
-    'No-Code & Otomasyon',
-    'API & Backend',
-    'Cloud Hosting'
-  ],
-  'Girişimcilik': [
-    'Seri A Turları',
-    'Unicorn Girişimler',
-    'Kuluçka',
-    'B2B SaaS Yatırımları'
-  ]
-};
+export const LEVEL_2_SUBCATEGORIES: Record<string, string[]> = Object.fromEntries(
+  PLATFORM_TABS.map(tab => [tab.name, tab.subcategories])
+);
 
 // Rule-based image deduplicator to prevent consecutive duplicate images
 const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
@@ -343,7 +312,7 @@ function NewsImage({ src, alt, category, fallbackUrl, previousUrl, className, ..
   );
 }
 
-// DONANIMHABER / SHIFTDELETE STİLİ HABER KARTI
+// KATEGORİ VURGULU MODERN EDİTORYAL HABER KARTI
 function NewsCard({
   news,
   onSelect,
@@ -357,56 +326,87 @@ function NewsCard({
   onToggleBookmark: (id: string, e: React.MouseEvent) => void;
   getDynamicReadTime: (news: NewsItem) => string;
 }) {
+  const accent = getCategoryAccent(news.category);
+
   return (
-    <div
+    <article
       onClick={() => onSelect(news)}
-      className="bg-[#111827] border border-slate-800 hover:border-blue-500/80 rounded-2xl p-5 transition-all duration-300 cursor-pointer group flex flex-col justify-between space-y-4 shadow-xl hover:-translate-y-1 relative overflow-hidden"
+      className={cn(
+        "bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] rounded-2xl transition-all duration-300 cursor-pointer group flex flex-col justify-between shadow-xl hover:-translate-y-1 relative overflow-hidden",
+        accent.borderClass
+      )}
     >
-      <div className="space-y-3">
-        {/* Top Image & Overlay Badge */}
-        <div className="w-full aspect-video rounded-xl overflow-hidden relative border border-slate-800">
-          <NewsImage
-            src={news.imageUrl}
-            alt={news.title}
-            category={news.category}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-slate-950/85 backdrop-blur-md text-blue-400 border border-blue-500/30 text-[10px] font-black rounded-lg uppercase tracking-wider shadow-md font-mono">
-            {getCleanCategoryBadge(news.category)}
+      {/* Category Accent Top Strip */}
+      <div className={cn("h-1 w-full bg-gradient-to-r", accent.topStripClass)} />
+
+      <div className="p-5 flex flex-col justify-between flex-grow space-y-4">
+        <div className="space-y-3">
+          {/* Top Image & Overlay Badges */}
+          <div className="w-full aspect-video rounded-xl overflow-hidden relative border border-[#1E293B] bg-[#060913]">
+            <NewsImage
+              src={news.imageUrl}
+              alt={news.title}
+              category={news.category}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap pr-10">
+              <span className={cn("px-2.5 py-1 backdrop-blur-md text-[10px] font-extrabold rounded-lg uppercase tracking-wider shadow-md font-mono bg-[#060913]/85", accent.badgeClass)}>
+                {news.category}
+              </span>
+              {news.verifiedSource !== false && (
+                <span className="px-2 py-1 bg-[#060913]/85 backdrop-blur-md text-[#34D399] border border-[#10B981]/35 text-[9px] font-bold rounded-lg flex items-center gap-1 font-mono">
+                  <CheckCircle size={10} />
+                  Doğrulandı
+                </span>
+              )}
+            </div>
+            <button
+              onClick={(e) => onToggleBookmark(news.id, e)}
+              className={cn(
+                "absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all shadow-md border",
+                bookmarked
+                  ? "bg-[#2563EB] text-white border-[#38BDF8]/60"
+                  : "bg-[#060913]/75 text-[#CBD5E1] border-[#1E293B] hover:text-white"
+              )}
+              title="Yer İmlerine Ekle"
+            >
+              <Bookmark size={14} />
+            </button>
+          </div>
+
+          {/* Subcategory + Read Time Meta */}
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#94A3B8]">
+            <span className="truncate max-w-[65%]">{news.subcategory || news.subCategory || 'Analiz'}</span>
+            <span className="flex items-center gap-1 shrink-0 text-[#CBD5E1] bg-[#111C33] border border-[#1E293B] px-2 py-0.5 rounded-md">
+              <Clock size={11} className={accent.textClass} />
+              {news.readTime || getDynamicReadTime(news)}
+            </span>
+          </div>
+
+          {/* Crisp Title */}
+          <h4 className="text-base sm:text-lg font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors leading-snug line-clamp-2">
+            {news.title}
+          </h4>
+
+          {/* Body Excerpt */}
+          <p className="text-xs sm:text-sm text-[#CBD5E1] line-clamp-2 leading-relaxed font-sans">
+            {news.excerpt}
+          </p>
+        </div>
+
+        {/* Footer & Clear Action Button */}
+        <div className="pt-3 border-t border-[#1E293B] flex items-center justify-between gap-2 text-xs">
+          <div className="flex flex-col min-w-0">
+            <span className="text-[#CBD5E1] font-semibold truncate">{news.author || 'WebdeHepSeeK Masası'}</span>
+            <span className="text-[10px] font-mono text-[#94A3B8]">{news.date}</span>
+          </div>
+          <span className={cn("px-3 py-1.5 rounded-lg text-[11px] font-extrabold transition-all flex items-center gap-1 shrink-0", accent.buttonClass)}>
+            <span>İncele</span>
+            <ArrowRight size={12} />
           </span>
-          <button
-            onClick={(e) => onToggleBookmark(news.id, e)}
-            className={cn(
-              "absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-all shadow-md",
-              bookmarked ? "bg-blue-600 text-white" : "bg-black/60 text-slate-300 hover:text-white"
-            )}
-            title="Yer İmlerine Ekle"
-          >
-            <Bookmark size={14} />
-          </button>
         </div>
-
-        {/* Title */}
-        <h4 className="text-lg font-bold text-slate-100 group-hover:text-blue-400 transition-colors leading-snug">
-          {news.title}
-        </h4>
-
-        {/* 2-line Excerpt */}
-        <p className="text-sm text-slate-400 line-clamp-2 leading-relaxed font-sans">
-          {news.excerpt}
-        </p>
       </div>
-
-      {/* Footer / Editorial Signature */}
-      <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-sans">
-        <div className="flex items-center gap-1.5 font-medium">
-          <span className="text-slate-300">WebdeHepSeek Masası</span>
-          <span>•</span>
-          <span>{getDynamicReadTime(news)} okuma</span>
-        </div>
-        <span className="text-[11px] font-mono text-slate-500">{news.date}</span>
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -458,7 +458,7 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Left Main Hero Card */}
-        <div className="lg:col-span-7 bg-[#111827] border border-[#2563EB]/40 hover:border-[#2563EB] rounded-3xl overflow-hidden shadow-2xl relative group flex flex-col justify-between min-h-[420px] transition-all">
+        <div className="lg:col-span-7 bg-[#0D1526] border border-[#2563EB]/40 hover:border-[#2563EB] rounded-3xl overflow-hidden shadow-2xl relative group flex flex-col justify-between min-h-[420px] transition-all">
           <div className="relative h-72 sm:h-80 overflow-hidden">
             <NewsImage 
               src={mainArticle.imageUrl} 
@@ -466,7 +466,7 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
               category={mainArticle.category}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1526] via-[#0D1526]/30 to-transparent" />
             
             {/* Badges & Bookmark */}
             <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -561,7 +561,7 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
                   "p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 group relative overflow-hidden",
                   isActive 
                     ? "bg-[#1c1c24] border-[#2563EB] shadow-lg ring-1 ring-[#2563EB]/50" 
-                    : "bg-[#111827] border-zinc-800/80 hover:border-[#2563EB]/50 hover:bg-[#16161b]"
+                    : "bg-[#0D1526] border-zinc-800/80 hover:border-[#2563EB]/50 hover:bg-[#16161b]"
                 )}
               >
                 <div className="relative w-28 h-20 shrink-0 rounded-xl overflow-hidden border border-zinc-800">
@@ -632,11 +632,11 @@ function AdSenseSlot({ format }: AdSenseSlotProps) {
 
   let layoutClasses = "";
   if (format === 'horizontal') {
-    layoutClasses = "w-full min-h-[90px] sm:min-h-[110px] bg-[#0A0E17] border border-[#2563EB]/20 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-3 rounded-xl relative overflow-hidden";
+    layoutClasses = "w-full min-h-[90px] sm:min-h-[110px] bg-[#060913] border border-[#2563EB]/20 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-3 rounded-xl relative overflow-hidden";
   } else if (format === 'in-feed') {
-    layoutClasses = "w-full min-h-[130px] bg-[#0A0E17] border border-zinc-800 hover:border-[#2563EB]/35 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
+    layoutClasses = "w-full min-h-[130px] bg-[#060913] border border-zinc-800 hover:border-[#2563EB]/35 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
   } else if (format === 'sidebar') {
-    layoutClasses = "w-full min-h-[220px] bg-[#0A0E17] border border-zinc-800 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
+    layoutClasses = "w-full min-h-[220px] bg-[#060913] border border-zinc-800 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
   }
 
   return (
@@ -692,7 +692,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
 
   if (layout === 'inline') {
     return (
-      <div className="p-5 my-6 bg-[#0A0E17] border border-[#2563EB]/40 rounded-xl space-y-4 shadow-lg relative overflow-hidden">
+      <div className="p-5 my-6 bg-[#060913] border border-[#2563EB]/40 rounded-xl space-y-4 shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 bg-[#2563EB] text-black font-mono font-bold px-3 py-0.5 text-[8px] uppercase tracking-widest shadow-sm">
           {customCta?.badge || "TIER 1 SPONSORLU TEKLİF"}
         </div>
@@ -732,7 +732,7 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
   }
 
   return (
-    <div className="p-4 bg-[#0A0E17] border border-[#2563EB]/30 hover:border-[#2563EB] rounded-xl space-y-3.5 shadow-sm relative overflow-hidden transition-all duration-300">
+    <div className="p-4 bg-[#060913] border border-[#2563EB]/30 hover:border-[#2563EB] rounded-xl space-y-3.5 shadow-sm relative overflow-hidden transition-all duration-300">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
         <span className="text-[9px] font-mono text-[#2563EB] uppercase tracking-wider font-bold flex items-center gap-1">
           <Sparkles size={10} />
@@ -805,7 +805,7 @@ function HotDealsWidget() {
   ];
 
   return (
-    <div className="bg-[#111827] border border-[#2563EB]/35 rounded-2xl p-4 space-y-4 shadow-xl font-sans">
+    <div className="bg-[#0D1526] border border-[#2563EB]/35 rounded-2xl p-4 space-y-4 shadow-xl font-sans">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
         <div className="flex items-center gap-2">
           <Zap size={18} className="text-[#2563EB] animate-pulse" />
@@ -823,7 +823,7 @@ function HotDealsWidget() {
           <div 
             key={deal.id}
             onClick={() => window.open(deal.link, '_blank')}
-            className="p-3 bg-[#0A0E17] border border-zinc-800 hover:border-[#2563EB] rounded-xl flex gap-3 items-center transition-all group cursor-pointer"
+            className="p-3 bg-[#060913] border border-zinc-800 hover:border-[#2563EB] rounded-xl flex gap-3 items-center transition-all group cursor-pointer"
           >
             <img 
               src={deal.imageUrl} 
@@ -980,7 +980,7 @@ function SidebarCalculatorWidget() {
   };
 
   return (
-    <div className="bg-[#111827] border border-[#2563EB]/30 rounded-3xl p-5 space-y-4 shadow-xl text-left font-sans">
+    <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-5 space-y-4 shadow-xl text-left font-sans">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
         <div className="flex items-center gap-2">
           <Calculator size={16} className="text-[#2563EB]" />
@@ -991,7 +991,7 @@ function SidebarCalculatorWidget() {
         <span className="text-[9px] font-mono text-[#2563EB] bg-[#2563EB]/10 px-1.5 py-0.5 rounded font-bold">PRO PLUS</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-[#0A0E17] rounded-lg border border-zinc-850 text-[10px]">
+      <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-[#060913] rounded-lg border border-zinc-850 text-[10px]">
         <button 
           onClick={() => setCalcTab('profit_loss')}
           className={cn("py-1 rounded font-bold transition-all text-center whitespace-nowrap", calcTab === 'profit_loss' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
@@ -1028,7 +1028,7 @@ function SidebarCalculatorWidget() {
                 type="number" 
                 value={entryPrice} 
                 onChange={(e) => setEntryPrice(Number(e.target.value))} 
-                className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1038,7 +1038,7 @@ function SidebarCalculatorWidget() {
                   type="number" 
                   value={exitPrice} 
                   onChange={(e) => setExitPrice(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
               <div>
@@ -1047,7 +1047,7 @@ function SidebarCalculatorWidget() {
                   type="number" 
                   value={quantity} 
                   onChange={(e) => setQuantity(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
             </div>
@@ -1063,7 +1063,7 @@ function SidebarCalculatorWidget() {
                 type="number" 
                 value={amount} 
                 onChange={(e) => setAmount(Number(e.target.value))} 
-                className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
               />
             </div>
 
@@ -1075,7 +1075,7 @@ function SidebarCalculatorWidget() {
                   step="0.1"
                   value={rate} 
                   onChange={(e) => setRate(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-850 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-850 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
               <div>
@@ -1084,7 +1084,7 @@ function SidebarCalculatorWidget() {
                   type="number" 
                   value={duration} 
                   onChange={(e) => setDuration(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-850 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-850 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
             </div>
@@ -1101,7 +1101,7 @@ function SidebarCalculatorWidget() {
                   type="number" 
                   value={currencyInput} 
                   onChange={(e) => setCurrencyInput(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
               <div>
@@ -1109,7 +1109,7 @@ function SidebarCalculatorWidget() {
                 <select 
                   value={currencyUnit}
                   onChange={(e: any) => setCurrencyUnit(e.target.value)}
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-1 py-1.5 text-white text-xs outline-none focus:border-[#2563EB]"
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-1 py-1.5 text-white text-xs outline-none focus:border-[#2563EB]"
                 >
                   <option value="TRY">TRY (₺)</option>
                   <option value="USD">USD ($)</option>
@@ -1134,7 +1134,7 @@ function SidebarCalculatorWidget() {
                   step="0.5"
                   value={severanceYears} 
                   onChange={(e) => setSeveranceYears(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
               <div>
@@ -1143,7 +1143,7 @@ function SidebarCalculatorWidget() {
                   type="number" 
                   value={severanceSalary} 
                   onChange={(e) => setSeveranceSalary(Number(e.target.value))} 
-                  className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
+                  className="w-full bg-[#060913] border border-zinc-800 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" 
                 />
               </div>
             </div>
@@ -1151,7 +1151,7 @@ function SidebarCalculatorWidget() {
         )}
 
         {/* OUTPUT DISPLAY PANEL */}
-        <div className="p-3 bg-[#0A0E17] border border-zinc-850 rounded-2xl space-y-2 font-mono text-[11px]">
+        <div className="p-3 bg-[#060913] border border-zinc-850 rounded-2xl space-y-2 font-mono text-[11px]">
           {calcTab === 'profit_loss' && (
             <div className="space-y-1.5">
               <div className="flex justify-between">
@@ -1242,7 +1242,7 @@ function SidebarCalculatorWidget() {
 
         {/* Legal Disclaimer & Copy Action */}
         <div className="space-y-2.5">
-          <div className="text-[9px] text-zinc-500 leading-relaxed bg-[#0A0E17] border border-zinc-900 p-2.5 rounded-xl">
+          <div className="text-[9px] text-zinc-500 leading-relaxed bg-[#060913] border border-zinc-900 p-2.5 rounded-xl">
             ⚠️ <strong>Yasal Uyarı:</strong> Bu hesaplama sonuçları tamamen bilgilendirme amaçlı olup, resmi ve hukuki tavsiye niteliği taşımaz.
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -1286,7 +1286,7 @@ function StickyAnchorBanner({ isCookieConsentVisible }: { isCookieConsentVisible
   if (isDismissed || isCookieConsentVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0A0E17]/95 border-t border-[#2563EB]/30 shadow-2xl backdrop-blur-md px-3 py-2.5 transition-all">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#060913]/95 border-t border-[#2563EB]/30 shadow-2xl backdrop-blur-md px-3 py-2.5 transition-all">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 overflow-hidden flex-1">
           <span className="px-2 py-0.5 bg-[#2563EB] text-black text-[9px] font-extrabold rounded shrink-0 uppercase tracking-wider">
@@ -1343,12 +1343,73 @@ export default function App() {
   const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null);
   const [isAiSummaryExpanded, setIsAiSummaryExpanded] = useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
-  const [newsList, setNewsList] = useState<NewsItem[]>(MOCK_NEWS);
+  // Initial Sheets / Cache / Built-in Fallback Data Bundle
+  const initialBundle = useMemo(() => getInitialCachedBundle(), []);
+  const [newsList, setNewsList] = useState<NewsItem[]>(() => {
+    const combined = [...initialBundle.icerikler, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
+    const seen = new Set<string>();
+    return combined.filter(item => {
+      if (!item?.id || seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+  });
+  const [liveCoupons, setLiveCoupons] = useState<LiveCoupon[]>(initialBundle.kuponlar);
+  const [comparisonPresets, setComparisonPresets] = useState<ComparisonPreset[]>(initialBundle.kiyaslamalar);
+  const [affiliateTools, setAffiliateTools] = useState<AffiliateToolRecommendation[]>(initialBundle.affiliateLinkler);
+  const [syncMode, setSyncMode] = useState<SyncStatusMode>(initialBundle.syncMode);
+  const [selectedComparisonPresetId, setSelectedComparisonPresetId] = useState<string>(
+    initialBundle.kiyaslamalar[0]?.id || 'cmp-claude-gpt'
+  );
   const [isRefreshingFeed, setIsRefreshingFeed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyBookmarks, setOnlyBookmarks] = useState(false);
   const [isMobileAdBannerVisible, setIsMobileAdBannerVisible] = useState(true);
+
+  // Coupon & Comparison Community Interaction Handlers
+  const handleVoteCoupon = useCallback((couponId: string, voteType: 'worked' | 'failed') => {
+    setLiveCoupons(prev =>
+      prev.map(c =>
+        c.id === couponId
+          ? {
+              ...c,
+              workedCount: voteType === 'worked' ? c.workedCount + 1 : c.workedCount,
+              failedCount: voteType === 'failed' ? c.failedCount + 1 : c.failedCount
+            }
+          : c
+      )
+    );
+  }, []);
+
+  const handleVoteComparison = useCallback((presetId: string, voteType: 'worth_it' | 'expensive') => {
+    setComparisonPresets(prev =>
+      prev.map(p =>
+        p.id === presetId
+          ? {
+              ...p,
+              worthItVotes: voteType === 'worth_it' ? p.worthItVotes + 1 : p.worthItVotes,
+              expensiveVotes: voteType === 'expensive' ? p.expensiveVotes + 1 : p.expensiveVotes
+            }
+          : p
+      )
+    );
+  }, []);
+
+  const handleAddSubmittedCoupon = useCallback((coupon: LiveCoupon) => {
+    setLiveCoupons(prev => [coupon, ...prev]);
+  }, []);
+
+  const handleOpenFullComparison = useCallback((presetId: string) => {
+    setSelectedComparisonPresetId(presetId);
+    setSelectedCategory('Kıyaslamalar');
+    setSelectedSubcategory(null);
+    setOnlyBookmarks(false);
+    setActiveTab('news');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+  }, []);
 
   // Reader Profile & Auth Modal
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -1986,18 +2047,36 @@ export default function App() {
       }
     }
 
-    // 2. Fetch External JSON News Feed (public/haberler.json)
-    async function fetchExternalNews() {
+    // 2. Fetch Bidirectional Google Sheets Sync + External JSON Feed with Seamless Fallback
+    async function fetchExternalAndSheetsData() {
+      const sheetsBundle = await syncAllFromSheets();
+      setSyncMode(sheetsBundle.syncMode);
+      setLiveCoupons(sheetsBundle.kuponlar);
+      setComparisonPresets(sheetsBundle.kiyaslamalar);
+      setAffiliateTools(sheetsBundle.affiliateLinkler);
+
+      let externalNews: NewsItem[] = [];
       try {
         const res = await fetch('/haberler.json');
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            setNewsList(data);
+            externalNews = data;
           }
         }
       } catch {
-        // Fall back seamlessly to MOCK_NEWS (initialized in state)
+        // Keep fallback pool seamlessly
+      }
+
+      const merged = [...sheetsBundle.icerikler, ...externalNews, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
+      const seen = new Set<string>();
+      const uniqueNews = merged.filter(item => {
+        if (!item?.id || seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+      if (uniqueNews.length > 0) {
+        setNewsList(uniqueNews);
       }
     }
 
@@ -2017,7 +2096,7 @@ export default function App() {
     }
 
     fetchLiveCurrencyRates();
-    fetchExternalNews();
+    fetchExternalAndSheetsData();
   }, []);
 
   // Dynamic Document Page Title Sync
@@ -2336,40 +2415,60 @@ export default function App() {
     showToast(next ? "Anlık masaüstü ve mobil bildirimler aktif edildi." : "Bildirimler kapatıldı.");
   };
 
-  // Filtered News Stream
-  const filteredNews = useMemo(() => {
-    return newsList.filter(news => {
-      let matchCat = true;
-      if (selectedCategory) {
-        const sel = selectedCategory.toLowerCase();
-        const newsCat = news.category.toLowerCase();
-        if (sel.includes('yapay zeka') || sel.includes('saas')) {
-          matchCat = newsCat.includes('yapay zeka') || newsCat.includes('saas') || newsCat.includes('yazılım') || newsCat.includes('llm') || newsCat.includes('ai');
-        } else if (sel.includes('donanım') || sel.includes('oyun')) {
-          matchCat = newsCat.includes('donanım') || newsCat.includes('çip') || newsCat.includes('oyun') || newsCat.includes('espor');
-        } else if (sel.includes('finans') || sel.includes('ekonomi')) {
-          matchCat = newsCat.includes('finans') || newsCat.includes('piyasa') || newsCat.includes('e-ticaret') || newsCat.includes('pazarlama');
-        } else if (sel.includes('kripto') || sel.includes('web3')) {
-          matchCat = newsCat.includes('kripto') || newsCat.includes('web3') || newsCat.includes('bitcoin');
-        } else if (sel.includes('otomotiv') || sel.includes('enerji')) {
-          matchCat = newsCat.includes('otomotiv') || newsCat.includes('mobilite') || newsCat.includes('enerji') || newsCat.includes('bilim') || newsCat.includes('uzay');
-        } else if (sel.includes('girişimcilik')) {
-          matchCat = newsCat.includes('girişimcilik') || newsCat.includes('yatırım') || newsCat.includes('sağlık') || newsCat.includes('yaşam');
-        } else {
-          matchCat = news.category === selectedCategory || newsCat.includes(sel);
-        }
-      }
+  // Active Category Accent, Featured Comparison & Category Coupons
+  const activeAccent = useMemo(() => getCategoryAccent(selectedCategory), [selectedCategory]);
+  const featuredComparisonForTab = useMemo(
+    () => getFeaturedComparisonForCategory(comparisonPresets, selectedCategory),
+    [comparisonPresets, selectedCategory]
+  );
+  const categoryCoupons = useMemo(
+    () => getCouponsForCategory(liveCoupons, selectedCategory, 4),
+    [liveCoupons, selectedCategory]
+  );
 
-      const matchSub = !selectedSubcategory || news.subcategory === selectedSubcategory;
-      const matchTag = !selectedTag || news.title.toLowerCase().includes(selectedTag.toLowerCase()) || news.excerpt.toLowerCase().includes(selectedTag.toLowerCase());
-      const matchSearch = !searchQuery.trim() || 
-        news.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        news.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        news.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        news.subcategory.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchBookmark = !onlyBookmarks || bookmarkedIds.includes(news.id);
-      return matchCat && matchSub && matchTag && matchSearch && matchBookmark;
+  // Inject Dynamic Schema.org JSON-LD (NewsArticle, SoftwareApplication, Offer, FAQPage)
+  useDynamicSeoJsonLd({
+    article: selectedNewsArticle,
+    activeCategory: selectedCategory,
+    coupons: categoryCoupons,
+    featuredComparison: featuredComparisonForTab
+  });
+
+  // Filtered News Stream with Zero-Empty-Tab Guarantee (>=6 cards on every category tab)
+  const filteredNews = useMemo(() => {
+    if (onlyBookmarks) {
+      return newsList.filter(news => bookmarkedIds.includes(news.id));
+    }
+
+    const baseList = selectedCategory
+      ? getGuaranteedTabArticles(newsList, selectedCategory, selectedSubcategory, 6)
+      : newsList;
+
+    if (!selectedTag && !searchQuery.trim()) {
+      return baseList;
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    const matched = baseList.filter(news => {
+      const matchTag =
+        !selectedTag ||
+        news.title.toLowerCase().includes(selectedTag.toLowerCase()) ||
+        news.excerpt.toLowerCase().includes(selectedTag.toLowerCase()) ||
+        news.category.toLowerCase().includes(selectedTag.toLowerCase());
+      const matchSearch =
+        !q ||
+        news.title.toLowerCase().includes(q) ||
+        news.excerpt.toLowerCase().includes(q) ||
+        news.category.toLowerCase().includes(q) ||
+        (news.subcategory || '').toLowerCase().includes(q);
+      return matchTag && matchSearch;
     });
+
+    // If a tag/search narrows to 0 while browsing a category, fall back gracefully to top 6 tab items
+    if (matched.length === 0 && !q) {
+      return baseList.slice(0, 6);
+    }
+    return matched;
   }, [newsList, selectedCategory, selectedSubcategory, selectedTag, searchQuery, onlyBookmarks, bookmarkedIds]);
 
   // Recently Viewed Articles List
@@ -2820,7 +2919,7 @@ export default function App() {
     showToast(`${label} panoya kopyalandı!`);
   };
 
-  // Newsletter Submit Helper
+  // Newsletter Submit Helper (with Bidirectional Sheets Sync)
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newsletterEmail || !newsletterEmail.includes('@')) {
@@ -2829,21 +2928,22 @@ export default function App() {
     }
     
     setIsNewsletterSubmitting(true);
+    const interestLabel = selectedNewsletterInterest === 'finans' ? 'Finans' : 'Yapay Zeka';
+    postSheetsAction('subscribe', {
+      email: newsletterEmail.trim(),
+      interest: interestLabel
+    });
     
     setTimeout(() => {
       try {
         const existing = localStorage.getItem('webdehep_subscribers');
-        let subscribers: string[] = existing ? JSON.parse(existing) : [];
+        const subscribers: string[] = existing ? JSON.parse(existing) : [];
         if (!subscribers.includes(newsletterEmail)) {
           subscribers.push(newsletterEmail);
           localStorage.setItem('webdehep_subscribers', JSON.stringify(subscribers));
         }
-        
-        // Save Subscriber Interest Preference
-        const interestLabel = selectedNewsletterInterest === 'finans' ? 'Finans' : 'Yapay Zeka';
         localStorage.setItem('whsk_subscriber_interests', interestLabel);
-        
-        showToast(`Aboneliğiniz kaydedildi! Öncelikli İlgi Alanınız: ${selectedNewsletterInterest === 'finans' ? '📈 Finans' : '🤖 Yapay Zeka'} olarak saklandı.`);
+        showToast(`📬 Aboneliğiniz kaydedildi! Öncelikli İlgi Alanınız: ${selectedNewsletterInterest === 'finans' ? '📈 Finans' : '🤖 Yapay Zeka'}`);
         setNewsletterEmail('');
       } catch (err) {
         console.error("Failed to store subscriber email", err);
@@ -2851,7 +2951,7 @@ export default function App() {
       } finally {
         setIsNewsletterSubmitting(false);
       }
-    }, 1200);
+    }, 600);
   };
 
   const handlePressReleaseSubmit = (e: React.FormEvent) => {
@@ -2919,7 +3019,7 @@ export default function App() {
   return (
     <div className={cn(
       "min-h-screen flex flex-col transition-colors duration-300 font-sans antialiased selection:bg-[#2563EB] selection:text-black pb-16 sm:pb-0", 
-      isDarkMode ? "bg-[#0A0E17] text-zinc-100" : "bg-zinc-50 text-zinc-900"
+      isDarkMode ? "bg-[#060913] text-zinc-100" : "bg-zinc-50 text-zinc-900"
     )}>
       
       {/* Toast Notification */}
@@ -2929,7 +3029,7 @@ export default function App() {
             initial={{ opacity: 0, y: -50, x: '-50%' }}
             animate={{ opacity: 1, y: 20, x: '-50%' }}
             exit={{ opacity: 0, y: -50, x: '-50%' }}
-            className="fixed top-0 left-1/2 z-50 bg-[#111827] border border-[#2563EB] text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 backdrop-blur-md"
+            className="fixed top-0 left-1/2 z-50 bg-[#0D1526] border border-[#2563EB] text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 backdrop-blur-md"
           >
             <Sparkles size={16} className="text-[#2563EB]" />
             <span>{toastMessage}</span>
@@ -2944,7 +3044,7 @@ export default function App() {
             initial={{ opacity: 0, y: -60 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -60 }}
-            className="sticky top-0 left-0 right-0 z-50 bg-[#111827]/95 border-b border-[#2563EB]/50 shadow-xl backdrop-blur-md px-4 py-3"
+            className="sticky top-0 left-0 right-0 z-50 bg-[#0D1526]/95 border-b border-[#2563EB]/50 shadow-xl backdrop-blur-md px-4 py-3"
           >
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-left font-sans">
               <div className="flex items-center gap-2.5">
@@ -2963,7 +3063,7 @@ export default function App() {
                     setShowPushBar(false);
                     showToast("Bildirim daveti daha sonra gösterilmek üzere kapatıldı.");
                   }}
-                  className="px-3 py-1.5 bg-[#0A0E17] border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white text-[10px] font-bold rounded-xl transition-all"
+                  className="px-3 py-1.5 bg-[#060913] border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white text-[10px] font-bold rounded-xl transition-all"
                 >
                   Daha Sonra
                 </button>
@@ -2994,14 +3094,14 @@ export default function App() {
       </AnimatePresence>
 
       {/* TOP CURRENCY & ASSET TICKER BAR */}
-      <div className="bg-[#0A0E17] text-[#2563EB] py-2 border-b border-[#2563EB]/20 overflow-hidden text-[11px] font-mono">
+      <div className="bg-[#060913] text-[#2563EB] py-2 border-b border-[#2563EB]/20 overflow-hidden text-[11px] font-mono">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-6">
           <div className="flex items-center gap-3 shrink-0 text-[#2563EB] font-bold uppercase text-[10px] tracking-wider">
             <div className="flex items-center gap-1 text-[#2563EB]">
               <TrendingUp size={13} />
               <span>PİYASA BÜLTENİ:</span>
             </div>
-            <div className="hidden lg:flex items-center gap-1.5 bg-[#111827] border border-[#2563EB]/40 px-2 py-0.5 rounded-full text-[#2563EB] text-[9px]">
+            <div className="hidden lg:flex items-center gap-1.5 bg-[#0D1526] border border-[#2563EB]/40 px-2 py-0.5 rounded-full text-[#2563EB] text-[9px]">
               <span>Korku & Açgözlülük:</span>
               <strong className="text-emerald-400 font-bold">{liveFearGreed}/100 Boğa</strong>
             </div>
@@ -3022,7 +3122,7 @@ export default function App() {
       </div>
 
       {/* Top Ticker Marquee Header */}
-      <div className="bg-[#0A0E17] text-[#2563EB] py-2.5 border-b border-[#2563EB]/30 overflow-hidden text-xs">
+      <div className="bg-[#060913] text-[#2563EB] py-2.5 border-b border-[#2563EB]/30 overflow-hidden text-xs">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-6">
           <div className="flex items-center gap-4 overflow-hidden flex-grow">
             <div className="flex items-center gap-2 bg-[#2563EB] text-black text-[10px] font-extrabold px-3 py-1 rounded tracking-widest shrink-0 uppercase shadow-md">
@@ -3054,26 +3154,24 @@ export default function App() {
             </div>
           </div>
 
-          {/* Status Indicator */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-[#0A0E17] border border-[#2563EB]/40 rounded-full shrink-0 text-[10px] font-mono text-[#2563EB]">
-            <Activity size={12} className="animate-spin text-emerald-400" />
-            <AnimatePresence mode="wait">
-              <motion.span 
-                key={routineIndex}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="font-semibold"
-              >
-                {BACKGROUND_ROUTINES[routineIndex]}
-              </motion.span>
-            </AnimatePresence>
+          {/* Sync Status Indicator ("Canlı Veri Senkronize" / "Önbellek Akışı Aktif") */}
+          <div className={cn(
+            "flex items-center gap-2 px-3 py-1 rounded-full shrink-0 text-[10px] font-mono font-bold border",
+            syncMode === 'live'
+              ? "bg-[#10B981]/15 border-[#10B981]/40 text-[#34D399]"
+              : "bg-[#111C33] border-[#38BDF8]/35 text-[#38BDF8]"
+          )}>
+            <span className={cn(
+              "w-2 h-2 rounded-full animate-pulse",
+              syncMode === 'live' ? "bg-[#10B981]" : "bg-[#38BDF8]"
+            )} />
+            <span>{syncMode === 'live' ? 'Canlı Veri Senkronize' : 'Önbellek Akışı Aktif'}</span>
           </div>
         </div>
       </div>
 
       {/* Dynamic Trending Categories Top Bar ("🔥 Bu Hafta En Çok Okunanlar") */}
-      <div className="bg-[#111827] border-b border-[#2563EB]/20 py-2 px-4 shadow-inner">
+      <div className="bg-[#0D1526] border-b border-[#2563EB]/20 py-2 px-4 shadow-inner">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <span className="flex items-center gap-1.5 px-3 py-1 bg-[#2563EB] text-black font-extrabold rounded-lg text-[11px] tracking-wide uppercase shadow-sm shrink-0">
@@ -3096,7 +3194,7 @@ export default function App() {
                   trackCategoryClick(catName);
                   showToast(`${catName} kategorisi öne çıkarıldı.`);
                 }}
-                className="flex items-center gap-2 px-3 py-1 bg-[#0A0E17] border border-[#2563EB]/35 hover:border-[#2563EB] text-zinc-200 hover:text-white rounded-xl text-[11px] font-semibold transition-all group shrink-0 shadow-sm"
+                className="flex items-center gap-2 px-3 py-1 bg-[#060913] border border-[#2563EB]/35 hover:border-[#2563EB] text-zinc-200 hover:text-white rounded-xl text-[11px] font-semibold transition-all group shrink-0 shadow-sm"
               >
                 <span className="w-4 h-4 rounded-full bg-[#2563EB] text-black font-extrabold flex items-center justify-center text-[10px]">
                   {idx + 1}
@@ -3112,7 +3210,7 @@ export default function App() {
       </div>
       <header className={cn(
         "sticky top-0 z-40 border-b backdrop-blur-xl transition-all",
-        isDarkMode ? "bg-[#0A0E17]/90 border-[#2563EB]/25" : "bg-white/90 border-zinc-200"
+        isDarkMode ? "bg-[#060913]/90 border-[#2563EB]/25" : "bg-white/90 border-zinc-200"
       )}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-20 items-center">
@@ -3127,7 +3225,7 @@ export default function App() {
                 setActiveTab('news');
               }}
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-[#111827] to-[#27272A] rounded-xl flex items-center justify-center border border-[#2563EB]/50 shadow-md group-hover:border-[#2563EB] transition-all">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#0D1526] to-[#27272A] rounded-xl flex items-center justify-center border border-[#2563EB]/50 shadow-md group-hover:border-[#2563EB] transition-all">
                 <span className="gold-gradient-text font-serif font-black text-2xl italic">W</span>
               </div>
               <div>
@@ -3150,78 +3248,101 @@ export default function App() {
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
                   (activeTab === 'news' && !selectedCategory && !onlyBookmarks)
-                    ? (isDarkMode ? "bg-[#111827] text-[#2563EB] border border-[#2563EB]/50 shadow-sm font-bold" : "bg-zinc-100 text-zinc-900 border border-zinc-300 font-bold")
-                    : (isDarkMode ? "text-zinc-400 hover:text-white hover:bg-zinc-900" : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100")
+                    ? "bg-[#111C33] text-[#38BDF8] border border-[#38BDF8]/50 shadow-sm font-bold"
+                    : "text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#111C33]"
                 )}
               >
-                <Radio size={14} className={activeTab === 'news' && !selectedCategory ? "text-[#2563EB]" : "opacity-70"} />
+                <Radio size={14} className={activeTab === 'news' && !selectedCategory ? "text-[#38BDF8]" : "opacity-70"} />
                 <span>Gündem</span>
               </button>
 
               <button
                 onClick={() => {
-                  setSelectedCategory('Teknoloji & Dijital Dönüşüm');
+                  setSelectedCategory('Canlı Kuponlar');
                   setSelectedSubcategory(null);
                   setOnlyBookmarks(false);
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
-                  selectedCategory === 'Teknoloji & Dijital Dönüşüm'
-                    ? (isDarkMode ? "bg-[#111827] text-[#2563EB] border border-[#2563EB]/50 shadow-sm font-bold" : "bg-zinc-100 text-zinc-900 border border-zinc-300 font-bold")
-                    : (isDarkMode ? "text-zinc-400 hover:text-white hover:bg-zinc-900" : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100")
+                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  selectedCategory === 'Canlı Kuponlar'
+                    ? "bg-[#10B981]/20 text-[#34D399] border border-[#10B981]/50 shadow-sm font-bold"
+                    : "text-[#CBD5E1] hover:text-[#34D399] hover:bg-[#111C33]"
                 )}
               >
-                <Zap size={14} className={selectedCategory === 'Teknoloji & Dijital Dönüşüm' ? "text-[#2563EB]" : "opacity-70"} />
-                <span>Teknoloji</span>
+                <Gift size={14} className="text-[#10B981]" />
+                <span>Canlı Kuponlar</span>
               </button>
 
               <button
                 onClick={() => {
-                  setSelectedCategory('Finans & Küresel Piyasalar');
+                  setSelectedCategory('Kıyaslamalar');
                   setSelectedSubcategory(null);
                   setOnlyBookmarks(false);
                   setActiveTab('news');
                 }}
                 className={cn(
-                  "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
-                  selectedCategory === 'Finans & Küresel Piyasalar'
-                    ? (isDarkMode ? "bg-[#111827] text-[#2563EB] border border-[#2563EB]/50 shadow-sm font-bold" : "bg-zinc-100 text-zinc-900 border border-zinc-300 font-bold")
-                    : (isDarkMode ? "text-zinc-400 hover:text-white hover:bg-zinc-900" : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100")
+                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  selectedCategory === 'Kıyaslamalar'
+                    ? "bg-[#F59E0B]/20 text-[#FBBF24] border border-[#F59E0B]/50 shadow-sm font-bold"
+                    : "text-[#CBD5E1] hover:text-[#FBBF24] hover:bg-[#111C33]"
                 )}
               >
-                <TrendingUp size={14} className={selectedCategory === 'Finans & Küresel Piyasalar' ? "text-[#2563EB]" : "opacity-70"} />
+                <Scale size={14} className="text-[#F59E0B]" />
+                <span>X vs Y</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setSelectedCategory('Yapay Zeka & Ajanlar');
+                  setSelectedSubcategory(null);
+                  setOnlyBookmarks(false);
+                  setActiveTab('news');
+                }}
+                className={cn(
+                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  selectedCategory === 'Yapay Zeka & Ajanlar'
+                    ? "bg-[#6366F1]/20 text-[#C084FC] border border-[#A855F7]/50 shadow-sm font-bold"
+                    : "text-[#CBD5E1] hover:text-[#C084FC] hover:bg-[#111C33]"
+                )}
+              >
+                <Sparkles size={14} className="text-[#A855F7]" />
+                <span>Yapay Zeka</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setSelectedCategory('Finans & Ekonomi');
+                  setSelectedSubcategory(null);
+                  setOnlyBookmarks(false);
+                  setActiveTab('news');
+                }}
+                className={cn(
+                  "px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
+                  selectedCategory === 'Finans & Ekonomi'
+                    ? "bg-[#14B8A6]/20 text-[#2DD4BF] border border-[#14B8A6]/50 shadow-sm font-bold"
+                    : "text-[#CBD5E1] hover:text-[#2DD4BF] hover:bg-[#111C33]"
+                )}
+              >
+                <TrendingUp size={14} className="text-[#14B8A6]" />
                 <span>Finans</span>
               </button>
 
               <button
-                onClick={() => setActiveTab('nav')}
-                className={cn(
-                  "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative",
-                  activeTab === 'nav'
-                    ? (isDarkMode ? "bg-[#111827] text-[#2563EB] border border-[#2563EB]/50 shadow-sm font-bold" : "bg-zinc-100 text-zinc-900 border border-zinc-300 font-bold")
-                    : (isDarkMode ? "text-zinc-400 hover:text-white hover:bg-zinc-900" : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100")
-                )}
-              >
-                <LayoutGrid size={14} className={activeTab === 'nav' ? "text-[#2563EB]" : "opacity-70"} />
-                <span>Kategoriler</span>
-              </button>
-
-              <button
                 onClick={() => setIsPressReleaseModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-[#2563EB] hover:bg-zinc-900/60 transition-all flex items-center gap-1.5 shrink-0"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:text-[#38BDF8] hover:bg-[#111C33] transition-all flex items-center gap-1.5 shrink-0"
               >
-                <Send size={13} className="text-[#2563EB]" />
+                <Send size={13} className="text-[#38BDF8]" />
                 <span>Basın Bülteni</span>
               </button>
 
               <button
                 onClick={() => setIsLeadGenModalOpen(true)}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-400 border border-emerald-500/30 hover:bg-emerald-950/40 transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#34D399] border border-[#10B981]/35 bg-[#10B981]/10 hover:bg-[#10B981]/20 transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
               >
-                <Building2 size={13} className="text-emerald-400" />
+                <Building2 size={13} className="text-[#10B981]" />
                 <span>Teklif Al</span>
               </button>
             </nav>
@@ -3239,7 +3360,7 @@ export default function App() {
                     if (e.target.value) setActiveTab('news');
                   }} 
                   placeholder="Haberlerde ara..." 
-                  className="pl-9 pr-3 py-1.5 bg-[#111827] border border-zinc-800 focus:border-[#2563EB] text-xs text-white rounded-xl focus:outline-none w-36 xl:w-52 transition-all placeholder:text-zinc-500 font-sans" 
+                  className="pl-9 pr-3 py-1.5 bg-[#0D1526] border border-zinc-800 focus:border-[#2563EB] text-xs text-white rounded-xl focus:outline-none w-36 xl:w-52 transition-all placeholder:text-zinc-500 font-sans" 
                 />
                 {searchQuery && (
                   <button 
@@ -3271,7 +3392,7 @@ export default function App() {
                   "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shadow-sm shrink-0",
                   isPushSubscribed
                     ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-400 font-extrabold"
-                    : "bg-[#111827] border-zinc-800 text-zinc-300 hover:text-white hover:border-[#2563EB]"
+                    : "bg-[#0D1526] border-zinc-800 text-zinc-300 hover:text-white hover:border-[#2563EB]"
                 )}
                 title="Web Push Bildirim Aboneliği"
               >
@@ -3311,39 +3432,49 @@ export default function App() {
           </div>
         </div>
 
-        {/* MODERLEŞTİRİLMİŞ YATAY KATEGORİ HAPLARI (PILL BADGES) */}
-        <div className="border-t border-slate-800/80 bg-[#0A0E17] py-3 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar scroll-smooth">
-            {[
-              { name: null, label: "Tüm Haberler", icon: "🔥" },
-              { name: "Siber Güvenlik", label: "Siber Güvenlik", icon: "🔒" },
-              { name: "Yapay Zeka", label: "Yapay Zeka", icon: "🤖" },
-              { name: "Donanım", label: "Donanım", icon: "💻" },
-              { name: "Finans & Ekonomi", label: "Finans & Ekonomi", icon: "📈" },
-              { name: "Kripto & Web3", label: "Kripto & Web3", icon: "🪙" },
-              { name: "Otomotiv", label: "Otomotiv", icon: "🚗" },
-              { name: "SaaS & Yazılım", label: "SaaS & Yazılım", icon: "⚡" },
-              { name: "Girişimcilik", label: "Girişimcilik", icon: "💼" }
-            ].map((pill) => {
-              const isSelected = pill.name === null ? (!selectedCategory && !onlyBookmarks) : (selectedCategory === pill.name);
+        {/* 10 KATEGORİ & MODÜL YATAY NAVİGASYON ÇUBUĞU (RENK KODLU PILL TABS) */}
+        <div className="border-t border-[#1E293B] bg-[#060913]/95 py-3 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
+            <button
+              onClick={() => {
+                setSelectedCategory(null);
+                setSelectedSubcategory(null);
+                setOnlyBookmarks(false);
+                setActiveTab('news');
+              }}
+              className={cn(
+                "px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
+                (!selectedCategory && !onlyBookmarks && activeTab === 'news')
+                  ? "bg-[#2563EB] text-white border-[#38BDF8]/60 shadow-lg shadow-[#2563EB]/25 font-extrabold"
+                  : "bg-[#0D1526] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
+              )}
+            >
+              <span>🔥</span>
+              <span>Tümü</span>
+            </button>
+
+            {PLATFORM_TABS.map((tab) => {
+              const isSelected = selectedCategory === tab.name && !onlyBookmarks;
+              const tabAccent = getCategoryAccent(tab.name);
               return (
                 <button
-                  key={pill.label}
+                  key={tab.id}
                   onClick={() => {
-                    setSelectedCategory(pill.name);
+                    setSelectedCategory(tab.name);
                     setSelectedSubcategory(null);
                     setOnlyBookmarks(false);
                     setActiveTab('news');
+                    trackCategoryClick(tab.name);
                   }}
                   className={cn(
-                    "px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 shadow-sm",
+                    "px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
                     isSelected
-                      ? "bg-[#2563EB] text-white shadow-lg shadow-blue-600/30 border border-blue-400 font-extrabold"
-                      : "bg-[#111827] text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200"
+                      ? cn(tabAccent.activeTabClass, "font-extrabold")
+                      : "bg-[#0D1526] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
                   )}
                 >
-                  <span>{pill.icon}</span>
-                  <span>{pill.label}</span>
+                  <span>{tab.icon}</span>
+                  <span>{tab.shortLabel}</span>
                 </button>
               );
             })}
@@ -3351,39 +3482,37 @@ export default function App() {
         </div>
 
         {/* 2. KADEME: DİNAMİK ALT KATEGORİ ÇUBUĞU (PILL TABS) */}
-        {selectedCategory && (LEVEL_2_SUBCATEGORIES[selectedCategory] || Array.from(new Set(filteredNews.map(n => n.subcategory || (n as any).subCategory))).filter(Boolean).length > 0) && (
-          <div className="border-t border-slate-800/80 bg-[#0A0E17]/95 py-2.5 px-4 sm:px-6 lg:px-8">
+        {selectedCategory && (LEVEL_2_SUBCATEGORIES[selectedCategory] || []).length > 0 && (
+          <div className="border-t border-[#1E293B] bg-[#0D1526]/95 py-2.5 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-              <span className="text-[10px] font-mono text-[#2563EB] font-bold uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+              <span className={cn("text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1", activeAccent.textClass)}>
                 <Sliders size={12} />
                 Alt Konular:
               </span>
 
-              {/* [Tümü] Pill Tab */}
               <button
                 onClick={() => setSelectedSubcategory(null)}
                 className={cn(
-                  "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 shadow-sm",
+                  "px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
                   !selectedSubcategory
-                    ? "bg-[#2563EB] text-white shadow-md font-extrabold border border-blue-400"
-                    : "bg-[#111827] text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200"
+                    ? activeAccent.activeTabClass
+                    : "bg-[#111C33] text-[#94A3B8] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
                 )}
               >
                 <span>Tümü</span>
               </button>
 
-              {/* Specific Subcategory Pills */}
-              {(LEVEL_2_SUBCATEGORIES[selectedCategory] || (Array.from(new Set(filteredNews.map(n => n.subcategory || (n as any).subCategory))).filter(Boolean) as string[])).map(sub => {
+              {(LEVEL_2_SUBCATEGORIES[selectedCategory] || []).map(sub => {
                 const isSubSelected = selectedSubcategory === sub;
                 return (
                   <button
                     key={sub}
                     onClick={() => setSelectedSubcategory(isSubSelected ? null : sub)}
                     className={cn(
-                      "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 shadow-sm",
+                      "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 border",
                       isSubSelected
-                        ? "bg-[#2563EB] text-white shadow-md font-extrabold border border-blue-400"
-                        : "bg-[#111827] text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-200"
+                        ? activeAccent.activeTabClass
+                        : "bg-[#111C33] text-[#CBD5E1] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]"
                     )}
                   >
                     <span>{sub}</span>
@@ -3431,7 +3560,7 @@ export default function App() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#111827] border-b border-[#2563EB]/30 p-4 space-y-2 z-30"
+            className="lg:hidden bg-[#0D1526] border-b border-[#2563EB]/30 p-4 space-y-2 z-30"
           >
             {[
               { id: 'news', label: 'Haber Akışı', icon: Newspaper },
@@ -3477,240 +3606,212 @@ export default function App() {
         {activeTab === 'news' && (
           <div className="space-y-12">
             
-            {/* SEARCH / TITLE BAR */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
-              <div>
-                <h2 className="text-2xl md:text-3xl font-serif font-bold text-white flex items-center gap-2">
-                  <span>{onlyBookmarks ? "Yer İmlerine Eklenen Haberler" : (selectedSubcategory || (selectedCategory ? `${selectedCategory} Gündemi` : "Günün Öne Çıkan Gelişmeleri"))}</span>
-                </h2>
-              </div>
+            {/* SEARCH / CATEGORY HERO HEADER BAR WITH SYNC STATUS */}
+            <div className="bg-[#0D1526] border border-[#1E293B] rounded-2xl overflow-hidden shadow-xl">
+              <div className={cn("h-1 w-full bg-gradient-to-r", activeAccent.topStripClass)} />
+              <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={cn("px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold", activeAccent.badgeClass)}>
+                      {selectedCategory ? activeAccent.label : 'WEBDEHEPSEEK CANLI PORTAL'}
+                    </span>
+                    <span className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold border",
+                      syncMode === 'live'
+                        ? "bg-[#10B981]/15 border-[#10B981]/35 text-[#34D399]"
+                        : "bg-[#111C33] border-[#38BDF8]/30 text-[#38BDF8]"
+                    )}>
+                      <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse", syncMode === 'live' ? "bg-[#10B981]" : "bg-[#38BDF8]")} />
+                      {syncMode === 'live' ? 'Canlı Veri Senkronize' : 'Önbellek Akışı Aktif'}
+                    </span>
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-bold text-[#F8FAFC] flex items-center gap-2">
+                    <span>
+                      {onlyBookmarks
+                        ? "Yer İmlerine Eklenen Haberler"
+                        : (selectedSubcategory || (selectedCategory ? `${selectedCategory}` : "Günün Öne Çıkan Gelişmeleri, Kuponları & Kıyaslamaları"))}
+                    </span>
+                  </h2>
+                  {selectedCategory && (
+                    <p className="text-xs text-[#94A3B8] max-w-2xl">
+                      {PLATFORM_TABS.find(t => t.name === selectedCategory)?.description ||
+                        `${selectedCategory} kategorisinde doğrulanmış rehberler, canlı fırsatlar ve kıyaslamalar.`}
+                    </p>
+                  )}
+                </div>
 
-              {/* Search input */}
-              <div className="flex items-center gap-2 bg-[#111827] border border-[#2563EB]/30 rounded-xl px-4 py-2 w-full sm:w-72 focus-within:border-[#2563EB] transition-all">
-                <Search size={16} className="text-[#2563EB]" />
-                <input 
-                  type="text" 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Haberlerde ara..." 
-                  className="bg-transparent border-none focus:ring-0 text-xs w-full text-white placeholder:text-zinc-500 outline-none"
-                />
-                {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="text-zinc-500 hover:text-white">
-                    <X size={14} />
-                  </button>
-                )}
+                {/* Search input */}
+                <div className="flex items-center gap-2 bg-[#111C33] border border-[#1E293B] focus-within:border-[#38BDF8] rounded-xl px-4 py-2.5 w-full sm:w-72 transition-all">
+                  <Search size={16} className="text-[#38BDF8]" />
+                  <input 
+                    type="text" 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="İçerik, araç veya kupon ara..." 
+                    className="bg-transparent border-none focus:ring-0 text-xs w-full text-[#F8FAFC] placeholder:text-[#94A3B8] outline-none"
+                  />
+                  {searchQuery && (
+                    <button onClick={() => setSearchQuery('')} className="text-[#94A3B8] hover:text-[#F8FAFC]">
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* EMPTY STATE IF NO NEWS */}
+            {/* DEDICATED FULL MODULES FOR CANLI KUPONLAR & KIYASLAMALAR TABS */}
+            {selectedCategory === 'Canlı Kuponlar' && !onlyBookmarks && (
+              <LiveCouponsSection
+                coupons={liveCoupons}
+                activeCategory={selectedCategory}
+                onVoteCoupon={handleVoteCoupon}
+                onShowToast={showToast}
+                onOpenSubmitDeal={() => {
+                  const firstDealArticle = filteredNews[0];
+                  if (firstDealArticle) handleSelectArticle(firstDealArticle);
+                }}
+              />
+            )}
+
+            {selectedCategory === 'Kıyaslamalar' && !onlyBookmarks && (
+              <ComparisonEngine
+                presets={comparisonPresets}
+                initialPresetId={selectedComparisonPresetId}
+                onVoteComparison={handleVoteComparison}
+                onShowToast={showToast}
+              />
+            )}
+
+            {/* EMPTY STATE ONLY FOR EMPTY BOOKMARKS OR UNMATCHED SEARCH */}
             {filteredNews.length === 0 ? (
-              <div className="bg-[#111827] border border-[#2563EB]/30 rounded-3xl p-12 text-center space-y-4 my-8 shadow-2xl">
-                <div className="w-16 h-16 bg-[#0A0E17] border border-[#2563EB]/50 text-[#2563EB] rounded-2xl flex items-center justify-center mx-auto shadow-md">
-                  <Newspaper size={32} />
+              <div className="bg-[#0D1526] border border-[#1E293B] rounded-2xl p-10 text-center space-y-4 my-6 shadow-xl">
+                <div className="w-14 h-14 bg-[#111C33] border border-[#38BDF8]/40 text-[#38BDF8] rounded-2xl flex items-center justify-center mx-auto">
+                  <Newspaper size={28} />
                 </div>
-                <h3 className="text-xl font-serif font-bold text-white">
-                  {onlyBookmarks ? "Yer İmlerinizde Haber Bulunmuyor" : "Arama Kriterine Uygun Haber Bulunamadı"}
+                <h3 className="text-lg font-bold text-[#F8FAFC]">
+                  {onlyBookmarks ? "Yer İmlerinizde Henüz İçerik Yok" : "Arama Terimiyle Eşleşen Kayıt Bulunamadı"}
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                  {onlyBookmarks ? "Haber kartlarının sağ altındaki kaydet ikonuna tıklayarak beğendiğiniz makaleleri buraya ekleyebilirsiniz." : "Lütfen farklı bir kategori seçin veya arama terimini değiştirin."}
+                <p className="text-xs text-[#94A3B8] max-w-md mx-auto">
+                  {onlyBookmarks
+                    ? "Kartların sağ üstündeki kaydet ikonuna tıklayarak makaleleri yer imlerinize ekleyebilirsiniz."
+                    : "Farklı bir anahtar kelime deneyebilir veya tüm doğrulanmış akışa dönebilirsiniz."}
                 </p>
                 <button 
                   onClick={() => { setSearchQuery(''); setSelectedCategory(null); setSelectedSubcategory(null); setOnlyBookmarks(false); }}
-                  className="px-4 py-2 bg-[#2563EB] text-black text-xs font-bold rounded-xl"
+                  className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold rounded-xl"
                 >
-                  Filtreleri Temizle
+                  Tüm Akışa Dön
                 </button>
               </div>
             ) : (
               <>
-                {/* SECTION 1: DERGİ VE MANŞET MİZANPAJI (SLIDER + YAN MİZANPAJ) */}
+                {/* SECTION 1: HERO SLIDER ON HOME */}
                 {!selectedCategory && !searchQuery && !onlyBookmarks && (
                   <HeroHeadlineSection 
                     newsList={filteredNews}
-                    onSelectArticle={(article) => setSelectedNewsArticle(article)}
+                    onSelectArticle={(article) => handleSelectArticle(article)}
                     bookmarkedIds={bookmarkedIds}
                     onToggleBookmark={toggleBookmark}
                     getDynamicReadTime={getDynamicReadTime}
                   />
                 )}
 
+                {/* FEATURED COMPARISON BOX ON EVERY TAB (Except when full ComparisonEngine is already shown) */}
+                {selectedCategory !== 'Kıyaslamalar' && !onlyBookmarks && (
+                  <FeaturedComparisonBox
+                    preset={featuredComparisonForTab}
+                    onOpenFullComparison={handleOpenFullComparison}
+                    onVoteComparison={handleVoteComparison}
+                    onShowToast={showToast}
+                  />
+                )}
+
+                {/* CATEGORY-MATCHED ACTIVE COUPONS STRIP ON EVERY TAB (Except when full LiveCouponsSection is already shown) */}
+                {selectedCategory !== 'Canlı Kuponlar' && !onlyBookmarks && (
+                  <LiveCouponsSection
+                    coupons={liveCoupons}
+                    activeCategory={selectedCategory}
+                    compact
+                    onVoteCoupon={handleVoteCoupon}
+                    onShowToast={showToast}
+                    onOpenSubmitDeal={() => {
+                      setSelectedCategory('Canlı Kuponlar');
+                      setSelectedSubcategory(null);
+                    }}
+                  />
+                )}
+
                 {/* GOOGLE ADSENSE HORIZONTAL BANNER (CLS-SAFE) */}
-                <div className="my-6">
+                <div className="my-4">
                   <AdSenseSlot format="horizontal" />
                 </div>
 
-                {/* PROGRAMMATIC LUXURY AD SLOT BANNER */}
-                <div className="bg-gradient-to-r from-[#111827] via-[#1c1a14] to-[#111827] border border-[#2563EB]/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl my-6">
-                  <div className="flex items-center gap-3">
-                    <span className="px-2 py-0.5 bg-[#2563EB]/20 border border-[#2563EB]/50 text-[#2563EB] text-[9px] font-mono font-bold uppercase rounded">
-                      Sponsorlu İlan
-                    </span>
-                    <div>
-                      <h4 className="text-xs font-bold text-white">Obsidian Gold Kurumsal Finans & Altyapı Çözümleri</h4>
-                      <p className="text-[11px] text-zinc-400">Yapay zeka destekli portföy yönetimi ve yüksek güvenlikli blokzincir entegrasyonu.</p>
-                    </div>
-                  </div>
-                  <button 
-                    onClick={() => setIsSupportModalOpen(true)}
-                    className="px-4 py-1.5 bg-[#2563EB] text-black text-xs font-extrabold rounded-xl hover:brightness-110 shrink-0"
-                  >
-                    Detaylı Bilgi
-                  </button>
-                </div>
-
-                {/* SECTION 3: TWO-COLUMN MAIN NEWSPAPER LAYOUT (NEWS & SIDEBAR WIDGETS) */}
+                {/* SECTION 3: TWO-COLUMN MAIN LAYOUT (GUARANTEED 6+ CARDS & SIDEBAR WIDGETS) */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Left Column (Row News List) */}
+                  {/* Left Column (Guaranteed 6+ Populated Content Cards) */}
                   <div className="lg:col-span-2 space-y-6">
-                    <section className="space-y-6">
-                      <div className="border-b border-zinc-800 pb-3 flex items-center justify-between">
-                        <h3 className="text-lg font-serif font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                          <Newspaper size={18} className="text-[#2563EB]" />
-                          <span>{selectedCategory ? `${selectedCategory} Tüm Yayınlar` : "Kategorilere Göre Temiz Haber Akışı"}</span>
+                    <section className="space-y-5">
+                      <div className="border-b border-[#1E293B] pb-3 flex items-center justify-between gap-2">
+                        <h3 className="text-base sm:text-lg font-bold text-[#F8FAFC] flex items-center gap-2">
+                          <Newspaper size={18} className={activeAccent.textClass} />
+                          <span>
+                            {selectedCategory
+                              ? `${selectedCategory} — Doğrulanmış İçerikler (${Math.max(6, filteredNews.length)})`
+                              : "Tüm Kategorilerden Öne Çıkan Analiz ve Rehberler"}
+                          </span>
                         </h3>
+                        <span className={cn("text-[10px] font-mono font-bold px-2 py-0.5 rounded-md", activeAccent.badgeClass)}>
+                          {filteredNews.length} Yayın
+                        </span>
                       </div>
 
-                      {/* Category-based Bento Grid / Flat row view */}
-                      {!selectedCategory && !selectedSubcategory && !selectedTag && !searchQuery && !onlyBookmarks ? (
-                        <div className="space-y-8">
-                          {/* Bento Grid layout of category blocks */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {SITE_STRUCTURE.map((cat) => {
-                              // Get news articles matching this category
-                              const catNews = newsList.filter(news => news.category === cat.name);
-                              if (catNews.length === 0) return null;
-
-                              const featuredArticle = catNews[0];
-                              const secondaryArticles = catNews.slice(1, 3);
-
-                              return (
-                                <div 
-                                  key={`cat-bento-${cat.id}`}
-                                  className="bg-[#111827] border border-zinc-800 hover:border-[#2563EB]/50 rounded-3xl p-5 space-y-4 shadow-xl transition-all flex flex-col justify-between group"
-                                >
-                                  <div className="space-y-3">
-                                    {/* Category Header */}
-                                    <div className="flex items-center justify-between border-b border-zinc-800/80 pb-2.5">
-                                      <div className="flex items-center gap-2">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-                                        <h4 className="font-serif font-bold text-white text-xs uppercase tracking-wider">
-                                          {cat.name}
-                                        </h4>
-                                      </div>
-                                      <button 
-                                        onClick={() => {
-                                          setSelectedCategory(cat.name);
-                                          window.scrollTo({ top: 400, behavior: 'smooth' });
-                                        }}
-                                        className="text-[10px] font-mono text-[#2563EB] hover:underline flex items-center gap-1"
-                                      >
-                                        <span>Tümünü Gör</span>
-                                        <ArrowRight size={10} />
-                                      </button>
-                                    </div>
-
-                                    {/* Primary Featured Article of Category */}
-                                    {featuredArticle && (
-                                      <div 
-                                        onClick={() => setSelectedNewsArticle(featuredArticle)}
-                                        className="flex flex-col sm:flex-row gap-3 items-start cursor-pointer hover:bg-zinc-900/40 p-2 rounded-2xl transition-colors"
-                                      >
-                                        <NewsImage 
-                                          src={featuredArticle.imageUrl} 
-                                          alt={featuredArticle.title}
-                                          category={featuredArticle.category}
-                                          className="w-full sm:w-28 h-20 object-cover rounded-xl shrink-0 border border-zinc-800"
-                                        />
-                                        <div className="space-y-1.5 flex-grow">
-                                          <span className="text-[9px] font-mono text-[#2563EB] font-bold uppercase">
-                                            {getCleanCategoryBadge(featuredArticle.category)}
-                                          </span>
-                                          <h5 className="text-xs font-serif font-bold text-white hover:text-[#2563EB] transition-colors leading-snug line-clamp-2">
-                                            {featuredArticle.title}
-                                          </h5>
-                                          <div className="flex items-center gap-1.5 text-[9px] text-zinc-500 font-mono">
-                                            <span>{featuredArticle.author}</span>
-                                            <span>·</span>
-                                            <span>{getDynamicReadTime(featuredArticle)}</span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {/* Secondary List Articles */}
-                                    {secondaryArticles.length > 0 && (
-                                      <div className="space-y-2 pt-1 border-t border-zinc-800/50">
-                                        {secondaryArticles.map(article => (
-                                          <div 
-                                            key={`bento-sub-${article.id}`}
-                                            onClick={() => setSelectedNewsArticle(article)}
-                                            className="flex items-center justify-between gap-3 py-1 px-2 hover:bg-zinc-900/30 rounded-lg cursor-pointer transition-colors"
-                                          >
-                                            <div className="flex items-center gap-2 overflow-hidden">
-                                              <span className="text-[#2563EB] text-xs">▪</span>
-                                              <span className="text-xs font-serif text-zinc-300 hover:text-[#2563EB] transition-colors truncate max-w-[190px] sm:max-w-[280px]">
-                                                {article.title}
-                                              </span>
-                                            </div>
-                                            <span className="text-[9px] font-mono text-zinc-500 shrink-0">
-                                              {getDynamicReadTime(article)}
-                                            </span>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  {/* Quick Info / Card Footer */}
-                                  <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono pt-2 border-t border-zinc-800/40">
-                                    <span>{catNews.length} Analiz Yayını</span>
-                                    {featuredArticle && <span>Duygu: {featuredArticle.sentiment || "Nötr"}</span>}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        /* Modern DonanımHaber / ShiftDelete Style News Grid */
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {filteredNews.slice(0, 18).map((news) => (
-                            <NewsCard
-                              key={`grid-${news.id}`}
-                              news={news}
-                              onSelect={setSelectedNewsArticle}
-                              bookmarked={bookmarkedIds.includes(news.id)}
-                              onToggleBookmark={toggleBookmark}
-                              getDynamicReadTime={getDynamicReadTime}
-                            />
-                          ))}
-                        </div>
-                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        {filteredNews.slice(0, selectedCategory ? 12 : 10).map((news) => (
+                          <NewsCard
+                            key={`grid-${news.id}`}
+                            news={news}
+                            onSelect={handleSelectArticle}
+                            bookmarked={bookmarkedIds.includes(news.id)}
+                            onToggleBookmark={toggleBookmark}
+                            getDynamicReadTime={getDynamicReadTime}
+                          />
+                        ))}
+                      </div>
                     </section>
                   </div>
 
                   {/* Right Column (Sidebar Widgets) */}
                   <div className="space-y-6">
+                    {/* LIVE VERIFIED COUPON HUB WIDGET */}
+                    <CouponHubCard
+                      coupons={categoryCoupons}
+                      title={selectedCategory ? `${selectedCategory} Kuponları` : 'Canlı Doğrulanmış Kuponlar'}
+                      onShowToast={showToast}
+                      onVoteCoupon={handleVoteCoupon}
+                      onViewAllCoupons={() => {
+                        setSelectedCategory('Canlı Kuponlar');
+                        setSelectedSubcategory(null);
+                        setOnlyBookmarks(false);
+                        if (typeof window !== 'undefined') window.scrollTo({ top: 180, behavior: 'smooth' });
+                      }}
+                    />
+
                     {/* GOOGLE ADSENSE SIDEBAR BANNER (CLS-SAFE) */}
                     <AdSenseSlot format="sidebar" />
 
-                    {/* DONANİMHABER MODELİ: SICAK FIRSATLAR VE İNDİRİM RADARI WİDGETI */}
+                    {/* HOT DEALS WIDGET */}
                     <HotDealsWidget />
 
-                    {/* INTERACTIVE FINANCE, LOAN AND DEPOSIT INTEREST CALCULATOR WIDGET */}
+                    {/* INTERACTIVE FINANCE CALCULATOR WIDGET */}
                     <SidebarCalculatorWidget />
 
-                    {/* GÜNÜN İNDİRİM VE KUPON KODLARI MERKEZİ (Coupon Hub) */}
-                    <CouponHubWidget />
-
-                    {/* LUXURY AFFILIATE RECOMMENDATION CARD */}
+                    {/* AFFILIATE RECOMMENDATION CARD */}
                     <AffiliateCtaCard layout="sidebar" customCta={selectedNewsArticle?.affiliateCta} />
                   </div>
                 </div>
 
                 {/* MINUTE-BY-MINUTE LIVE BLOGGING SECTION */}
-                <section className="bg-[#111827] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4 my-8">
+                <section className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4 my-8">
                   <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                     <div className="flex items-center gap-2">
                       <Radio size={18} className="text-[#2563EB] animate-pulse" />
@@ -3725,7 +3826,7 @@ export default function App() {
 
                   <div className="space-y-3">
                     {LIVE_BLOG_ENTRIES.map(entry => (
-                      <div key={entry.id} className="p-3 bg-[#0A0E17] border border-zinc-800 rounded-xl flex items-start gap-3">
+                      <div key={entry.id} className="p-3 bg-[#060913] border border-zinc-800 rounded-xl flex items-start gap-3">
                         <span className="px-2 py-0.5 bg-[#2563EB] text-black font-mono font-bold text-[10px] rounded shrink-0">
                           {entry.time}
                         </span>
@@ -3759,7 +3860,7 @@ export default function App() {
                         <div 
                           key={`rec-${item.id}`}
                           onClick={() => handleSelectArticle(item)}
-                          className="bg-[#111827] border border-zinc-800 hover:border-[#2563EB] p-2.5 rounded-xl cursor-pointer space-y-2 transition-all group"
+                          className="bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] p-2.5 rounded-xl cursor-pointer space-y-2 transition-all group"
                         >
                           <div className="relative w-full h-20 rounded-lg overflow-hidden border border-zinc-800">
                             <NewsImage src={item.imageUrl} alt={item.title} category={item.category} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -3779,7 +3880,7 @@ export default function App() {
             {/* DAILY POLL WIDGET & GLOSSARY BENTO ROW */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 my-8">
               {/* DAILY POLL WIDGET */}
-              <section className="col-span-1 lg:col-span-2 bg-[#111827] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4">
+              <section className="col-span-1 lg:col-span-2 bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                   <div className="flex items-center gap-2">
                     <Vote size={20} className="text-[#2563EB]" />
@@ -3806,7 +3907,7 @@ export default function App() {
                         onClick={() => handleVote(opt.id)}
                         className={cn(
                           "w-full text-left p-3 rounded-2xl border text-xs transition-all relative overflow-hidden flex items-center justify-between",
-                          isSelected ? "bg-[#2563EB]/20 border-[#2563EB] text-white" : "bg-[#0A0E17] border-zinc-800 hover:border-zinc-700 text-zinc-300"
+                          isSelected ? "bg-[#2563EB]/20 border-[#2563EB] text-white" : "bg-[#060913] border-zinc-800 hover:border-zinc-700 text-zinc-300"
                         )}
                       >
                         {/* Vote progress fill bar */}
@@ -3827,7 +3928,7 @@ export default function App() {
               </section>
 
               {/* GLOSSARY TOOLTIPS BENTO */}
-              <section className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 flex flex-col justify-between">
+              <section className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 border-b border-zinc-800 pb-3 mb-3">
                     <HelpCircle size={18} className="text-[#2563EB]" />
@@ -3841,7 +3942,7 @@ export default function App() {
                       <button
                         key={gt.term}
                         onClick={() => setActiveGlossaryTerm(gt)}
-                        className="px-3 py-1.5 bg-[#0A0E17] border border-zinc-700 hover:border-[#2563EB] text-[#2563EB] rounded-xl text-xs font-mono font-bold transition-all"
+                        className="px-3 py-1.5 bg-[#060913] border border-zinc-700 hover:border-[#2563EB] text-[#2563EB] rounded-xl text-xs font-mono font-bold transition-all"
                       >
                         {gt.term}
                       </button>
@@ -3849,24 +3950,24 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-zinc-800 text-[11px] text-zinc-400 font-mono">
-                  BGL & Finans Sözlüğü v2026
+                <div className="pt-4 border-t border-[#1E293B] text-[11px] text-[#94A3B8] font-mono">
+                  WebdeHepSeeK Teknoloji & Finans Sözlüğü v2026
                 </div>
               </section>
             </div>
 
             {/* NEWSLETTER CAPTURE SECTION */}
-            <section className="bg-gradient-to-r from-[#111827] via-[#1a1a20] to-[#111827] border border-[#2563EB]/30 rounded-3xl p-8 shadow-2xl relative overflow-hidden my-8">
+            <section className="bg-gradient-to-r from-[#0D1526] via-[#111C33] to-[#0D1526] border border-[#1E293B] rounded-2xl p-8 shadow-2xl relative overflow-hidden my-8">
               <div className="max-w-3xl mx-auto text-center space-y-4">
-                <span className="px-3 py-1 bg-[#2563EB]/20 border border-[#2563EB] text-[#2563EB] text-[10px] font-extrabold rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
+                <span className="px-3 py-1 bg-[#6366F1]/20 border border-[#A855F7]/40 text-[#C084FC] text-[10px] font-extrabold rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
                   <Mail size={12} />
-                  Borsa & Teknoloji Bülteni
+                  Haftalık Fırsat & AI Bülteni
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
-                  Küresel Analizler Her Sabah E-Postanızda
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+                  Küresel Analizler ve Canlı Kuponlar E-Postanızda
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
-                  WebdeHepSeeK Editör Masası tarafından hazırlanan günlük borsa özetleri, kripto piyasası raporları ve BGL gemoloji bültenine ücretsiz abone olun.
+                <p className="text-xs sm:text-sm text-[#CBD5E1] max-w-xl mx-auto leading-relaxed">
+                  WebdeHepSeeK Editör Masası tarafından hazırlanan yapay zeka rehberleri, doğrulanmış yazılım indirimleri ve haftalık finans özetlerine ücretsiz abone olun.
                 </p>
 
                 {/* Interest preference badges */}
@@ -3905,7 +4006,7 @@ export default function App() {
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="E-posta adresinizi girin..." 
-                    className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#2563EB] transition-all disabled:opacity-50"
+                    className="w-full bg-[#060913] border border-zinc-700 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-[#2563EB] transition-all disabled:opacity-50"
                   />
                   <button 
                     type="submit"
@@ -3932,7 +4033,7 @@ export default function App() {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 15 }}
-                  className="fixed inset-0 z-50 bg-[#0A0E17] text-white overflow-y-auto w-full min-h-screen font-sans"
+                  className="fixed inset-0 z-50 bg-[#060913] text-white overflow-y-auto w-full min-h-screen font-sans"
                 >
                   {/* 1. OKUMA İLERLEME ÇUBUĞU */}
                   <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-900">
@@ -3962,7 +4063,7 @@ export default function App() {
                         {/* ← Tüm Haberler Butonu */}
                         <button 
                           onClick={handleCloseArticle}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#111827] border border-zinc-700 hover:border-[#2563EB] hover:text-[#2563EB] text-zinc-200 text-xs font-bold rounded-xl transition-all shadow-md group"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#0D1526] border border-zinc-700 hover:border-[#2563EB] hover:text-[#2563EB] text-zinc-200 text-xs font-bold rounded-xl transition-all shadow-md group"
                         >
                           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform text-[#2563EB]" />
                           <span>← Tüm Haberler</span>
@@ -3970,7 +4071,7 @@ export default function App() {
 
                         {/* Metin Boyutu & Paylaş */}
                         <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1 bg-[#111827] border border-zinc-800 rounded-xl p-1 text-xs font-mono">
+                          <div className="flex items-center gap-1 bg-[#0D1526] border border-zinc-800 rounded-xl p-1 text-xs font-mono">
                             <button 
                               onClick={() => changeArticleFontSize('sm')}
                               className={cn("px-2 py-1 rounded font-bold transition-colors", articleFontSize === 'sm' ? "bg-[#2563EB] text-black" : "text-zinc-400 hover:text-white")}
@@ -3996,7 +4097,7 @@ export default function App() {
 
                           <button 
                             onClick={() => handleCopy(selectedNewsArticle.canonicalUrl || 'https://webdehepseek.com', "Makale bağlantısı")}
-                            className="p-2 bg-[#111827] border border-zinc-800 hover:border-[#2563EB] text-zinc-300 hover:text-[#2563EB] rounded-xl transition-all"
+                            className="p-2 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] text-zinc-300 hover:text-[#2563EB] rounded-xl transition-all"
                             title="Bağlantıyı Kopyala"
                           >
                             <Share2 size={16} />
@@ -4072,7 +4173,7 @@ export default function App() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="p-4 bg-[#111827] border-l-4 border-[#2563EB] rounded-r-2xl space-y-2.5 shadow-xl"
+                        className="p-4 bg-[#0D1526] border-l-4 border-[#2563EB] rounded-r-2xl space-y-2.5 shadow-xl"
                       >
                         <span className="text-xs font-bold text-[#2563EB] flex items-center gap-1.5 uppercase font-mono tracking-wider">
                           <Sparkles size={14} />
@@ -4092,12 +4193,12 @@ export default function App() {
                     </h1>
 
                     {/* SPOT (GİRİŞ) PARAGRAFI */}
-                    <p className="text-base sm:text-lg text-zinc-300 font-medium leading-relaxed border-l-4 border-[#2563EB] pl-4 italic bg-[#111827]/50 py-3 rounded-r-xl">
+                    <p className="text-base sm:text-lg text-zinc-300 font-medium leading-relaxed border-l-4 border-[#2563EB] pl-4 italic bg-[#0D1526]/50 py-3 rounded-r-xl">
                       {selectedNewsArticle.excerpt}
                     </p>
 
                     {/* GEO / AEO (AJANİK SEO - KEY TAKEAWAYS PANEL) */}
-                    <div className="bg-[#0A0E17] border border-[#2563EB]/35 rounded-2xl p-4.5 space-y-3 font-sans shadow-xl text-left">
+                    <div className="bg-[#060913] border border-[#2563EB]/35 rounded-2xl p-4.5 space-y-3 font-sans shadow-xl text-left">
                       <div className="flex items-center gap-2 border-b border-zinc-800 pb-2">
                         <Sparkles className="text-[#2563EB] animate-pulse" size={15} />
                         <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
@@ -4132,7 +4233,7 @@ export default function App() {
                     </div>
 
                     {/* KÜNYE SATIRI */}
-                    <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#111827] border border-zinc-800/80 rounded-2xl text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#0D1526] border border-zinc-800/80 rounded-2xl text-xs">
                       <div 
                         onClick={() => {
                           const matchAuth = AUTHORS_LIST.find(a => a.name === selectedNewsArticle.author) || AUTHORS_LIST[0];
@@ -4159,7 +4260,7 @@ export default function App() {
                       </div>
 
                       <div className="flex items-center gap-3 text-zinc-400 font-mono text-xs">
-                        <span className="px-2.5 py-1 bg-[#0A0E17] border border-zinc-800 text-[#2563EB] font-bold rounded-lg flex items-center gap-1.5">
+                        <span className="px-2.5 py-1 bg-[#060913] border border-zinc-800 text-[#2563EB] font-bold rounded-lg flex items-center gap-1.5">
                           <Clock size={13} />
                           <span>{currentArticleReadTime} Okuma</span>
                         </span>
@@ -4218,7 +4319,7 @@ export default function App() {
                     )}
 
                     {/* SESLİ MAKALE DİNLEME (TTS) */}
-                    <div className="bg-[#111827] border border-[#2563EB]/30 rounded-2xl p-4 space-y-3 shadow-md">
+                    <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-2xl p-4 space-y-3 shadow-md">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <div className="p-2 bg-[#2563EB]/10 border border-[#2563EB]/30 rounded-xl text-[#2563EB]">
@@ -4265,7 +4366,7 @@ export default function App() {
                         <button 
                           onClick={stopSpeech}
                           disabled={!isPlayingAudio && audioProgress === 0}
-                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#0A0E17] text-zinc-300 border border-zinc-800 hover:border-[#2563EB] hover:text-white text-[11px] font-bold rounded-xl transition-all uppercase disabled:opacity-50 disabled:pointer-events-none"
+                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#060913] text-zinc-300 border border-zinc-800 hover:border-[#2563EB] hover:text-white text-[11px] font-bold rounded-xl transition-all uppercase disabled:opacity-50 disabled:pointer-events-none"
                         >
                           <Square size={12} />
                           <span>Durdur</span>
@@ -4273,7 +4374,7 @@ export default function App() {
 
                         <button 
                           onClick={() => restartSpeech(selectedNewsArticle)}
-                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#0A0E17] text-zinc-300 border border-zinc-800 hover:border-[#2563EB] hover:text-white text-[11px] font-bold rounded-xl transition-all uppercase"
+                          className="flex items-center gap-1.5 px-3.5 py-2 bg-[#060913] text-zinc-300 border border-zinc-800 hover:border-[#2563EB] hover:text-white text-[11px] font-bold rounded-xl transition-all uppercase"
                         >
                           <RotateCcw size={12} />
                           <span>Başa Sar</span>
@@ -4290,7 +4391,7 @@ export default function App() {
 
                     {/* İÇİNDEKİLER */}
                     {selectedNewsArticle.sections && selectedNewsArticle.sections.length > 0 && (
-                      <div className="bg-[#111827] border border-[#2563EB]/30 rounded-2xl p-4 space-y-2">
+                      <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-2xl p-4 space-y-2">
                         <span className="text-xs font-serif font-bold text-[#2563EB] flex items-center gap-2">
                           <List size={14} />
                           <span>İçindekiler & Başlıklar</span>
@@ -4346,7 +4447,7 @@ export default function App() {
                           {selectedNewsArticle.pSeoData.table && (
                             <div className="space-y-2 pt-2 text-left">
                               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">📊 Detaylı Özellik Karşılaştırma Matrisi</span>
-                              <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#0A0E17]">
+                              <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#060913]">
                                 <table className="w-full text-left border-collapse text-xs">
                                   <thead>
                                     <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
@@ -4427,7 +4528,7 @@ export default function App() {
                           {selectedNewsArticle.pSeoData.table && (
                             <div className="space-y-2 text-left">
                               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">🧾 Kalem Kalem Vergilendirme ve Maliyet Dökümü</span>
-                              <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#0A0E17]">
+                              <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#060913]">
                                 <table className="w-full text-left border-collapse text-xs">
                                   <thead>
                                     <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
@@ -4485,7 +4586,7 @@ export default function App() {
                               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">🛠️ Sıralı Kurulum ve Uygulama Adımları</span>
                               <div className="space-y-3">
                                 {selectedNewsArticle.pSeoData.steps.map((step: any, idx: number) => (
-                                  <div key={idx} className="p-4 bg-[#0A0E17] border border-zinc-800 rounded-xl flex items-start gap-4">
+                                  <div key={idx} className="p-4 bg-[#060913] border border-zinc-800 rounded-xl flex items-start gap-4">
                                     <span className="w-6 h-6 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/35 text-[#2563EB] flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5">
                                       {idx + 1}
                                     </span>
@@ -4639,9 +4740,17 @@ export default function App() {
                       onShowToast={showToast}
                     />
 
+                    {/* DETAY SAYFASI DÖNÜŞÜM & TOPLULUK KUTULARI: Önerilen Araç + Kupon Bildir + Haftalık Bülten */}
+                    <DealSubmissionAndNewsletter
+                      category={selectedNewsArticle.category}
+                      affiliateTools={affiliateTools}
+                      onAddSubmittedCoupon={handleAddSubmittedCoupon}
+                      onShowToast={showToast}
+                    />
+
                     {/* Pro Plus: B2B Kurumsal Teklif & Lead Toplama Formu */}
                     {['SaaS & Yazılım', 'Yapay Zeka & Gelecek', 'Finans & Küresel Piyasalar', 'Otonom Sistemler & Robotik'].includes(selectedNewsArticle.category) && (
-                      <div className="my-8 p-6 bg-[#111827] border border-zinc-800 rounded-3xl space-y-4 text-left font-sans relative overflow-hidden">
+                      <div className="my-8 p-6 bg-[#0D1526] border border-zinc-800 rounded-3xl space-y-4 text-left font-sans relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-[#2563EB]/5 rounded-full blur-2xl -z-10" />
                         <div className="flex items-center gap-2 border-b border-zinc-850 pb-3">
                           <Briefcase className="text-[#2563EB]" size={16} />
@@ -4693,7 +4802,7 @@ export default function App() {
                               value={b2bCompanyName}
                               onChange={(e) => setB2bCompanyName(e.target.value)}
                               placeholder="Örn: Karadağ Holding A.Ş." 
-                              className="w-full bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none"
+                              className="w-full bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none"
                             />
                           </div>
                           <div className="space-y-1">
@@ -4701,7 +4810,7 @@ export default function App() {
                             <select 
                               value={b2bService}
                               onChange={(e) => setB2bService(e.target.value)}
-                              className="w-full bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none"
+                              className="w-full bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none"
                             >
                               <option value="Güneş Enerjisi & GES Yatırımları">Güneş Enerjisi (GES Yatırımı)</option>
                               <option value="CRM & ERP Bulut Yazılımları">CRM & ERP Bulut Yazılımı</option>
@@ -4714,7 +4823,7 @@ export default function App() {
                             <select 
                               value={b2bBudget}
                               onChange={(e) => setB2bBudget(e.target.value)}
-                              className="w-full bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none font-mono"
+                              className="w-full bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-white outline-none font-mono"
                             >
                               <option value="100.000 ₺ - 500.000 ₺">100.000 ₺ - 500.000 ₺</option>
                               <option value="500.000 ₺ - 2.000.000 ₺">500.000 ₺ - 2.000.000 ₺</option>
@@ -4731,7 +4840,7 @@ export default function App() {
                                 value={b2bEmail}
                                 onChange={(e) => setB2bEmail(e.target.value)}
                                 placeholder="E-posta..." 
-                                className="w-full bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-2.5 py-2 text-white outline-none"
+                                className="w-full bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-2.5 py-2 text-white outline-none"
                               />
                               <input 
                                 type="tel" 
@@ -4739,7 +4848,7 @@ export default function App() {
                                 value={b2bPhone}
                                 onChange={(e) => setB2bPhone(e.target.value)}
                                 placeholder="Telefon..." 
-                                className="w-full bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-2.5 py-2 text-white outline-none font-mono"
+                                className="w-full bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-2.5 py-2 text-white outline-none font-mono"
                               />
                             </div>
                           </div>
@@ -4760,7 +4869,7 @@ export default function App() {
                             <span className="text-zinc-500 font-bold block">Aktif Kurumsal Talepleriniz:</span>
                             <div className="space-y-1.5 max-h-32 overflow-y-auto no-scrollbar">
                               {b2bLeads.map((lead) => (
-                                <div key={lead.id} className="flex justify-between items-center bg-[#0A0E17] p-2.5 rounded-xl border border-zinc-850">
+                                <div key={lead.id} className="flex justify-between items-center bg-[#060913] p-2.5 rounded-xl border border-zinc-850">
                                   <div>
                                     <strong className="text-white">{lead.company}</strong>
                                     <span className="text-zinc-500 font-mono text-[9px] block">{lead.service} • {lead.budget}</span>
@@ -4845,7 +4954,7 @@ export default function App() {
                             type="email"
                             placeholder="E-posta adresiniz..."
                             id="silo-newsletter-email"
-                            className="bg-[#0A0E17] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-xs text-white outline-none w-full sm:w-48 font-sans"
+                            className="bg-[#060913] border border-zinc-800 focus:border-[#2563EB] rounded-xl px-3 py-2 text-xs text-white outline-none w-full sm:w-48 font-sans"
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') {
                                 const input = document.getElementById('silo-newsletter-email') as HTMLInputElement;
@@ -4876,7 +4985,7 @@ export default function App() {
 
                     {/* PAYLAŞIM VE GOOGLE NEWS TAKİP ROZETİ */}
                     <div className="pt-6 border-t border-zinc-800 space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111827] border border-zinc-800 p-4 rounded-2xl">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0D1526] border border-zinc-800 p-4 rounded-2xl">
                         <div className="flex items-center gap-2 text-xs font-bold text-white">
                           <Share2 size={16} className="text-[#2563EB]" />
                           <span>Bu Haberi Paylaşın:</span>
@@ -4916,7 +5025,7 @@ export default function App() {
                       </div>
 
                       {/* GOOGLE NEWS TAKİP ROZETİ */}
-                      <div className="flex items-center justify-between bg-[#111827] border border-[#2563EB]/30 p-4 rounded-2xl">
+                      <div className="flex items-center justify-between bg-[#0D1526] border border-[#2563EB]/30 p-4 rounded-2xl">
                         <div className="flex items-center gap-3">
                           <div className="p-2 bg-[#2563EB]/10 rounded-xl text-[#2563EB]">
                             <Globe size={20} />
@@ -4943,7 +5052,7 @@ export default function App() {
                         const matchAuth = AUTHORS_LIST.find(a => a.name === selectedNewsArticle.author) || AUTHORS_LIST[0];
                         setSelectedAuthorProfile(matchAuth);
                       }}
-                      className="p-5 bg-[#111827] border border-zinc-800 hover:border-[#2563EB] rounded-2xl flex items-start gap-4 shadow-md cursor-pointer transition-all group my-6"
+                      className="p-5 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] rounded-2xl flex items-start gap-4 shadow-md cursor-pointer transition-all group my-6"
                     >
                       <div className="w-12 h-12 rounded-full bg-[#2563EB] text-black font-serif font-extrabold flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
                         {selectedNewsArticle.author.slice(0, 1)}
@@ -4978,7 +5087,7 @@ export default function App() {
                     <div className="space-y-3">
                       <button 
                         onClick={() => setIsCommentsExpanded(!isCommentsExpanded)}
-                        className="w-full flex items-center justify-between p-4 bg-[#111827] border border-zinc-800 hover:border-[#2563EB] rounded-2xl text-xs font-bold text-white transition-all shadow-sm"
+                        className="w-full flex items-center justify-between p-4 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] rounded-2xl text-xs font-bold text-white transition-all shadow-sm"
                       >
                         <div className="flex items-center gap-2">
                           <MessageSquare size={16} className="text-[#2563EB]" />
@@ -4992,7 +5101,7 @@ export default function App() {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="p-4 bg-[#111827] border border-zinc-800 rounded-2xl space-y-4 font-sans shadow-inner"
+                          className="p-4 bg-[#0D1526] border border-zinc-800 rounded-2xl space-y-4 font-sans shadow-inner"
                         >
                           <form onSubmit={(e) => handleAddComment(selectedNewsArticle.id, e)} className="space-y-3">
                             <input 
@@ -5000,14 +5109,14 @@ export default function App() {
                               value={newCommentAuthor}
                               onChange={(e) => setNewCommentAuthor(e.target.value)}
                               placeholder="Adınız Soyadınız..."
-                              className="w-full bg-[#0A0E17] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
+                              className="w-full bg-[#060913] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#2563EB]"
                             />
                             <textarea 
                               value={newCommentText}
                               onChange={(e) => setNewCommentText(e.target.value)}
                               placeholder="Düşüncelerinizi ve analizinizi paylaşın..."
                               rows={3}
-                              className="w-full bg-[#0A0E17] border border-zinc-800 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
+                              className="w-full bg-[#060913] border border-zinc-800 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
                             />
                             <div className="text-right">
                               <button 
@@ -5026,7 +5135,7 @@ export default function App() {
                               </p>
                             ) : (
                               commentsList.filter(c => c.newsId === selectedNewsArticle.id).map(comment => (
-                                <div key={comment.id} className="p-3 bg-[#0A0E17] border border-zinc-800/80 rounded-xl space-y-1.5 text-xs">
+                                <div key={comment.id} className="p-3 bg-[#060913] border border-zinc-800/80 rounded-xl space-y-1.5 text-xs">
                                   <div className="flex items-center justify-between">
                                     <span className="font-bold text-white">{comment.author}</span>
                                     <span className="text-[10px] text-zinc-500 font-mono">{comment.date}</span>
@@ -5064,7 +5173,7 @@ export default function App() {
                                 setIsAiSummaryExpanded(false);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
-                              className="bg-[#111827] border border-zinc-800 hover:border-[#2563EB] p-4 rounded-2xl cursor-pointer space-y-2 transition-all hover:-translate-y-1 group"
+                              className="bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] p-4 rounded-2xl cursor-pointer space-y-2 transition-all hover:-translate-y-1 group"
                             >
                               <div className="relative w-full h-32 rounded-xl overflow-hidden border border-zinc-800">
                                 <NewsImage 
@@ -5117,7 +5226,7 @@ export default function App() {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="bg-[#111827] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl"
+                    className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl"
                   >
                     <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                       <span className="font-mono font-bold text-[#2563EB] text-sm">
@@ -5183,13 +5292,13 @@ export default function App() {
                       setSelectedSubcategory(null);
                       setActiveTab('news');
                     }}
-                    className="bg-[#111827] border border-zinc-800/90 hover:border-[#2563EB] rounded-3xl p-6 transition-all hover:-translate-y-1 cursor-pointer flex flex-col justify-between space-y-6 group shadow-xl relative overflow-hidden"
+                    className="bg-[#0D1526] border border-zinc-800/90 hover:border-[#2563EB] rounded-3xl p-6 transition-all hover:-translate-y-1 cursor-pointer flex flex-col justify-between space-y-6 group shadow-xl relative overflow-hidden"
                   >
                     <div className="absolute top-0 right-0 w-24 h-24 bg-[#2563EB]/5 rounded-full blur-2xl group-hover:bg-[#2563EB]/15 transition-all" />
                     
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="w-8 h-8 rounded-xl bg-[#0A0E17] border border-[#2563EB]/40 text-[#2563EB] font-mono font-bold flex items-center justify-center text-xs">
+                        <span className="w-8 h-8 rounded-xl bg-[#060913] border border-[#2563EB]/40 text-[#2563EB] font-mono font-bold flex items-center justify-center text-xs">
                           0{idx + 1}
                         </span>
                         {cat.badge && (
@@ -5254,7 +5363,7 @@ export default function App() {
             {/* INTEGRATION INPUT CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* GA4 */}
-              <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
+              <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <BarChart2 size={20} className="text-[#2563EB]" />
@@ -5277,13 +5386,13 @@ export default function App() {
                     value={ga4Id}
                     onChange={(e) => setGa4Id(e.target.value)}
                     placeholder="G-J8QMESNXY7"
-                    className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono outline-none focus:border-[#2563EB]"
+                    className="w-full bg-[#060913] border border-zinc-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
 
               {/* SEARCH CONSOLE */}
-              <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
+              <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 shadow-xl relative overflow-hidden">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Shield size={20} className="text-[#2563EB]" />
@@ -5306,14 +5415,14 @@ export default function App() {
                     value={gscTag}
                     onChange={(e) => setGscTag(e.target.value)}
                     placeholder='<meta name="google-site-verification" content="..." />'
-                    className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono outline-none focus:border-[#2563EB]"
+                    className="w-full bg-[#060913] border border-zinc-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
             </div>
 
             {/* GENERATED HEAD SNIPPET CODE BOX */}
-            <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-3 font-mono text-xs shadow-xl">
+            <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-3 font-mono text-xs shadow-xl">
               <div className="flex items-center justify-between text-[#2563EB]">
                 <span className="font-bold flex items-center gap-2">
                   <FileJson size={16} />
@@ -5329,7 +5438,7 @@ export default function App() {
                   Snippet'ı Kopyala
                 </button>
               </div>
-              <pre className="text-emerald-400 bg-[#0A0E17] p-4 rounded-xl overflow-x-auto text-[11px] leading-relaxed border border-zinc-800">
+              <pre className="text-emerald-400 bg-[#060913] p-4 rounded-xl overflow-x-auto text-[11px] leading-relaxed border border-zinc-800">
 {`<!-- Google Analytics 4 (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=${ga4Id || 'G-J8QMESNXY7'}"></script>
 <script>
@@ -5343,7 +5452,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
             </div>
 
             {/* CHECKLIST */}
-            <div className="bg-[#111827] border border-[#2563EB]/30 rounded-3xl p-6 space-y-3">
+            <div className="bg-[#0D1526] border border-[#2563EB]/30 rounded-3xl p-6 space-y-3">
               <h4 className="font-serif font-bold text-white text-sm text-[#2563EB] flex items-center gap-2">
                 <Sparkles size={16} />
                 <span>Google Indexing & E-E-A-T Yayıncılık Rehberi</span>
@@ -5387,7 +5496,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {SYSTEM_NODES.map((node) => (
-                <div key={node.id} className="bg-[#111827] border border-zinc-800 p-5 rounded-2xl space-y-3 shadow-lg">
+                <div key={node.id} className="bg-[#0D1526] border border-zinc-800 p-5 rounded-2xl space-y-3 shadow-lg">
                   <div className="flex justify-between items-center">
                     <span className="font-mono text-[10px] bg-zinc-800 text-[#2563EB] px-2.5 py-1 rounded-full font-bold">{node.code}</span>
                     <span className="text-xs font-mono text-emerald-400 font-bold">Performans: %{node.performance}</span>
@@ -5435,7 +5544,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             {/* CASE 1: METIN SINIFLANDIRICI ACTIVE SUB-TAB (WHEN NOT GENERATED/GENERATING OR MANUALLY SELECTED WITHOUT RESULTS) */}
             {seoActiveTab === 'eeat' && !seoResult && (
-              <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-4">
+              <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4">
                 <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
                   <Activity className="text-[#2563EB]" size={18} />
                   <h3>AI Metin Analizi & Kategori Sınıflandırma</h3>
@@ -5447,7 +5556,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   value={newsText}
                   onChange={(e) => setNewsText(e.target.value)}
                   placeholder="Kategorize etmek istediğiniz haber veya analiz metnini buraya yapıştırın..."
-                  className="w-full h-40 bg-[#0A0E17] border border-zinc-700 rounded-xl p-4 text-xs text-white outline-none focus:border-[#2563EB] resize-none"
+                  className="w-full h-40 bg-[#060913] border border-zinc-700 rounded-xl p-4 text-xs text-white outline-none focus:border-[#2563EB] resize-none"
                 />
                 <button onClick={classifyNewsWithGemini} disabled={isClassifying} className="w-full py-3 bg-[#2563EB] text-black font-bold text-xs uppercase rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-2">
                   {isClassifying ? (
@@ -5459,7 +5568,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 </button>
 
                 {classificationResult && (
-                  <div className="p-5 bg-[#0A0E17] border border-[#2563EB]/50 rounded-2xl space-y-4 shadow-xl text-xs">
+                  <div className="p-5 bg-[#060913] border border-[#2563EB]/50 rounded-2xl space-y-4 shadow-xl text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2563EB]/20 pb-3">
                       <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Sınıflandırma Raporu</span>
                       <span className="px-2.5 py-0.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 text-[9px] font-mono rounded-full font-bold">
@@ -5468,13 +5577,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="p-3 bg-[#111827] border border-zinc-800 rounded-xl space-y-1">
+                      <div className="p-3 bg-[#0D1526] border border-zinc-800 rounded-xl space-y-1">
                         <span className="text-zinc-400 text-[10px] uppercase font-mono block">Eşleşen Kategori</span>
                         <strong className="text-white font-bold text-xs">{classificationResult.category}</strong>
                         <span className="text-[10px] text-[#2563EB] block font-mono">{classificationResult.subcategory}</span>
                       </div>
 
-                      <div className="p-3 bg-[#111827] border border-zinc-800 rounded-xl space-y-1">
+                      <div className="p-3 bg-[#0D1526] border border-zinc-800 rounded-xl space-y-1">
                         <span className="text-zinc-400 text-[10px] uppercase font-mono block">Güven Skoru</span>
                         <div className="flex items-center gap-2">
                           <strong className="text-[#2563EB] text-sm font-extrabold">%{classificationResult.confidence}</strong>
@@ -5484,7 +5593,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                         </div>
                       </div>
 
-                      <div className="p-3 bg-[#111827] border border-zinc-800 rounded-xl space-y-1">
+                      <div className="p-3 bg-[#0D1526] border border-zinc-800 rounded-xl space-y-1">
                         <span className="text-zinc-400 text-[10px] uppercase font-mono block">Piyasa Duyarlılığı</span>
                         <span className={cn(
                           "font-extrabold text-xs px-2 py-0.5 rounded-full inline-block border mt-1",
@@ -5499,7 +5608,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       </div>
                     </div>
 
-                    <div className="p-3.5 bg-[#111827] rounded-xl space-y-1 border border-zinc-800">
+                    <div className="p-3.5 bg-[#0D1526] rounded-xl space-y-1 border border-zinc-800">
                       <span className="text-[10px] uppercase tracking-wider font-bold text-[#2563EB] block">🧠 Editoryal Gerekçelendirme (Reasoning):</span>
                       <p className="text-zinc-300 leading-relaxed font-sans text-xs italic">
                         {classificationResult.reasoning}
@@ -5512,7 +5621,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             {/* CASE 2: SEO EDITÖR AJANI INPUT WORKSPACE (WHEN NOT GENERATING AND NO ACTIVE RESULT) */}
             {(seoActiveTab !== 'eeat' || seoResult) && !seoResult && !isGeneratingSeo && (
-              <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-6">
+              <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-6">
                 <div className="space-y-2">
                   <label className="text-xs font-mono font-bold text-zinc-300 uppercase tracking-wider block">
                     1. İçerik Teması / Anahtar Kelime veya Kıyaslama Girdisi
@@ -5522,7 +5631,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     value={seoKeyword}
                     onChange={(e) => setSeoKeyword(e.target.value)}
                     placeholder="Örn: Apple Vision Pro vs Meta Quest 4, Bitcoin 2026 Fiyatı, Node.js Kurulumu Rehberi..."
-                    className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl p-3.5 text-xs text-white outline-none focus:border-[#2563EB]"
+                    className="w-full bg-[#060913] border border-zinc-700 rounded-xl p-3.5 text-xs text-white outline-none focus:border-[#2563EB]"
                   />
                   <div className="flex flex-wrap gap-1.5 pt-1.5">
                     <span className="text-[10px] font-mono text-zinc-500 self-center">Hızlı Öneriler:</span>
@@ -5551,7 +5660,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     <select 
                       value={seoMode}
                       onChange={(e: any) => setSeoMode(e.target.value)}
-                      className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
+                      className="w-full bg-[#060913] border border-zinc-700 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
                     >
                       <option value="auto">🤖 Girdiye Göre Otomatik Seç (Önerilen)</option>
                       <option value="comparison">🔄 MOD 1: \"X vs Y\" Kıyaslama (Özellik, Karar Matrisi)</option>
@@ -5570,7 +5679,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       value={seoCustomInstructions}
                       onChange={(e) => setSeoCustomInstructions(e.target.value)}
                       placeholder="Örn: 'Tabloda 2026 Türkiye vergi oranlarını yansıt', 'Çok akıcı Türkçe kullan'..."
-                      className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
+                      className="w-full bg-[#060913] border border-zinc-700 rounded-xl p-3 text-xs text-white outline-none focus:border-[#2563EB]"
                     />
                   </div>
                 </div>
@@ -5587,7 +5696,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             {/* GENERATING LOADING SCREEN */}
             {isGeneratingSeo && (
-              <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-12 text-center space-y-6">
+              <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-12 text-center space-y-6">
                 <div className="w-16 h-16 bg-[#2563EB]/10 border-2 border-dashed border-[#2563EB] rounded-full flex items-center justify-center mx-auto animate-spin">
                   <Sparkles className="text-[#2563EB]" size={24} />
                 </div>
@@ -5666,12 +5775,12 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                 {/* TAB CONTENT 1: OKUYUCU GÖRÜNÜMÜ */}
                 {seoActiveTab === 'reader' && (
-                  <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 sm:p-8 space-y-6 font-sans">
+                  <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 sm:p-8 space-y-6 font-sans">
                     <h1 className="text-2xl sm:text-3xl font-serif font-black text-white leading-tight border-b border-zinc-800 pb-4">
                       {seoResult.h1}
                     </h1>
                     
-                    <p className="text-zinc-300 text-sm sm:text-base font-medium leading-relaxed border-l-4 border-[#2563EB] pl-4 italic bg-[#0A0E17] py-3 rounded-r-xl">
+                    <p className="text-zinc-300 text-sm sm:text-base font-medium leading-relaxed border-l-4 border-[#2563EB] pl-4 italic bg-[#060913] py-3 rounded-r-xl">
                       {seoResult.spot}
                     </p>
 
@@ -5709,7 +5818,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                     {/* Veri Tablosu */}
                     {seoResult.table && seoResult.table.headers && (
-                      <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#0A0E17]">
+                      <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#060913]">
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
                             <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
@@ -5755,7 +5864,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                           <Scale className="text-rose-400" size={16} />
                           Olası Teknik Engeller ve Çözümleri
                         </h3>
-                        <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#0A0E17]">
+                        <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#060913]">
                           <table className="w-full text-left border-collapse text-xs">
                             <thead>
                               <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
@@ -5803,7 +5912,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       </h3>
                       <div className="grid grid-cols-1 gap-4">
                         {seoResult.faq && seoResult.faq.map((q: any, idx: number) => (
-                          <div key={idx} className="p-4 bg-[#0A0E17] border border-zinc-800 rounded-xl space-y-1.5">
+                          <div key={idx} className="p-4 bg-[#060913] border border-zinc-800 rounded-xl space-y-1.5">
                             <h4 className="text-xs font-bold text-white font-sans flex items-center gap-1.5">
                               <span className="text-[#2563EB]">Q:</span> {q.question}
                             </h4>
@@ -5819,7 +5928,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                 {/* TAB CONTENT 2: E-E-A-T QUALITY AUDIT */}
                 {seoActiveTab === 'eeat' && (
-                  <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
+                  <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
                     <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
                       <Award className="text-[#2563EB]" size={18} />
                       <h3>Google E-E-A-T ve Helpful Content Analizi</h3>
@@ -5842,7 +5951,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       <h4 className="text-xs font-mono font-bold text-zinc-300 uppercase tracking-wide">Analiz Raporu Maddeleri:</h4>
                       <div className="grid grid-cols-1 gap-2.5">
                         {seoResult.eeatReasons && seoResult.eeatReasons.map((reason: string, idx: number) => (
-                          <div key={idx} className="p-3.5 bg-[#0A0E17] border border-zinc-800/80 rounded-xl flex items-start gap-2.5">
+                          <div key={idx} className="p-3.5 bg-[#060913] border border-zinc-800/80 rounded-xl flex items-start gap-2.5">
                             <CheckCircle className="text-[#2563EB] mt-0.5 shrink-0" size={15} />
                             <span className="text-xs text-zinc-300 leading-relaxed font-sans">{reason}</span>
                           </div>
@@ -5854,14 +5963,14 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                 {/* TAB CONTENT 3: GOOGLE SERP PREVIEW */}
                 {seoActiveTab === 'seo' && (
-                  <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-6 font-sans">
+                  <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-6 font-sans">
                     <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
                       <Globe className="text-[#2563EB]" size={18} />
                       <h3>Arama Motoru Sonucu Önizlemesi (Google SERP)</h3>
                     </div>
 
                     {/* Google Desktop Snippet Preview */}
-                    <div className="p-6 bg-[#0A0E17] border border-zinc-800 rounded-2xl space-y-2">
+                    <div className="p-6 bg-[#060913] border border-zinc-800 rounded-2xl space-y-2">
                       <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-sans">
                         <Globe size={13} className="text-[#2563EB]" />
                         <span>webdehepseek.com</span>
@@ -5885,7 +5994,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                           readOnly 
                           value={seoResult.metaTitle} 
                           onClick={(e: any) => handleCopy(e.target.value, "Meta Title")}
-                          className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-[#2563EB] outline-none cursor-copy"
+                          className="w-full bg-[#060913] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-[#2563EB] outline-none cursor-copy"
                         />
                       </div>
                       <div className="space-y-1.5 p-4 bg-zinc-950 border border-zinc-800 rounded-xl">
@@ -5895,7 +6004,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                           readOnly 
                           value={seoResult.metaDescription} 
                           onClick={(e: any) => handleCopy(e.target.value, "Meta Description")}
-                          className="w-full bg-[#0A0E17] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-zinc-300 outline-none cursor-copy"
+                          className="w-full bg-[#060913] border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-zinc-300 outline-none cursor-copy"
                         />
                       </div>
                     </div>
@@ -5904,7 +6013,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
                 {/* TAB CONTENT 4: SCHEMA JSON-LD */}
                 {seoActiveTab === 'schema' && (
-                  <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
+                  <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-4 font-sans">
                     <div className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-3">
                       <div className="flex items-center gap-2 text-white font-serif font-bold text-sm">
                         <FileJson className="text-[#2563EB]" size={18} />
@@ -5921,7 +6030,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                       Aşağıdaki script bloğu, Google Botlarının sayfayı saniyeler içinde anlamlandırması ve arama sonuçlarında Rich Snippets (SSS, Yıldızlı Değerlendirme, Fiyat Şeması) kazanabilmeniz için özel olarak biçimlendirilmiştir.
                     </p>
 
-                    <pre className="p-4 bg-[#0A0E17] border border-zinc-800 rounded-2xl text-[11px] font-mono text-[#2563EB] max-h-96 overflow-y-auto overflow-x-auto select-all leading-relaxed whitespace-pre-wrap">
+                    <pre className="p-4 bg-[#060913] border border-zinc-800 rounded-2xl text-[11px] font-mono text-[#2563EB] max-h-96 overflow-y-auto overflow-x-auto select-all leading-relaxed whitespace-pre-wrap">
                       {seoResult.schemaJson}
                     </pre>
                   </div>
@@ -5952,7 +6061,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               </button>
             </div>
 
-            <div className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 font-mono text-xs space-y-4">
+            <div className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 font-mono text-xs space-y-4">
               <div className="flex items-center justify-between text-[#2563EB]">
                 <span>wp_hierarchy_180_subcategories.json</span>
                 <button 
@@ -5962,7 +6071,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                   Kopyala
                 </button>
               </div>
-              <pre className="text-emerald-400 bg-[#0A0E17] p-4 rounded-xl overflow-x-auto max-h-96">
+              <pre className="text-emerald-400 bg-[#060913] p-4 rounded-xl overflow-x-auto max-h-96">
                 {JSON.stringify(SITE_STRUCTURE.map(c => ({
                   parent: c.name,
                   slug: c.id,
@@ -5987,7 +6096,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.entries(LEGAL_DOCUMENTS).map(([key, doc]) => (
-                <div key={key} className="bg-[#111827] border border-zinc-800 rounded-3xl p-6 space-y-3">
+                <div key={key} className="bg-[#0D1526] border border-zinc-800 rounded-3xl p-6 space-y-3">
                   <h3 className="text-base font-serif font-bold text-[#2563EB]">{doc.title}</h3>
                   <p className="text-xs text-zinc-300 leading-relaxed line-clamp-4">{doc.content}</p>
                   <button 
@@ -6005,7 +6114,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       </main>
 
       {/* RESPONSIVE MOBILE BOTTOM ACTION BAR */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#111827]/95 border-t border-[#2563EB]/30 backdrop-blur-lg px-2 py-2 flex items-center justify-around text-zinc-400 text-[10px] lg:hidden">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#0D1526]/95 border-t border-[#2563EB]/30 backdrop-blur-lg px-2 py-2 flex items-center justify-around text-zinc-400 text-[10px] lg:hidden">
         <button 
           onClick={() => { setActiveTab('news'); setSelectedCategory(null); setSelectedSubcategory(null); }}
           className={cn("flex flex-col items-center gap-1 font-bold", activeTab === 'news' ? "text-[#2563EB]" : "hover:text-white")}
@@ -6038,7 +6147,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
       {/* Sticky Cookie Consent Banner */}
       {!cookieConsentAccepted && (
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#111827] border-t-2 border-[#2563EB] p-4 shadow-2xl backdrop-blur-xl">
+        <div className="fixed bottom-0 inset-x-0 z-50 bg-[#0D1526] border-t-2 border-[#2563EB] p-4 shadow-2xl backdrop-blur-xl">
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div className="text-zinc-300 space-y-1">
               <span className="font-bold text-white flex items-center gap-2">
@@ -6075,7 +6184,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#111827] border border-[#2563EB] max-w-2xl w-full rounded-3xl p-6 space-y-4 shadow-2xl"
+              className="bg-[#0D1526] border border-[#2563EB] max-w-2xl w-full rounded-3xl p-6 space-y-4 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <h3 className="text-xl font-serif font-bold text-[#2563EB]">
@@ -6108,7 +6217,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       <AnimatePresence>
         {isProfileModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#111827] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
                   <User size={18} />
@@ -6117,7 +6226,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 <button onClick={() => setIsProfileModalOpen(false)} className="p-1 text-zinc-400 hover:text-white"><X size={18} /></button>
               </div>
               <div className="space-y-3 text-xs">
-                <div className="p-4 bg-[#0A0E17] border border-[#2563EB]/35 rounded-2xl space-y-1">
+                <div className="p-4 bg-[#060913] border border-[#2563EB]/35 rounded-2xl space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white text-sm">{userProfile.name}</span>
                     <span className="px-2 py-0.5 bg-[#2563EB]/20 text-[#2563EB] border border-[#2563EB]/40 text-[9px] font-mono font-bold rounded-full">
@@ -6140,18 +6249,18 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                     }}
                     className={cn(
                       "px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase transition-all whitespace-nowrap shrink-0",
-                      showAdminTabs ? "bg-[#2563EB] text-black" : "bg-[#0A0E17] border border-zinc-800 text-zinc-400 hover:text-white"
+                      showAdminTabs ? "bg-[#2563EB] text-black" : "bg-[#060913] border border-zinc-800 text-zinc-400 hover:text-white"
                     )}
                   >
                     {showAdminTabs ? "Etkin" : "Gizli"}
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-3 font-mono">
-                  <div className="p-3 bg-[#0A0E17] border border-zinc-800 rounded-xl">
+                  <div className="p-3 bg-[#060913] border border-zinc-800 rounded-xl">
                     <span className="text-zinc-500 text-[10px] block">Kaydedilen Haberler</span>
                     <strong className="text-white text-base">{bookmarkedIds.length} Makale</strong>
                   </div>
-                  <div className="p-3 bg-[#0A0E17] border border-zinc-800 rounded-xl">
+                  <div className="p-3 bg-[#060913] border border-zinc-800 rounded-xl">
                     <span className="text-zinc-500 text-[10px] block">Son Göz Atılanlar</span>
                     <strong className="text-[#2563EB] text-base">{recentlyViewedIds.length} Makale</strong>
                   </div>
@@ -6169,7 +6278,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       <AnimatePresence>
         {isCalcModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#111827] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
                   <Calculator size={18} />
@@ -6180,9 +6289,9 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               <div className="space-y-3 text-xs">
                 <div>
                   <label className="text-zinc-400 block mb-1">Tutar ($ - USD):</label>
-                  <input type="number" value={calcUsdInput} onChange={(e) => setCalcUsdInput(Number(e.target.value))} className="w-full bg-[#0A0E17] border border-zinc-700 rounded-xl p-2.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" />
+                  <input type="number" value={calcUsdInput} onChange={(e) => setCalcUsdInput(Number(e.target.value))} className="w-full bg-[#060913] border border-zinc-700 rounded-xl p-2.5 text-white font-mono text-xs outline-none focus:border-[#2563EB]" />
                 </div>
-                <div className="p-3 bg-[#0A0E17] border border-zinc-800 rounded-xl space-y-2 font-mono">
+                <div className="p-3 bg-[#060913] border border-zinc-800 rounded-xl space-y-2 font-mono">
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Türk Lirası Karşılığı (USD/TRY 34.35):</span>
                     <strong className="text-white">{(calcUsdInput * 34.35).toLocaleString('tr-TR')} ₺</strong>
@@ -6212,7 +6321,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       <AnimatePresence>
         {isSupportModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#111827] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <h3 className="text-lg font-serif font-bold text-[#2563EB] flex items-center gap-2">
                   <Coffee size={18} />
@@ -6225,7 +6334,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {['50 ₺', '100 ₺', '250 ₺'].map(amt => (
-                  <button key={amt} onClick={() => { showToast(`${amt} destek katkınız için teşekkür ederiz!`); setIsSupportModalOpen(false); }} className="py-2.5 bg-[#0A0E17] border border-[#2563EB]/50 hover:bg-[#2563EB] hover:text-black text-[#2563EB] font-bold text-xs rounded-xl transition-all">{amt}</button>
+                  <button key={amt} onClick={() => { showToast(`${amt} destek katkınız için teşekkür ederiz!`); setIsSupportModalOpen(false); }} className="py-2.5 bg-[#060913] border border-[#2563EB]/50 hover:bg-[#2563EB] hover:text-black text-[#2563EB] font-bold text-xs rounded-xl transition-all">{amt}</button>
                 ))}
               </div>
             </motion.div>
@@ -6237,7 +6346,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       <AnimatePresence>
         {selectedAuthorProfile && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#111827] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-[#0D1526] border border-[#2563EB] max-w-lg w-full rounded-3xl p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#2563EB] text-black font-serif font-bold flex items-center justify-center text-base">
@@ -6250,14 +6359,14 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 </div>
                 <button onClick={() => setSelectedAuthorProfile(null)} className="p-1 text-zinc-400 hover:text-white"><X size={18} /></button>
               </div>
-              <p className="text-xs text-zinc-300 leading-relaxed bg-[#0A0E17] p-3 rounded-xl border border-zinc-800">
+              <p className="text-xs text-zinc-300 leading-relaxed bg-[#060913] p-3 rounded-xl border border-zinc-800">
                 {selectedAuthorProfile.bio}
               </p>
               <div className="space-y-2">
                 <span className="text-xs font-serif font-bold text-white block">Yazarın Makaleleri ({selectedAuthorProfile.articlesCount}):</span>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                   {newsList.filter(n => n.author === selectedAuthorProfile.name).map(article => (
-                    <div key={article.id} onClick={() => { handleSelectArticle(article); setSelectedAuthorProfile(null); }} className="p-2 bg-[#0A0E17] hover:border-[#2563EB] border border-zinc-800 rounded-lg text-xs cursor-pointer flex justify-between items-center">
+                    <div key={article.id} onClick={() => { handleSelectArticle(article); setSelectedAuthorProfile(null); }} className="p-2 bg-[#060913] hover:border-[#2563EB] border border-zinc-800 rounded-lg text-xs cursor-pointer flex justify-between items-center">
                       <span className="truncate text-zinc-200">{article.title}</span>
                       <ChevronRight size={12} className="text-[#2563EB] shrink-0" />
                     </div>
@@ -6284,7 +6393,7 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
       </AnimatePresence>
 
       {/* Footer */}
-      <footer className="bg-[#111827] border-t border-[#2563EB]/25 text-zinc-400 py-12 mt-12 text-xs">
+      <footer className="bg-[#0D1526] border-t border-[#2563EB]/25 text-zinc-400 py-12 mt-12 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-3 col-span-1 md:col-span-2">
@@ -6332,10 +6441,10 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
 
       {/* Mobil Yapışkan Alt Reklam Barı (Sticky Bottom Banner - 320x50) */}
       {isMobileAdBannerVisible && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 h-[65px] bg-[#0A0E17]/95 border-t border-[#2563EB]/40 sm:hidden flex items-center justify-between px-3 shadow-[0_-5px_20px_rgba(212,175,55,0.1)]">
+        <div className="fixed bottom-0 left-0 right-0 z-40 h-[65px] bg-[#060913]/95 border-t border-[#2563EB]/40 sm:hidden flex items-center justify-between px-3 shadow-[0_-5px_20px_rgba(212,175,55,0.1)]">
           <div className="flex-grow flex flex-col justify-center text-left">
             <span className="text-[7px] font-mono tracking-widest text-[#2563EB] uppercase font-bold block mb-0.5">SPONSORLU BAĞLANTI</span>
-            <div className="w-[320px] h-[40px] max-w-[75vw] bg-[#111827] border border-zinc-800 rounded flex items-center justify-center">
+            <div className="w-[320px] h-[40px] max-w-[75vw] bg-[#0D1526] border border-zinc-800 rounded flex items-center justify-center">
               <span className="text-[9px] text-zinc-500 font-mono">Duyarlı Reklam Alanı (320x50 AdSense)</span>
             </div>
           </div>

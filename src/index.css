@@ -4,12 +4,19 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  
-  --color-tech-bg: #0A0E17;
-  --color-tech-card: #111827;
-  --color-tech-border: #1F2937;
-  --color-tech-blue: #2563EB;
-  --color-tech-orange: #EA580C;
+
+  --color-tech-bg: #060913;
+  --color-tech-card: #0D1526;
+  --color-tech-panel: #111C33;
+  --color-tech-border: #1E293B;
+  --color-tech-border-hover: #334155;
+  --color-tech-blue: #38BDF8;
+  --color-tech-blue-deep: #2563EB;
+  --color-tech-purple: #A855F7;
+  --color-tech-indigo: #6366F1;
+  --color-tech-emerald: #10B981;
+  --color-tech-amber: #F59E0B;
+  --color-tech-teal: #14B8A6;
 
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -28,6 +35,13 @@
   animation-play-state: paused;
 }
 
+.brand-gradient-text,
+.gold-gradient-text {
+  background: linear-gradient(135deg, #38BDF8 0%, #6366F1 55%, #10B981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -35,16 +49,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0E17;
+  background: #060913;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1F2937;
+  background: #1E293B;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563EB;
+  background: #334155;
 }
 
 /* Hide Scrollbar option for ultra clean look */
@@ -58,6 +72,6 @@
 
 @layer base {
   body {
-    @apply bg-[#0A0E17] text-slate-100 font-sans antialiased;
+    @apply bg-[#060913] text-[#F8FAFC] font-sans antialiased;
   }
 }

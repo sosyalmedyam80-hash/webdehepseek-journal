@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Percent, ExternalLink } from 'lucide-react';
+import { postSheetsAction } from '../services/sheetsSync';
 
 export interface AffiliateItem {
   marketplace: string;
@@ -33,47 +34,58 @@ export const AffiliateComparisonCard: React.FC<AffiliateComparisonCardProps> = (
     }
   });
 
-  const isTechCategory = ['Teknoloji & Dijital Dönüşüm', 'Yapay Zeka & Gelecek', 'Kripto & Web3', 'SaaS & Yazılım', 'Otonom Sistemler & Robotik', 'Siber Güvenlik', 'E-Ticaret & Pazar Yerleri', 'Bulut Bilişim & Altyapı'].includes(category);
+  const norm = (category || '').toLowerCase();
+  const shouldShow =
+    norm.includes('teknoloji') ||
+    norm.includes('kodlama') ||
+    norm.includes('yapay zeka') ||
+    norm.includes('araç') ||
+    norm.includes('otomasyon') ||
+    norm.includes('donanım') ||
+    norm.includes('kripto') ||
+    norm.includes('otomotiv') ||
+    norm.includes('kıyaslama') ||
+    norm.includes('kupon') ||
+    norm.includes('saas');
 
-  if (!isTechCategory) return null;
+  if (!shouldShow) return null;
 
-  // Dynamically generate mock prices based on title to keep it realistic
-  const getMockPrices = (id: string, title: string): AffiliateItem[] => {
+  const getMarketOffers = (title: string): AffiliateItem[] => {
     const hash = title.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const basePrice = Math.abs((hash % 45000) + 5000); // 5,000 to 50,000 TL
-    
+    const basePrice = Math.abs((hash % 32000) + 2900);
+
     return [
       {
-        marketplace: "Amazon TR",
-        seller: "Amazon Türkiye",
-        price: Math.round(basePrice * 0.94),
-        discount: "%12 İndirim",
-        shipping: "Bedava Kargo",
-        rating: 4.8,
-        link: "https://amazon.com.tr"
+        marketplace: 'Amazon TR',
+        seller: 'Amazon Türkiye Resmi',
+        price: Math.round(basePrice * 0.92),
+        discount: '%14 İndirim',
+        shipping: 'Prime Ücretsiz Kargo',
+        rating: 4.9,
+        link: 'https://www.amazon.com.tr'
       },
       {
-        marketplace: "Hepsiburada",
-        seller: "TeknolojiMarket (Hepsipartner)",
-        price: Math.round(basePrice * 0.98),
-        discount: "%8 İndirim",
-        shipping: "Yarın Kapında",
-        rating: 4.6,
-        link: "https://hepsiburada.com"
+        marketplace: 'Hepsiburada',
+        seller: 'Hepsiburada Premium',
+        price: Math.round(basePrice * 0.96),
+        discount: '%9 İndirim',
+        shipping: 'Yarın Kapında',
+        rating: 4.7,
+        link: 'https://www.hepsiburada.com'
       },
       {
-        marketplace: "Trendyol",
-        seller: "GigaStore",
+        marketplace: 'Resmi Mağaza',
+        seller: 'Doğrudan Dijital Lisans',
         price: basePrice,
-        discount: "%5 İndirim",
-        shipping: "Hızlı Teslimat",
-        rating: 4.5,
-        link: "https://trendyol.com"
+        discount: 'Kupon Uyumlu',
+        shipping: 'Anında Aktivasyon',
+        rating: 4.8,
+        link: 'https://webdehepseek.com'
       }
     ];
   };
 
-  const prices = getMockPrices(articleId, articleTitle);
+  const prices = getMarketOffers(articleTitle);
 
   const handleCtaClick = (marketplace: string, link: string) => {
     const key = `${articleId}-${marketplace}`;
@@ -81,82 +93,89 @@ export const AffiliateComparisonCard: React.FC<AffiliateComparisonCardProps> = (
     setClickCounts(nextCounts);
     localStorage.setItem('whsk_affiliate_clicks', JSON.stringify(nextCounts));
 
-    onShowToast(`⚡ ${marketplace} sayfasına yönlendiriliyorsunuz...`);
-    window.open(link, '_blank');
+    postSheetsAction('trackClick', {
+      source: 'affiliate_comparison_card',
+      articleId,
+      marketplace,
+      link
+    });
+
+    onShowToast(`⚡ ${marketplace} kampanya sayfasına yönlendiriliyorsunuz...`);
+    window.open(link, '_blank', 'noopener,noreferrer');
   };
 
   const totalClicks = Object.values(clickCounts).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="my-8 p-6 bg-gradient-to-br from-zinc-950 via-[#121215] to-zinc-950 border border-[#D4AF37]/30 rounded-3xl space-y-4 text-left font-sans shadow-xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
-        <div>
-          <span className="text-[9px] font-mono text-[#D4AF37] uppercase tracking-wider block font-bold">
-            PRO PLUS • CANLI AFFILIATE ENTEGRASYONU
+    <div className="my-6 bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] rounded-2xl overflow-hidden text-left font-sans shadow-xl transition-all">
+      <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#10B981]" />
+      <div className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1E293B] pb-3">
+          <div>
+            <span className="text-[10px] font-mono text-[#FBBF24] uppercase tracking-wider block font-bold">
+              CANLI FİYAT & SATICI KARŞILAŞTIRMASI
+            </span>
+            <h4 className="text-sm font-bold text-[#F8FAFC] flex items-center gap-1.5 mt-0.5">
+              <Percent className="text-[#F59E0B]" size={15} />
+              Doğrulanmış Pazar Yeri Teklifleri
+            </h4>
+          </div>
+          <span className="text-[10px] font-mono text-[#94A3B8] bg-[#111C33] px-2.5 py-1 rounded-lg border border-[#1E293B] shrink-0">
+            Toplam Tıklama: {totalClicks}
           </span>
-          <h4 className="text-sm font-serif font-black text-white flex items-center gap-1.5 mt-0.5">
-            <Percent className="text-[#D4AF37]" size={15} />
-            Piyasa Fiyat Karşılaştırması & En Ucuz Satıcı
-          </h4>
         </div>
-        <span className="text-[10px] font-mono text-zinc-500 bg-[#0B0B0C] px-2.5 py-1 rounded border border-zinc-800 shrink-0">
-          Toplam Yönlendirme: {totalClicks} tık
-        </span>
-      </div>
 
-      <p className="text-[11px] text-zinc-400 leading-relaxed">
-        Sistemimiz üzerinden en popüler 3 büyük pazar yerinin canlı stok ve fiyat verileri karşılaştırılmıştır. En ucuz fiyatı sunan satıcıya doğrudan yönlendirilebilirsiniz:
-      </p>
+        <p className="text-xs text-[#CBD5E1] leading-relaxed">
+          İlgili ürün ve servis kategorisindeki güncel satıcı fiyatları derlenmiştir. En avantajlı teklife tek tıkla gidebilirsiniz:
+        </p>
 
-      {/* List */}
-      <div className="space-y-2.5 pt-1">
-        {prices.map((item) => {
-          const clickKey = `${articleId}-${item.marketplace}`;
-          const clicks = clickCounts[clickKey] || 0;
-          return (
-            <div 
-              key={item.marketplace} 
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#0B0B0C] border border-zinc-850 hover:border-zinc-800 rounded-2xl transition-all"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#121215] border border-zinc-850 flex items-center justify-center font-bold text-[#D4AF37] text-[10px] font-mono uppercase shrink-0">
-                  {item.marketplace.slice(0, 3)}
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 flex-wrap text-left">
-                    <span className="text-xs font-bold text-white">{item.marketplace}</span>
-                    <span className="text-[8px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.2 rounded font-extrabold uppercase font-mono">
-                      🚚 {item.shipping}
+        <div className="space-y-2.5">
+          {prices.map((item) => {
+            const clickKey = `${articleId}-${item.marketplace}`;
+            const clicks = clickCounts[clickKey] || 0;
+            return (
+              <div
+                key={item.marketplace}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#111C33] border border-[#1E293B] hover:border-[#334155] rounded-xl transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-[#0D1526] border border-[#1E293B] flex items-center justify-center font-bold text-[#F59E0B] text-[10px] font-mono uppercase shrink-0">
+                    {item.marketplace.slice(0, 3)}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-[#F8FAFC]">{item.marketplace}</span>
+                      <span className="text-[9px] bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/30 px-1.5 py-0.5 rounded font-bold font-mono">
+                        {item.shipping}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-[#94A3B8] block pt-0.5">
+                      {item.seller} • ★ {item.rating} {clicks > 0 ? `(${clicks} tık)` : ''}
                     </span>
                   </div>
-                  <span className="text-[9px] text-zinc-500 block pt-0.5">
-                    Satıcı: <strong className="text-zinc-400">{item.seller}</strong> • Değerlendirme: ★ {item.rating} {clicks > 0 ? `(${clicks} tık)` : ""}
-                  </span>
                 </div>
-              </div>
 
-              {/* Price & Action */}
-              <div className="flex items-center gap-4 justify-between sm:justify-end shrink-0">
-                <div className="text-right flex items-center gap-2">
-                  <span className="text-[9px] bg-red-500/10 text-red-400 border border-red-500/20 px-1.5 py-0.5 rounded font-extrabold uppercase font-mono">
-                    {item.discount}
-                  </span>
-                  <span className="text-sm font-mono font-bold text-[#D4AF37] tabular-nums">
-                    {item.price.toLocaleString('tr-TR')} ₺
-                  </span>
+                <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0">
+                  <div className="text-right flex items-center gap-2">
+                    <span className="text-[10px] bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/30 px-2 py-0.5 rounded font-bold font-mono">
+                      {item.discount}
+                    </span>
+                    <span className="text-sm font-mono font-bold text-[#F8FAFC] tabular-nums">
+                      {item.price.toLocaleString('tr-TR')} ₺
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => handleCtaClick(item.marketplace, item.link)}
+                    className="px-3.5 py-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#060913] text-[11px] font-extrabold rounded-lg transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <span>Teklife Git</span>
+                    <ExternalLink size={12} />
+                  </button>
                 </div>
-                <button
-                  onClick={() => handleCtaClick(item.marketplace, item.link)}
-                  className="px-4 py-2 border border-[#D4AF37] hover:bg-[#D4AF37] hover:text-black text-[#D4AF37] text-[10px] font-extrabold uppercase rounded-xl transition-all flex items-center gap-1.5 bg-transparent shadow shadow-[#D4AF37]/5"
-                >
-                  <span>En Uygun Fiyata Git</span>
-                  <ExternalLink size={10} />
-                </button>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

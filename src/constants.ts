@@ -82,8 +82,6 @@ export interface NewsItem {
     mindblown: number;
   };
   sections?: ContentSection[];
-  content?: string;
-  fullContent?: string;
   pSeoType?: 'comparison' | 'price' | 'howto' | 'review';
   pSeoData?: any;
 }
@@ -239,30 +237,21 @@ export const DAILY_POLL: PollData = {
 };
 
 export const siteKategorileri = [
-  { id: 0, baslik: "Siber Güvenlik" },
   { id: 1, baslik: "Yapay Zeka & LLM" },
   { id: 2, baslik: "Donanım & Çipler" },
   { id: 3, baslik: "Finans & Küresel Piyasalar" },
   { id: 4, baslik: "Kripto & Web3" },
   { id: 5, baslik: "SaaS & Yazılım" },
-  { id: 6, baslik: "Otomotiv & Mobilite" }
+  { id: 6, baslik: "Otomotiv & Mobilite" },
+  { id: 7, baslik: "Oyun & Espor" },
+  { id: 8, baslik: "Yaşam & Sağlık" },
+  { id: 9, baslik: "Bilim & Uzay" },
+  { id: 10, baslik: "Yeşil Enerji" },
+  { id: 11, baslik: "Girişimcilik & Yatırım" },
+  { id: 12, baslik: "E-Ticaret & Pazarlama" }
 ];
 
 export const SITE_STRUCTURE: Category[] = [
-  {
-    id: "security",
-    name: "Siber Güvenlik",
-    badge: "Kritik Sistem",
-    subcategories: [
-      "OSINT & İz Sürme",
-      "Ağ Keşfi & SIEM",
-      "Adli Bilişim (Forensics)",
-      "Zafiyet & Web Güvenliği",
-      "Sızma Testi & Red Team",
-      "Parola & Hashcat",
-      "Tersine Mühendislik & Malware"
-    ]
-  },
   {
     id: "ai",
     name: "Yapay Zeka & LLM",
@@ -390,125 +379,6 @@ export const SYSTEM_NODES: SystemNode[] = [
 
 // Rich 42-Article Database (14 Categories x 3 Articles each)
 export const MOCK_NEWS: NewsItem[] = [
-  {
-    "id": "sec-101",
-    "title": "Shodan ve Censys Raporu: Türkiye’de 12.000’den Fazla Endüstriyel Cihaz İnternete Açık Durumda!",
-    "excerpt": "Siber tehdit istihbarat aracı Shodan ve Censys taramalarında SCADA, PLC ve RDP portları açık kalan binlerce kritik altyapı sistemi tespit edildi. İşte korunma yöntemleri.",
-    "category": "Siber Güvenlik",
-    "subcategory": "OSINT & İz Sürme",
-    "subCategory": "OSINT & İz Sürme",
-    "date": "18 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "5 dk",
-    "author": "Siber Güvenlik Masası",
-    "authorTitle": "OSINT & Tehdit İstihbaratı",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Açık kaynak istihbaratı (OSINT) araçları Shodan, Censys ve Maltego ile yapılan küresel taramalarda Türkiye’de 12.000’den fazla SCADA ve kritik altyapı cihazının korumasız olduğu belirlendi. Cihazların güvenlik duvarı arkasına alınması ve varsayılan şifrelerin değiştirilmesi önerilmektedir.",
-    "content": "Siber tehdit istihbarat ekipleri, Shodan ve Censys arama motorları üzerinden gerçekleştirdikleri yeni nesil OSINT taramalarında endüstriyel kontrol sistemleri (ICS) ve SCADA cihazlarının doğrudan internete açık durumda olduğunu tespit etti. Saldırganların Nmap ve Masscan araçlarıyla saniyeler içinde bulabildiği bu açıklara karşı Maltego, SpiderFoot ve Recon-ng altyapılarıyla kurum içi zafiyet haritalaması yapılması hayati önem taşıyor.\n\nİndirme ve Kurulum Rehberi:\n- Shodan CLI: pip install shodan (shodan init <API_KEY>)\n- GitHub Deposu: github.com/achillean/shodan-python\n- Kurulum İpucu: Kurumsal IP bloklarınızı shodan host veya shodan search org:Sirketiniz komutuyla haftalık otomatik taramaya bağlayın."
-  },
-  {
-    "id": "sec-102",
-    "title": "Siber Olay Müdahalesinde RAM Analizi: Volatility 3 İle Bellekteki Gizli Zararlılar Nasıl Yakalanır?",
-    "excerpt": "Sızma sonrası bellek içine gizlenen zararlı yazılımlar ve dosyasız (fileless) malware tehditleri FTK Imager ve Volatility 3 adli bilişim araçlarıyla ortaya çıkarılıyor.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Adli Bilişim (Forensics)",
-    "subCategory": "Adli Bilişim (Forensics)",
-    "date": "18 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "6 dk",
-    "author": "Adli Bilişim Uzmanı",
-    "authorTitle": "Digital Forensics & Incident Response (DFIR)",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Dijital adli bilişim (DFIR) süreçlerinde FTK Imager ile alınan RAM bellek imajları, Volatility 3 ve Autopsy analiz yazılımları ile incelenerek belleğe enjekte edilen zararlı DLL ve süreçler tespit edilmektedir. Olay müdahale ekipleri için kritik rehber.",
-    "content": "Siber olay müdahalesi (DFIR) uzmanları, karmaşık saldırı analizlerinde RAM belleğindeki izleri incelemek için Volatility 3 ve SANS SIFT Workstation platformlarını kullanıyor. Saldırganların disk yüzeyinde iz bırakmadan işletim sistemi süreçlerine (lsass.exe, svchost.exe) enjekte ettiği zararlılar, Volatility eklentileri (windows.pslist, windows.malfind) sayesinde dakikalar içinde tespit ediliyor.\n\nİndirme ve Kurulum Rehberi:\n- Volatility 3 Deposu: github.com/volatilityfoundation/volatility3\n- Kurulum İpucu: python3 vol.py -f memory.raw windows.info komutuyla işletim sistemi çekirdek sembollerini otomatik yükleyebilirsiniz."
-  },
-  {
-    "id": "sec-103",
-    "title": "Burp Suite ve OWASP ZAP İle Modern API Güvenlik Testleri: En Sık Yapılan 5 Yetkilendirme Hatası",
-    "excerpt": "Web ve mobil API uygulamalarında BOLA, BFLA ve SQL Injection zafiyetleri Burp Suite Professional, OWASP ZAP ve SQLMap ile saniyeler içinde keşfediliyor.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Zafiyet & Web Güvenliği",
-    "subCategory": "Zafiyet & Web Güvenliği",
-    "date": "17 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "5 dk",
-    "author": "Web Security Lead",
-    "authorTitle": "AppSec & Penetration Testing",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Modern GraphQL ve REST API mimarilerinde Burp Suite, OWASP ZAP, Gobuster, ffuf ve SQLMap araçlarıyla gerçekleştirilen güvenlik otomasyonları, bozuk nesne seviyesinde yetkilendirme (BOLA) ve parametre enjeksiyonu zafiyetlerini proaktif olarak ortadan kaldırmaktadır.",
-    "content": "Uygulama güvenliği (AppSec) süreçlerinde Burp Suite Pro, OWASP ZAP, ffuf, Wfuzz ve Commix entegrasyonu, CI/CD hatlarında zafiyet taramasını otomatikleştirdi. Özellikle Arjun ve ParamSpider ile gizli API parametrelerinin keşfedilmesi, SQLMap ve NoSQLMap otomasyonlarıyla veri sızıntılarının engellenmesini sağlıyor.\n\nİndirme ve Kurulum Rehberi:\n- OWASP ZAP Deposu: github.com/zaproxy/zaproxy\n- ffuf Kurulumu: go install github.com/ffuf/ffuf/v2@latest\n- Kurulum İpucu: ffuf -w wordlist.txt -u https://api.sirket.com/FUZZ -mc 200 komutuyla API endpointlerini hızlıca haritalayın."
-  },
-  {
-    "id": "sec-104",
-    "title": "Active Directory Ağlarında BloodHound Tehlikesi: Domain Admin Yetkisine Giden Kestirme Yollar Nasıl Kapatılır?",
-    "excerpt": "Kurumsal Windows ağlarında BloodHound, Metasploit, CrackMapExec ve Rubeus araçlarıyla yapılan yetki yükseltme analizleri Active Directory güvenliğini baştan yazıyor.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Sızma Testi & Red Team",
-    "subCategory": "Sızma Testi & Red Team",
-    "date": "17 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1510511459019-5dda7724fd87?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "6 dk",
-    "author": "Red Team Lead",
-    "authorTitle": "Offensive Security & Red Teaming",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Red Team operasyonlarında BloodHound CE ve SharpHound veri toplayıcıları, Kerberoasting (Rubeus) ve Pass-the-Hash (CrackMapExec) vektörlerini kullanarak Active Directory ağlarındaki kritik yetki yollarını görselleştirir. Mavi takım (Blue Team) sıkılaştırma rehberi.",
-    "content": "Kırmızı Takım (Red Team) simülasyonlarında Cobalt Strike, Metasploit Framework, Evilginx2 ve Gophish gibi gelişmiş saldırı altyapıları, BloodHound graph veritabanı analizleriyle birleştirildiğinde yetkisiz nesne erişimlerini ortaya çıkarıyor. Azure AD ve şirket içi Active Directory yapılarında Kerberoasting saldırılarına karşı Managed Service Accounts (gMSA) kullanımına geçilmesi öneriliyor.\n\nİndirme ve Kurulum Rehberi:\n- BloodHound CE Deposu: github.com/SpecterOps/BloodHound\n- Kurulum İpucu: Docker Compose ile BloodHound CE ortamını podman/docker üzerinden saniyeler içinde ayağa kaldırabilirsiniz."
-  },
-  {
-    "id": "sec-105",
-    "title": "NSA’in Açık Kaynak Aracı Ghidra 11 Güncellemesi Yayınlandı: Hata Ayıklama Artık Çok Daha Hızlı",
-    "excerpt": "Tersine mühendislik dünyasının devrim niteliğindeki disassembler yazılımı Ghidra 11, x64dbg ve IDA Pro entegrasyonuyla zararlı yazılım analiz süresini yarıya indirdi.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Tersine Mühendislik & Malware",
-    "subCategory": "Tersine Mühendislik & Malware",
-    "date": "16 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "5 dk",
-    "author": "Malware Analyst",
-    "authorTitle": "Reverse Engineering & YARA",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Zararlı yazılım analistleri ve tersine mühendislik uzmanları, Ghidra 11 ve REMnux platformunda YARA kuralları yazarak fidye yazılımları (Ransomware) ve C2 iletişim kanallarını dekompile kod seviyesinde çözümlüyor. Tam analiz rehberi.",
-    "content": "Zararlı yazılım incelemelerinde Ghidra, IDA Pro, x64dbg ve YARA kural motoru birleşerek anti-analysis ve kod karartma (obfuscation) katmanlarını ortadan kaldırıyor. REMnux izolasyon ortamında çalışan yeni Ghidra decompiler motoru, PDB sembol tanımlarını otomatik çıkararak karmaşık C/C++ fonksiyonlarını okunabilir hale getiriyor.\n\nİndirme ve Kurulum Rehberi:\n- Ghidra Resmi Deposu: github.com/NationalSecurityAgency/ghidra\n- YARA Kural Motoru: github.com/VirusTotal/yara\n- Kurulum İpucu: JDK 21 mimarisini kurduktan sonra ./ghidraRun komut dosyası ile arayüzü başlatabilirsiniz."
-  },
-  {
-    "id": "sec-106",
-    "title": "Hashcat ve RTX 5090 Gücüyle 8 Karakterli Şifreler Kaç Dakikada Kırılıyor? 2026 Kriptoanaliz Raporu",
-    "excerpt": "Gelişmiş parola kırma araçları Hashcat, John the Ripper ve Hydra, yüksek güçlü GPU küme mimarileriyle karmaşık NTLMv2 ve WPA3 parollarını test ediyor.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Parola & Hashcat",
-    "subCategory": "Parola & Hashcat",
-    "date": "16 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "4 dk",
-    "author": "Siber Güvenlik Masası",
-    "authorTitle": "Kriptoanaliz & Parola Güvenliği",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "NVIDIA RTX 5090 ekran kartı kümesinde çalışan Hashcat v7.0, saniyede 400 milyar NTLM karması (hash) deneyerek 8 karakterli alfabe karmalarını dakikalar içinde çözebilmektedir. Şirketler için en az 14 karakterli Parolakarşılığı politikası önerilmektedir.",
-    "content": "Parola güvenliği audit çalışmalarında Hashcat, John the Ripper, Hydra, Medusa ve Ncrack araçları hibrit kural sözlükleriyle (mask attack) şirket içi parola zayıflıklarını ortaya koyuyor. Argon2id ve bcrypt şifreleme algoritmalarının kullanımı brute-force maliyetini üstel olarak artırıyor.\n\nİndirme ve Kurulum Rehberi:\n- Hashcat Deposu: github.com/hashcat/hashcat\n- Kurulum İpucu: hashcat -m 1000 -a 3 hashes.txt ?l?l?l?l?d?d?d?d komutuyla özel kural kombinasyonlarını çalıştırabilirsiniz."
-  },
-  {
-    "id": "sec-107",
-    "title": "Wazuh 4.8 ve Microsoft Sentinel Entegrasyonu: SOC Ekipleri İçin Otomatik Tehdit Avcılığı Rehberi",
-    "excerpt": "Ağ izleme ve SIEM çözümleri Nmap, Wireshark, Zeek, Suricata, Wazuh, Sysmon ve OpenCTI entegrasyonuyla 7/24 otomatik Güvenlik Operasyon Merkezi (SOC) sağlıyor.",
-    "category": "Siber Güvenlik",
-    "subcategory": "Ağ Keşfi & SIEM",
-    "subCategory": "Ağ Keşfi & SIEM",
-    "date": "15 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&h=675&q=80",
-    "readTime": "5 dk",
-    "author": "SOC Team Lead",
-    "authorTitle": "SIEM & Threat Hunting",
-    "verifiedSource": true,
-    "sentiment": "Boğa 🐂",
-    "executiveSummary": "Ağ trafiği izleme aracı Wireshark, Zeek (Bro) ve Suricata IDS/IPS sistemleri; Wazuh SIEM, Graylog ve Microsoft Sentinel panelleriyle birleştirilerek APT saldırılarını anında tespit etmekte ve otomatik izole etmektedir.",
-    "content": "Ağ keşfi ve tehdit avcılığı süreçlerinde Nmap, Masscan, ZMap, Bettercap ve Tcpdump ile elde edilen PCAP paketleri; Wazuh SIEM, OSSEC, Sysmon ve OpenCTI tehdit istihbaratı platformlarıyla harmanlanıyor. Sınıra yerleştirilen Suricata IDS sistemleri bilinen zararlı imzalarını anında blokluyor.\n\nİndirme ve Kurulum Rehberi:\n- Wazuh Kurulum Deposu: github.com/wazuh/wazuh\n- Kurulum İpucu: wazuh-docker reponu klonlayarak tek komutla ELK tabanlı SIEM panelini çalıştırabilirsiniz."
-  },
   {
     "id": "ai-sub-1",
     "title": "YENİ NESİL LLM: Claude 3.7 Sonnet ve GPT-4.5 Akıl Yürütme Sınırlarını Aştı",
