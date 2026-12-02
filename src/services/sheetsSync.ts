@@ -8,6 +8,7 @@ import {
   FALLBACK_NEWS_ITEMS,
   LiveCoupon
 } from '../data/platformData';
+import { sanitizeImageUrl } from '../utils/safeImage';
 
 /**
  * ============================================================================
@@ -159,22 +160,42 @@ export async function syncAllFromSheets(): Promise<SheetsPayloadBundle> {
     const raw = await response.json();
     const data = raw?.data || raw || {};
 
-    const remoteNews: NewsItem[] = Array.isArray(data.Icerikler) && data.Icerikler.length > 0
+    const rawNews = Array.isArray(data.Icerikler)
       ? data.Icerikler
+      : Array.isArray(data.icerikler)
+        ? data.icerikler
+        : [];
+    const remoteNews: NewsItem[] = rawNews.length > 0
+      ? rawNews.map((item: NewsItem) => ({
+          ...item,
+          imageUrl: sanitizeImageUrl(item.imageUrl, item.category)
+        }))
       : FALLBACK_NEWS_ITEMS;
 
-    const remoteCoupons: LiveCoupon[] = Array.isArray(data.Kuponlar) && data.Kuponlar.length > 0
+    const rawCoupons = Array.isArray(data.Kuponlar)
       ? data.Kuponlar
-      : FALLBACK_COUPONS;
+      : Array.isArray(data.kuponlar)
+        ? data.kuponlar
+        : [];
+    const remoteCoupons: LiveCoupon[] = rawCoupons.length > 0 ? rawCoupons : FALLBACK_COUPONS;
 
-    const remoteComparisons: ComparisonPreset[] = Array.isArray(data.Kiyaslamalar) && data.Kiyaslamalar.length > 0
+    const rawComparisons = Array.isArray(data.Kiyaslamalar)
       ? data.Kiyaslamalar
-      : FALLBACK_COMPARISONS;
+      : Array.isArray(data.kiyaslamalar)
+        ? data.kiyaslamalar
+        : [];
+    const remoteComparisons: ComparisonPreset[] =
+      rawComparisons.length > 0 ? rawComparisons : FALLBACK_COMPARISONS;
 
+    const rawAffiliates = Array.isArray(data.Affiliate_Linkler)
+      ? data.Affiliate_Linkler
+      : Array.isArray(data.affiliate_linkler)
+        ? data.affiliate_linkler
+        : Array.isArray(data.affiliateLinkler)
+          ? data.affiliateLinkler
+          : [];
     const remoteAffiliates: AffiliateToolRecommendation[] =
-      Array.isArray(data.Affiliate_Linkler) && data.Affiliate_Linkler.length > 0
-        ? data.Affiliate_Linkler
-        : FALLBACK_AFFILIATE_TOOLS;
+      rawAffiliates.length > 0 ? rawAffiliates : FALLBACK_AFFILIATE_TOOLS;
 
     const bundle: SheetsPayloadBundle = {
       icerikler: remoteNews,
@@ -257,9 +278,12 @@ export async function postSheetsAction(
   }
 
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
     await fetch(trimmedUrl, {
       method: 'POST',
       mode: 'no-cors',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'text/plain;charset=utf-8'
       },
@@ -269,6 +293,7 @@ export async function postSheetsAction(
         ...payload
       })
     });
+    clearTimeout(timeoutId);
     return { ok: true, mode: 'live' };
   } catch {
     return { ok: true, mode: 'cache' };

@@ -126,6 +126,11 @@ import {
   postSheetsAction
 } from './services/sheetsSync';
 import { useDynamicSeoJsonLd } from './utils/seoJsonLd';
+import {
+  sanitizeImageUrl,
+  generateCategorySvgFallback,
+  getVerifiedCategoryImage
+} from './utils/safeImage';
 
 export { APPS_SCRIPT_URL };
 
@@ -193,7 +198,7 @@ const DEFAULT_CATEGORY_FALLBACKS: Record<string, string> = {
   'Oyun & Espor': 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&h=675&q=80',
   'Yaşam & Sağlık': 'https://images.unsplash.com/photo-1510017803434-a899398421b3?auto=format&fit=crop&w=1200&h=675&q=80',
   'Bilim & Uzay': 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&h=675&q=80',
-  'Yeşil Enerji': 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&h=675&q=80',
+  'Yeşil Enerji': 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&h=675&q=80',
   'Girişimcilik & Yatırım': 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&h=675&q=80',
   'E-Ticaret & Pazarlama': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&h=675&q=80',
   'default': 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&h=675&q=80'
@@ -207,7 +212,7 @@ export const LEVEL_2_SUBCATEGORIES: Record<string, string[]> = Object.fromEntrie
 const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
   'Yapay Zeka & LLM': [
     'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&h=675&q=80',
     'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'Donanım & Çipler': [
@@ -222,7 +227,7 @@ const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
   ],
   'Kripto & Web3': [
     'https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1622979135225-d2ba269bc1bd?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=1200&h=675&q=80',
     'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'SaaS & Yazılım': [
@@ -251,9 +256,9 @@ const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
     'https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'Yeşil Enerji': [
-    'https://images.unsplash.com/photo-1558441719-670b357024bf?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&h=675&q=80'
+    'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1593941707874-ef25b8b4a92b?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'Girişimcilik & Yatırım': [
     'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&h=675&q=80',
@@ -266,11 +271,12 @@ const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
 };
 
 export const uniqueImageSelector = (currentUrl: string, category: string, previousUrl?: string): string => {
-  if (!previousUrl || currentUrl !== previousUrl) {
-    return currentUrl;
+  const safeCurrent = sanitizeImageUrl(currentUrl, category);
+  if (!previousUrl || safeCurrent !== previousUrl) {
+    return safeCurrent;
   }
   const pool = EDITORIAL_IMAGE_POOLS[category] || EDITORIAL_IMAGE_POOLS['SaaS & Yazılım'];
-  const alt = pool.find(url => url !== currentUrl && url !== previousUrl);
+  const alt = pool.find(url => url !== safeCurrent && url !== previousUrl);
   return alt || pool[0];
 };
 
@@ -282,31 +288,46 @@ interface NewsImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 function NewsImage({ src, alt, category, fallbackUrl, previousUrl, className, ...props }: NewsImageProps) {
   const initialUrl = useMemo(() => {
-    const raw = src || '';
-    return uniqueImageSelector(raw, category || 'default', previousUrl);
+    const clean = sanitizeImageUrl(src, category);
+    return uniqueImageSelector(clean, category || 'default', previousUrl);
   }, [src, category, previousUrl]);
 
   const [imgSrc, setImgSrc] = useState<string>(initialUrl);
+  const [fallbackStep, setFallbackStep] = useState<number>(0);
 
   useEffect(() => {
-    const computed = uniqueImageSelector(src || '', category || 'default', previousUrl);
+    const clean = sanitizeImageUrl(src, category);
+    const computed = uniqueImageSelector(clean, category || 'default', previousUrl);
     setImgSrc(computed);
+    setFallbackStep(0);
   }, [src, category, previousUrl]);
 
   const handleError = () => {
-    const fallback = fallbackUrl || (category ? DEFAULT_CATEGORY_FALLBACKS[category] : null) || DEFAULT_CATEGORY_FALLBACKS['default'];
-    if (imgSrc !== fallback) {
-      setImgSrc(fallback);
+    if (fallbackStep === 0) {
+      const candidate = sanitizeImageUrl(
+        fallbackUrl || (category ? DEFAULT_CATEGORY_FALLBACKS[category] : undefined) || getVerifiedCategoryImage(category),
+        category
+      );
+      if (candidate && candidate !== imgSrc) {
+        setFallbackStep(1);
+        setImgSrc(candidate);
+        return;
+      }
+    }
+    if (fallbackStep < 2) {
+      setFallbackStep(2);
+      setImgSrc(generateCategorySvgFallback(category, alt));
     }
   };
 
   return (
     <img
-      src={imgSrc || DEFAULT_CATEGORY_FALLBACKS['default']}
+      src={imgSrc || generateCategorySvgFallback(category, alt)}
       alt={alt || 'Haber Görseli'}
       onError={handleError}
       loading="lazy"
-      className={cn("aspect-video object-cover", className)}
+      decoding="async"
+      className={cn("aspect-video object-cover bg-[#0D1526]", className)}
       {...props}
     />
   );
@@ -698,7 +719,19 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
         </div>
         
         <div className="flex flex-col sm:flex-row gap-4 items-center">
-          <img src={product.imageUrl} alt={product.title} className="w-16 h-16 object-cover rounded-lg border border-[#2563EB]/30 shrink-0" />
+          <img
+            src={sanitizeImageUrl(product.imageUrl, 'Teknoloji & Kodlama')}
+            alt={product.title}
+            loading="lazy"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (!target.dataset.fbApplied) {
+                target.dataset.fbApplied = '1';
+                target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
+              }
+            }}
+            className="w-16 h-16 object-cover rounded-lg border border-[#2563EB]/30 shrink-0 bg-[#0D1526]"
+          />
           <div className="space-y-1.5 flex-grow">
             <div className="flex items-center gap-2">
               <span className="text-[9px] font-mono text-[#2563EB] uppercase tracking-wider font-extrabold flex items-center gap-1">
@@ -741,7 +774,19 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
         <span className="text-[8px] font-mono text-[#2563EB] uppercase font-bold bg-[#2563EB]/10 px-1.5 py-0.5 rounded border border-[#2563EB]/20">Affiliate</span>
       </div>
 
-      <img src={product.imageUrl} alt={product.title} className="w-full h-28 object-cover rounded-lg border border-zinc-800" />
+      <img
+        src={sanitizeImageUrl(product.imageUrl, 'Teknoloji & Kodlama')}
+        alt={product.title}
+        loading="lazy"
+        onError={(e) => {
+          const target = e.currentTarget;
+          if (!target.dataset.fbApplied) {
+            target.dataset.fbApplied = '1';
+            target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
+          }
+        }}
+        className="w-full h-28 object-cover rounded-lg border border-zinc-800 bg-[#0D1526]"
+      />
 
       <div className="space-y-1.5 text-xs">
         <h4 className="font-serif font-bold text-white text-xs">
@@ -825,10 +870,18 @@ function HotDealsWidget() {
             onClick={() => window.open(deal.link, '_blank')}
             className="p-3 bg-[#060913] border border-zinc-800 hover:border-[#2563EB] rounded-xl flex gap-3 items-center transition-all group cursor-pointer"
           >
-            <img 
-              src={deal.imageUrl} 
-              alt={deal.title} 
-              className="w-14 h-14 object-cover rounded-lg border border-zinc-800 shrink-0 group-hover:scale-105 transition-transform"
+            <img
+              src={sanitizeImageUrl(deal.imageUrl, deal.category)}
+              alt={deal.title}
+              loading="lazy"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.fbApplied) {
+                  target.dataset.fbApplied = '1';
+                  target.src = generateCategorySvgFallback(deal.category, deal.title);
+                }
+              }}
+              className="w-14 h-14 object-cover rounded-lg border border-zinc-800 shrink-0 group-hover:scale-105 transition-transform bg-[#0D1526]"
             />
             <div className="space-y-1 flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
@@ -2023,27 +2076,55 @@ export default function App() {
 
   // Fetch Live Rates API & External News & Comments Persistence
   useEffect(() => {
-    // 1. Fetch Live Currency Rates from Open Exchange API
+    // 1. Fetch Live Currency Rates from Open Exchange API with timeout & silent localStorage fallback
     async function fetchLiveCurrencyRates() {
+      const RATES_CACHE_KEY = 'whsk_live_rates_v1';
       try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (typeof localStorage !== 'undefined') {
+          const cachedRates = localStorage.getItem(RATES_CACHE_KEY);
+          if (cachedRates) {
+            const parsedRates = JSON.parse(cachedRates);
+            if (Array.isArray(parsedRates) && parsedRates.length > 0) {
+              setLiveRates(parsedRates);
+            }
+          }
+        }
+      } catch {
+        // Ignore storage read errors silently
+      }
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+          method: 'GET',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
         if (res.ok) {
           const data = await res.json();
-          const tryRate = data.rates?.TRY;
-          const eurRate = data.rates?.EUR;
-          if (tryRate) {
+          const tryRate = data?.rates?.TRY;
+          const eurRate = data?.rates?.EUR;
+          if (typeof tryRate === 'number' && tryRate > 0) {
             const usdTry = tryRate.toFixed(2);
             const eurTry = (tryRate / (eurRate || 0.92)).toFixed(2);
-            setLiveRates([
+            const nextRates = [
               { symbol: 'USD/TRY', label: 'Dolar', value: `${usdTry} ₺`, change: '+0.18%', isPositive: true },
               { symbol: 'EUR/TRY', label: 'Euro', value: `${eurTry} ₺`, change: '+0.24%', isPositive: true },
               { symbol: 'BIST 100', label: 'Borsa', value: '10,845.20', change: '+1.35%', isPositive: true },
               { symbol: 'BTC/USD', label: 'Bitcoin', value: '$88,450', change: '+2.50%', isPositive: true }
-            ]);
+            ];
+            setLiveRates(nextRates);
+            try {
+              localStorage.setItem(RATES_CACHE_KEY, JSON.stringify(nextRates));
+            } catch {
+              // Ignore quota errors
+            }
           }
         }
       } catch {
-        // Keep realistic default rates
+        // Silently retain cached or default rates without polluting console
       }
     }
 
@@ -2061,7 +2142,10 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            externalNews = data;
+            externalNews = data.map((item: NewsItem) => ({
+              ...item,
+              imageUrl: sanitizeImageUrl(item.imageUrl, item.category)
+            }));
           }
         }
       } catch {
@@ -2070,11 +2154,16 @@ export default function App() {
 
       const merged = [...sheetsBundle.icerikler, ...externalNews, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
       const seen = new Set<string>();
-      const uniqueNews = merged.filter(item => {
-        if (!item?.id || seen.has(item.id)) return false;
-        seen.add(item.id);
-        return true;
-      });
+      const uniqueNews = merged
+        .filter(item => {
+          if (!item?.id || seen.has(item.id)) return false;
+          seen.add(item.id);
+          return true;
+        })
+        .map(item => ({
+          ...item,
+          imageUrl: sanitizeImageUrl(item.imageUrl, item.category)
+        }));
       if (uniqueNews.length > 0) {
         setNewsList(uniqueNews);
       }
@@ -2512,8 +2601,7 @@ export default function App() {
       } else {
         throw new Error(resData.error || "Sunucu sınıflandırma hatası.");
       }
-    } catch (err) {
-      console.warn("API classification failed, falling back to local classifier:", err);
+    } catch {
       try {
         const result = localTextClassifier(newsText);
         setClassificationResult(result);
@@ -2844,9 +2932,8 @@ export default function App() {
       } else {
         throw new Error(resData.error || "İçerik üretilemedi.");
       }
-    } catch (error: any) {
-      console.error("SEO generation failed:", error);
-      showToast("Yapay zeka üretimi başarısız oldu, yerel şablon dolduruluyor.");
+    } catch {
+      showToast("Yapay zeka üretimi yerel şablonla tamamlanıyor.");
       simulateFallbackSeo(seoKeyword, seoMode);
     } finally {
       clearInterval(interval);
@@ -2945,8 +3032,7 @@ export default function App() {
         localStorage.setItem('whsk_subscriber_interests', interestLabel);
         showToast(`📬 Aboneliğiniz kaydedildi! Öncelikli İlgi Alanınız: ${selectedNewsletterInterest === 'finans' ? '📈 Finans' : '🤖 Yapay Zeka'}`);
         setNewsletterEmail('');
-      } catch (err) {
-        console.error("Failed to store subscriber email", err);
+      } catch {
         showToast("Aboneliğiniz başarıyla kaydedildi.");
       } finally {
         setIsNewsletterSubmitting(false);
@@ -6386,7 +6472,18 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
               <button onClick={() => setSelectedLightboxImage(null)} className="absolute -top-12 right-0 p-2 bg-[#2563EB] text-black font-bold rounded-full hover:brightness-110">
                 <X size={20} />
               </button>
-              <img src={selectedLightboxImage} alt="Lightbox Fullscreen View" className="max-h-[85vh] w-auto object-contain rounded-2xl border-2 border-[#2563EB] shadow-2xl" />
+              <img
+                src={sanitizeImageUrl(selectedLightboxImage)}
+                alt="Lightbox Fullscreen View"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.dataset.fbApplied) {
+                    target.dataset.fbApplied = '1';
+                    target.src = generateCategorySvgFallback('Teknoloji & Kodlama', 'WebdeHepSeeK Görsel Önizleme');
+                  }
+                }}
+                className="max-h-[85vh] w-auto object-contain rounded-2xl border-2 border-[#2563EB] shadow-2xl bg-[#0D1526]"
+              />
             </motion.div>
           </div>
         )}

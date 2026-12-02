@@ -26,6 +26,13 @@ const port = getPort();
 async function startServer() {
   const app = express();
   app.use(express.json());
+  app.use((_req, res, next) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://open.er-api.com https://generativelanguage.googleapis.com https: data: blob:; frame-src 'self' https:; media-src 'self' https: data: blob:;"
+    );
+    next();
+  });
 
   // Initialize Gemini client on the server side
   const apiKey = process.env.GEMINI_API_KEY || '';

@@ -28,7 +28,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.onesignal.com https://onesignal.com https://pagead2.googlesyndication.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://images.unsplash.com https://media.onesignal.com https://pagead2.googlesyndication.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://onesignal.com https://*.onesignal.com https://generativelanguage.googleapis.com https://www.google-analytics.com https://pagead2.googlesyndication.com; iframe-src 'self' https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.youtube.com;"
+          "value": "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://open.er-api.com https://generativelanguage.googleapis.com https: data: blob:; frame-src 'self' https:; media-src 'self' https: data: blob:;"
         }
       ]
     },

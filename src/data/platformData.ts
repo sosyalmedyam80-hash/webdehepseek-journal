@@ -1129,7 +1129,7 @@ export const FALLBACK_NEWS_ITEMS: NewsItem[] = [
     'Otonom AI Ajanları',
     'MCP (Model Context Protocol) İle Kendi Çoklu AI Ajan Ekibinizi Kurun',
     'Veritabanı, GitHub, Slack ve Google Sheets araçlarına güvenli bağlanan otonom ajanların uçtan uca mimari rehberi.',
-    'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&h=675&q=80',
     '7 dk',
     'Selin Yılmaz',
     'Bugün, 15:05',
@@ -1668,7 +1668,7 @@ export const FALLBACK_NEWS_ITEMS: NewsItem[] = [
     'Ethereum & Layer 2',
     'AI Ajanları İçin Otonom Kripto Ödeme Altyapısı: Mikro İşlemler Dönemi',
     'Stablecoin tabanlı makineden makineye (M2M) API ödeme protokolleri ve geliştiriciler için yeni gelir kanalları.',
-    'https://images.unsplash.com/photo-1622979135225-d2ba269bc1bd?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=1200&h=675&q=80',
     '6 dk',
     'Selin Yılmaz',
     '3 gün önce'
