@@ -635,56 +635,55 @@ function HeroHeadlineSection({ newsList, onSelectArticle, bookmarkedIds, onToggl
   );
 }
 
-// Google AdSense Placements Component (CLS prevention & responsive styling)
+// Native Sponsor & Partner Placement Component (100% local, zero external ad network requests)
 interface AdSenseSlotProps {
   format: 'horizontal' | 'in-feed' | 'sidebar';
 }
 
 function AdSenseSlot({ format }: AdSenseSlotProps) {
-  useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && (window as any).adsbygoogle) {
-        ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-      }
-    } catch (err) {
-      // Quiet fail if AdBlock or offline
-    }
-  }, []);
-
   let layoutClasses = "";
   if (format === 'horizontal') {
-    layoutClasses = "w-full min-h-[90px] sm:min-h-[110px] bg-[#060913] border border-[#2563EB]/20 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-3 rounded-xl relative overflow-hidden";
+    layoutClasses = "w-full min-h-[90px] sm:min-h-[104px] bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 rounded-2xl relative overflow-hidden";
   } else if (format === 'in-feed') {
-    layoutClasses = "w-full min-h-[130px] bg-[#060913] border border-zinc-800 hover:border-[#2563EB]/35 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
-  } else if (format === 'sidebar') {
-    layoutClasses = "w-full min-h-[220px] bg-[#060913] border border-zinc-800 hover:border-[#2563EB]/40 flex flex-col items-center justify-center p-4 rounded-xl relative overflow-hidden";
+    layoutClasses = "w-full min-h-[120px] bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] flex flex-col items-center justify-center p-5 rounded-2xl relative overflow-hidden";
+  } else {
+    layoutClasses = "w-full min-h-[200px] bg-[#0D1526] border border-[#1E293B] hover:border-[#334155] flex flex-col items-center justify-center p-5 rounded-2xl relative overflow-hidden";
   }
 
+  const handleOpenDeals = () => {
+    if (typeof window !== 'undefined') {
+      const target = document.getElementById('canli-kuponlar-alani');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
+
   return (
-    <div className={`${layoutClasses} transition-all duration-300 shadow-sm`}>
-      <div className="absolute top-2 left-3 text-[7px] font-mono tracking-widest text-[#2563EB]/75 uppercase font-bold">
-        SPONSORLU BAĞLANTI
+    <div className={`${layoutClasses} transition-all duration-300 shadow-lg`}>
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#2563EB] via-[#6366F1] to-[#10B981]" />
+      <div className="absolute top-2.5 left-3.5 text-[9px] font-mono tracking-widest text-[#38BDF8] uppercase font-bold">
+        SPONSORLU ALAN
       </div>
 
-      <ins 
-        className="adsbygoogle"
-        style={{ display: 'block', width: '100%', textAlign: 'center' }}
-        data-ad-client="ca-pub-3491674088074440"
-        data-ad-slot="1234567890"
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-
-      <div className="text-center space-y-1 p-1 pt-2">
-        <div className="flex items-center justify-center gap-1 text-[9px] font-mono text-zinc-500 uppercase">
-          <span>Google AdSense Partner (ca-pub-3491674088074440)</span>
+      <div className={format === 'horizontal' ? "text-center sm:text-left space-y-1 pt-3 sm:pt-2" : "text-center space-y-1.5 pt-3"}>
+        <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[10px] font-mono text-[#94A3B8] uppercase">
+          <span>WebdeHepSeeK İş Ortağı Ağı</span>
         </div>
-        <h5 className="text-[11px] sm:text-xs font-serif font-bold text-zinc-200 leading-tight">
-          Yapay Zeka ve Finans Sektörüne Özel Yatırım Çözümleri
+        <h5 className="text-xs sm:text-sm font-bold text-[#F8FAFC] leading-snug">
+          Yapay Zeka, SaaS ve Finans Araçlarında Doğrulanmış İndirim Fırsatları
         </h5>
       </div>
 
-      <div className="absolute bottom-1 right-2 text-[7px] font-mono text-zinc-600">AD</div>
+      <button
+        type="button"
+        onClick={handleOpenDeals}
+        className="mt-2 sm:mt-0 px-3.5 py-2 bg-[#111C33] hover:bg-[#2563EB] text-[#38BDF8] hover:text-white border border-[#1E293B] hover:border-[#38BDF8] text-[11px] font-bold rounded-xl transition-all shrink-0 cursor-pointer"
+      >
+        Fırsatları Gör →
+      </button>
     </div>
   );
 }
@@ -1350,9 +1349,14 @@ function StickyAnchorBanner({ isCookieConsentVisible }: { isCookieConsentVisible
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button 
-            onClick={() => window.open('https://pagead2.googlesyndication.com', '_blank')}
-            className="px-3 py-1 bg-[#2563EB] text-black text-[10px] font-bold rounded-lg hover:brightness-110 shrink-0 uppercase font-sans shadow-sm"
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className="px-3 py-1 bg-[#2563EB] text-white text-[10px] font-bold rounded-lg hover:bg-[#38BDF8] hover:text-[#060913] shrink-0 uppercase font-sans shadow-sm transition-colors"
           >
             İncele
           </button>
@@ -2392,9 +2396,40 @@ export default function App() {
     }
   }, [selectedNewsArticle]);
 
+  const loadConsentGatedAnalytics = useCallback((measurementId: string) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (document.getElementById('whsk-ga4-script')) return;
+    const w = window as unknown as {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    w.dataLayer = w.dataLayer || [];
+    const gtag = (...args: unknown[]) => {
+      w.dataLayer?.push(args);
+    };
+    w.gtag = gtag;
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'granted'
+    });
+    gtag('js', new Date());
+    gtag('config', measurementId || 'G-J8QMESNXY7', {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+    const script = document.createElement('script');
+    script.id = 'whsk-ga4-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId || 'G-J8QMESNXY7')}`;
+    document.head.appendChild(script);
+  }, []);
+
   const handleAcceptCookies = () => {
     localStorage.setItem('whsk_cookie_consent', 'accepted');
     setCookieConsentAccepted(true);
+    loadConsentGatedAnalytics(ga4Id || 'G-J8QMESNXY7');
     showToast("Çerez politikası ve KVKK rızası onaylandı.");
   };
 
