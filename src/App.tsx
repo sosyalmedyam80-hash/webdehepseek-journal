@@ -107,6 +107,7 @@ import { LeadGenModal } from './components/LeadGenModal';
 import { LiveCouponsSection } from './components/LiveCouponsSection';
 import { ComparisonEngine, FeaturedComparisonBox } from './components/ComparisonEngine';
 import { DealSubmissionAndNewsletter } from './components/DealSubmissionAndNewsletter';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   PLATFORM_TABS,
   FALLBACK_NEWS_ITEMS,
@@ -123,13 +124,15 @@ import {
   SyncStatusMode,
   getInitialCachedBundle,
   syncAllFromSheets,
-  postSheetsAction
+  postSheetsAction,
+  normalizeNewsItem
 } from './services/sheetsSync';
 import { useDynamicSeoJsonLd } from './utils/seoJsonLd';
 import {
   sanitizeImageUrl,
   generateCategorySvgFallback,
-  getVerifiedCategoryImage
+  getVerifiedCategoryImage,
+  getDistinctCategoryImage
 } from './utils/safeImage';
 
 export { APPS_SCRIPT_URL };
@@ -212,12 +215,12 @@ export const LEVEL_2_SUBCATEGORIES: Record<string, string[]> = Object.fromEntrie
 const EDITORIAL_IMAGE_POOLS: Record<string, string[]> = {
   'Yapay Zeka & LLM': [
     'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&h=675&q=80',
     'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'Donanım & Çipler': [
     'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&h=675&q=80',
-    'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=1200&h=675&q=80',
     'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=1200&h=675&q=80'
   ],
   'Finans & Küresel Piyasalar': [
@@ -325,6 +328,11 @@ function NewsImage({ src, alt, category, fallbackUrl, previousUrl, className, ..
       src={imgSrc || generateCategorySvgFallback(category, alt)}
       alt={alt || 'Haber Görseli'}
       onError={handleError}
+      onLoad={(e) => {
+        if (e.currentTarget.naturalWidth === 0) {
+          handleError();
+        }
+      }}
       loading="lazy"
       decoding="async"
       className={cn("aspect-video object-cover bg-[#0D1526]", className)}
@@ -707,6 +715,13 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
                 target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
               }
             }}
+            onLoad={(e) => {
+              const target = e.currentTarget;
+              if (target.naturalWidth === 0 && !target.dataset.fbApplied) {
+                target.dataset.fbApplied = '1';
+                target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
+              }
+            }}
             className="w-16 h-16 object-cover rounded-lg border border-[#2563EB]/30 shrink-0 bg-[#0D1526]"
           />
           <div className="space-y-1.5 flex-grow">
@@ -758,6 +773,13 @@ function AffiliateCtaCard({ layout = 'sidebar', customCta }: AffiliateCtaCardPro
         onError={(e) => {
           const target = e.currentTarget;
           if (!target.dataset.fbApplied) {
+            target.dataset.fbApplied = '1';
+            target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
+          }
+        }}
+        onLoad={(e) => {
+          const target = e.currentTarget;
+          if (target.naturalWidth === 0 && !target.dataset.fbApplied) {
             target.dataset.fbApplied = '1';
             target.src = generateCategorySvgFallback('Teknoloji & Kodlama', product.title);
           }
@@ -854,6 +876,13 @@ function HotDealsWidget() {
               onError={(e) => {
                 const target = e.currentTarget;
                 if (!target.dataset.fbApplied) {
+                  target.dataset.fbApplied = '1';
+                  target.src = generateCategorySvgFallback(deal.category, deal.title);
+                }
+              }}
+              onLoad={(e) => {
+                const target = e.currentTarget;
+                if (target.naturalWidth === 0 && !target.dataset.fbApplied) {
                   target.dataset.fbApplied = '1';
                   target.src = generateCategorySvgFallback(deal.category, deal.title);
                 }
@@ -1376,18 +1405,31 @@ export default function App() {
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null);
+  const [missingArticleQuery, setMissingArticleQuery] = useState<string | null>(null);
   const [isAiSummaryExpanded, setIsAiSummaryExpanded] = useState(false);
   const [isCommentsExpanded, setIsCommentsExpanded] = useState(false);
   // Initial Sheets / Cache / Built-in Fallback Data Bundle
   const initialBundle = useMemo(() => getInitialCachedBundle(), []);
+  const [inactiveArticles, setInactiveArticles] = useState<NewsItem[]>(initialBundle.inactiveArticles || []);
+  const [isSheetsLoaded, setIsSheetsLoaded] = useState(false);
   const [newsList, setNewsList] = useState<NewsItem[]>(() => {
     const combined = [...initialBundle.icerikler, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
     const seen = new Set<string>();
-    return combined.filter(item => {
-      if (!item?.id || seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
+    const recentImgs: string[] = [];
+    return combined
+      .filter(item => {
+        if (!item?.id || seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+      .map((item, idx) => {
+        const safeUrl = sanitizeImageUrl(item.imageUrl, item.category, idx);
+        const finalUrl = recentImgs.slice(-2).includes(safeUrl)
+          ? getDistinctCategoryImage(item.category, `${item.id}-${idx}`, recentImgs.slice(-3))
+          : safeUrl;
+        recentImgs.push(finalUrl);
+        return { ...item, imageUrl: finalUrl };
+      });
   });
   const [liveCoupons, setLiveCoupons] = useState<LiveCoupon[]>(initialBundle.kuponlar);
   const [comparisonPresets, setComparisonPresets] = useState<ComparisonPreset[]>(initialBundle.kiyaslamalar);
@@ -1664,18 +1706,15 @@ export default function App() {
   // Dynamic Reading Time Hook
   const getDynamicReadTime = useCallback((news: NewsItem): string => {
     if (!news) return "1 dk";
-    let text = `${news.title} ${news.excerpt}`;
-    if (news.sections && news.sections.length > 0) {
+    let text = `${String(news.title ?? '')} ${String(news.excerpt ?? '')}`;
+    if (Array.isArray(news.sections) && news.sections.length > 0) {
       news.sections.forEach(sec => {
-        text += ` ${sec.heading} ${sec.body}`;
+        if (!sec) return;
+        text += ` ${String(sec.heading ?? '')} ${String(sec.body ?? '')}`;
       });
     }
     const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
     
-    // Metin yoğunluğuna göre okuma hızı (WPM - Words Per Minute) katsayısı:
-    // Küçük yazı tipinde ('sm') metin daha yoğundur, hızlı taranabilir.
-    // Orta yazı tipinde ('md') standart okuma hızıdır.
-    // Büyük yazı tipinde ('lg') metin daha seyrektir, göz takibi ve kaydırma hızı nedeniyle okuma hızı düşer.
     let wpm = 200; // Standart (md)
     if (articleFontSize === 'sm') {
       wpm = 240; // Hızlı tarama
@@ -1694,10 +1733,11 @@ export default function App() {
   }, [selectedNewsArticle, getDynamicReadTime]);
 
   const getArticleTextToSpeak = (article: NewsItem) => {
-    let text = `WebdeHepSeek Analiz Masası sesli bülteni sunar. ${article.title}. ${article.excerpt}. `;
-    if (article.sections && article.sections.length > 0) {
+    let text = `WebdeHepSeek Analiz Masası sesli bülteni sunar. ${String(article?.title ?? '')}. ${String(article?.excerpt ?? '')}. `;
+    if (Array.isArray(article?.sections) && article.sections.length > 0) {
       article.sections.forEach(sec => {
-        text += `${sec.heading}. ${sec.body}. `;
+        if (!sec) return;
+        text += `${String(sec.heading ?? '')}. ${String(sec.body ?? '')}. `;
       });
     }
     return text;
@@ -2109,42 +2149,54 @@ export default function App() {
 
     // 2. Fetch Bidirectional Google Sheets Sync + External JSON Feed with Seamless Fallback
     async function fetchExternalAndSheetsData() {
-      const sheetsBundle = await syncAllFromSheets();
-      setSyncMode(sheetsBundle.syncMode);
-      setLiveCoupons(sheetsBundle.kuponlar);
-      setComparisonPresets(sheetsBundle.kiyaslamalar);
-      setAffiliateTools(sheetsBundle.affiliateLinkler);
-
-      let externalNews: NewsItem[] = [];
       try {
-        const res = await fetch('/haberler.json');
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            externalNews = data.map((item: NewsItem) => ({
-              ...item,
-              imageUrl: sanitizeImageUrl(item.imageUrl, item.category)
-            }));
-          }
-        }
-      } catch {
-        // Keep fallback pool seamlessly
-      }
+        const sheetsBundle = await syncAllFromSheets();
+        setSyncMode(sheetsBundle.syncMode);
+        setInactiveArticles(sheetsBundle.inactiveArticles || []);
+        setLiveCoupons(sheetsBundle.kuponlar);
+        setComparisonPresets(sheetsBundle.kiyaslamalar);
+        setAffiliateTools(sheetsBundle.affiliateLinkler);
 
-      const merged = [...sheetsBundle.icerikler, ...externalNews, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
-      const seen = new Set<string>();
-      const uniqueNews = merged
-        .filter(item => {
-          if (!item?.id || seen.has(item.id)) return false;
-          seen.add(item.id);
-          return true;
-        })
-        .map(item => ({
-          ...item,
-          imageUrl: sanitizeImageUrl(item.imageUrl, item.category)
-        }));
-      if (uniqueNews.length > 0) {
-        setNewsList(uniqueNews);
+        let externalNews: NewsItem[] = [];
+        try {
+          const res = await fetch('/haberler.json');
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              externalNews = data
+                .map((item: unknown, idx: number) => normalizeNewsItem(item, idx))
+                .filter((x): x is NewsItem => Boolean(x));
+            }
+          }
+        } catch {
+          // Keep fallback pool seamlessly
+        }
+
+        const merged = [...sheetsBundle.icerikler, ...externalNews, ...FALLBACK_NEWS_ITEMS, ...MOCK_NEWS];
+        const seen = new Set<string>();
+        const recentImgs: string[] = [];
+        const uniqueNews = merged
+          .filter(item => {
+            if (!item?.id || seen.has(item.id)) return false;
+            seen.add(item.id);
+            return true;
+          })
+          .map((item, idx) => {
+            const safeUrl = sanitizeImageUrl(item.imageUrl, item.category, idx);
+            const finalUrl = recentImgs.slice(-2).includes(safeUrl)
+              ? getDistinctCategoryImage(item.category, `${item.id}-${idx}`, recentImgs.slice(-3))
+              : safeUrl;
+            recentImgs.push(finalUrl);
+            return {
+              ...item,
+              imageUrl: finalUrl
+            };
+          });
+        if (uniqueNews.length > 0) {
+          setNewsList(uniqueNews);
+        }
+      } finally {
+        setIsSheetsLoaded(true);
       }
     }
 
@@ -2252,117 +2304,123 @@ export default function App() {
       let schemaPayload: any = null;
 
       // Check pSEO type and build the appropriate Google Rich Result Schema
-      if (selectedNewsArticle.pSeoType === 'comparison' && selectedNewsArticle.pSeoData) {
-        const d = selectedNewsArticle.pSeoData;
-        schemaPayload = {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Product",
-              "@id": `${canonical}#product`,
-              "name": d.x && d.y ? `${d.x} vs ${d.y} Karşılaştırması` : selectedNewsArticle.title,
-              "description": selectedNewsArticle.excerpt,
-              "image": selectedNewsArticle.imageUrl,
-              "brand": { "@type": "Brand", "name": "WebdeHepSeek" },
-              "offers": {
-                "@type": "AggregateOffer",
-                "priceCurrency": "TRY",
-                "lowPrice": "29999",
-                "highPrice": "149999",
-                "offerCount": "2"
-              }
-            },
-            {
-              "@type": "FAQPage",
-              "@id": `${canonical}#faq`,
-              "mainEntity": (d.quickDecision?.points || ["Karşılaştırma detaylarını inceleyin."]).map((pt: string, idx: number) => ({
-                "@type": "Question",
-                "name": idx === 0 ? "Kısaca hangisi tercih edilmeli?" : `Karar kriteri ${idx} nedir?`,
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": pt
+      try {
+        if (selectedNewsArticle.pSeoType === 'comparison' && selectedNewsArticle.pSeoData) {
+          const d = selectedNewsArticle.pSeoData;
+          const pts = Array.isArray(d.quickDecision?.points) && d.quickDecision.points.length > 0
+            ? d.quickDecision.points
+            : ["Karşılaştırma detaylarını inceleyin."];
+          schemaPayload = {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Product",
+                "@id": `${canonical}#product`,
+                "name": d.x && d.y ? `${d.x} vs ${d.y} Karşılaştırması` : String(selectedNewsArticle.title ?? ''),
+                "description": String(selectedNewsArticle.excerpt ?? ''),
+                "image": String(selectedNewsArticle.imageUrl ?? ''),
+                "brand": { "@type": "Brand", "name": "WebdeHepSeek" },
+                "offers": {
+                  "@type": "AggregateOffer",
+                  "priceCurrency": "TRY",
+                  "lowPrice": "29999",
+                  "highPrice": "149999",
+                  "offerCount": "2"
                 }
-              }))
-            }
-          ]
-        };
-      } else if (selectedNewsArticle.pSeoType === 'price' && selectedNewsArticle.pSeoData) {
-        const d = selectedNewsArticle.pSeoData;
-        schemaPayload = {
-          "@context": "https://schema.org",
-          "@type": "PriceSpecification",
-          "name": selectedNewsArticle.title,
-          "price": d.spotPrice?.replace(/[^0-9]/g, '') || "690",
-          "priceCurrency": "TRY",
-          "valueAddedTaxIncluded": true,
-          "description": selectedNewsArticle.excerpt
-        };
-      } else if (selectedNewsArticle.pSeoType === 'howto' && selectedNewsArticle.pSeoData) {
-        const d = selectedNewsArticle.pSeoData;
-        schemaPayload = {
-          "@context": "https://schema.org",
-          "@type": "HowTo",
-          "name": selectedNewsArticle.title,
-          "description": selectedNewsArticle.excerpt,
-          "totalTime": "PT15M",
-          "step": (d.steps || []).map((s: any, idx: number) => ({
-            "@type": "HowToStep",
-            "position": idx + 1,
-            "name": s.heading,
-            "itemListElement": [{
-              "@type": "HowToDirection",
-              "text": s.body
-            }]
-          }))
-        };
-      } else if (selectedNewsArticle.pSeoType === 'review' && selectedNewsArticle.pSeoData) {
-        const d = selectedNewsArticle.pSeoData;
-        schemaPayload = {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Product",
-              "@id": `${canonical}#product`,
-              "name": selectedNewsArticle.title,
-              "image": selectedNewsArticle.imageUrl,
-              "description": selectedNewsArticle.excerpt,
-              "review": {
-                "@type": "Review",
-                "reviewRating": {
-                  "@type": "Rating",
-                  "ratingValue": d.score || "9.6",
-                  "bestRating": "10"
-                },
-                "author": { "@type": "Person", "name": selectedNewsArticle.author }
+              },
+              {
+                "@type": "FAQPage",
+                "@id": `${canonical}#faq`,
+                "mainEntity": pts.map((pt: string, idx: number) => ({
+                  "@type": "Question",
+                  "name": idx === 0 ? "Kısaca hangisi tercih edilmeli?" : `Karar kriteri ${idx} nedir?`,
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": String(pt ?? '')
+                  }
+                }))
               }
-            }
-          ]
-        };
-      } else {
-        // Fallback: standard NewsArticle
-        schemaPayload = {
-          "@context": "https://schema.org",
-          "@type": "NewsArticle",
-          "headline": selectedNewsArticle.title,
-          "description": selectedNewsArticle.excerpt,
-          "image": [selectedNewsArticle.imageUrl],
-          "datePublished": "2026-10-08T10:00:00+03:00",
-          "author": {
-            "@type": "Person",
-            "name": selectedNewsArticle.author,
-            "jobTitle": selectedNewsArticle.authorTitle || "Teknoloji Servisi"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "WebdeHepSeeK Journal",
-            "url": "https://webdehepseek.com"
-          },
-          "mainEntityOfPage": canonical
-        };
-      }
+            ]
+          };
+        } else if (selectedNewsArticle.pSeoType === 'price' && selectedNewsArticle.pSeoData) {
+          const d = selectedNewsArticle.pSeoData;
+          schemaPayload = {
+            "@context": "https://schema.org",
+            "@type": "PriceSpecification",
+            "name": String(selectedNewsArticle.title ?? ''),
+            "price": String(d.spotPrice ?? '690').replace(/[^0-9]/g, '') || "690",
+            "priceCurrency": "TRY",
+            "valueAddedTaxIncluded": true,
+            "description": String(selectedNewsArticle.excerpt ?? '')
+          };
+        } else if (selectedNewsArticle.pSeoType === 'howto' && selectedNewsArticle.pSeoData) {
+          const d = selectedNewsArticle.pSeoData;
+          schemaPayload = {
+            "@context": "https://schema.org",
+            "@type": "HowTo",
+            "name": String(selectedNewsArticle.title ?? ''),
+            "description": String(selectedNewsArticle.excerpt ?? ''),
+            "totalTime": "PT15M",
+            "step": (Array.isArray(d.steps) ? d.steps : []).map((s: any, idx: number) => ({
+              "@type": "HowToStep",
+              "position": idx + 1,
+              "name": String(s?.heading ?? `Adım ${idx + 1}`),
+              "itemListElement": [{
+                "@type": "HowToDirection",
+                "text": String(s?.body ?? '')
+              }]
+            }))
+          };
+        } else if (selectedNewsArticle.pSeoType === 'review' && selectedNewsArticle.pSeoData) {
+          const d = selectedNewsArticle.pSeoData;
+          schemaPayload = {
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "Product",
+                "@id": `${canonical}#product`,
+                "name": String(selectedNewsArticle.title ?? ''),
+                "image": String(selectedNewsArticle.imageUrl ?? ''),
+                "description": String(selectedNewsArticle.excerpt ?? ''),
+                "review": {
+                  "@type": "Review",
+                  "reviewRating": {
+                    "@type": "Rating",
+                    "ratingValue": String(d.score ?? "9.6"),
+                    "bestRating": "10"
+                  },
+                  "author": { "@type": "Person", "name": String(selectedNewsArticle.author || "WebdeHepSeeK Editör Masası") }
+                }
+              }
+            ]
+          };
+        } else {
+          schemaPayload = selectedNewsArticle.jsonLd || {
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            "headline": String(selectedNewsArticle.title ?? ''),
+            "description": String(selectedNewsArticle.excerpt ?? ''),
+            "image": [String(selectedNewsArticle.imageUrl ?? '')].filter(Boolean),
+            "datePublished": "2026-10-08T10:00:00+03:00",
+            "author": {
+              "@type": "Person",
+              "name": String(selectedNewsArticle.author || "WebdeHepSeeK Editör Masası"),
+              "jobTitle": String(selectedNewsArticle.authorTitle || "Teknoloji Servisi")
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "WebdeHepSeeK Journal",
+              "url": "https://webdehepseek.com"
+            },
+            "mainEntityOfPage": canonical
+          };
+        }
 
-      script.innerHTML = JSON.stringify(schemaPayload, null, 2);
-      document.head.appendChild(script);
+        script.textContent = JSON.stringify(schemaPayload, null, 2);
+        document.head.appendChild(script);
+      } catch {
+        // Never allow JSON-LD serialization to crash article view
+      }
 
       return () => {
         const cleanup = document.getElementById('news-article-jsonld');
@@ -2417,27 +2475,54 @@ export default function App() {
     showToast("Çerez tercihleriniz kaydedildi.");
   };
 
-  // Dynamic URL Deep Linking & Browser History Sync (?haber=NEWS-01)
+  // Dynamic URL Deep Linking & Browser History Sync (?haber=<id veya slug>)
   useEffect(() => {
     const syncArticleFromUrl = () => {
       if (typeof window === 'undefined') return;
-      const params = new URLSearchParams(window.location.search);
-      let haberId = params.get('haber');
-      if (!haberId && window.location.hash) {
-        haberId = window.location.hash.replace('#haber-', '').replace('#', '');
-      }
-      if (haberId) {
-        const found = newsList.find(n => n.id === haberId);
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let haberParam = params.get('haber');
+        if (!haberParam && window.location.hash && window.location.hash.includes('haber-')) {
+          haberParam = window.location.hash.replace('#haber-', '').replace('#', '');
+        }
+        const cleanedQuery = String(haberParam ?? '').trim();
+        if (!cleanedQuery) {
+          setMissingArticleQuery(null);
+          return;
+        }
+
+        const normQuery = cleanedQuery.toLowerCase();
+        const found = newsList.find(n => {
+          const nId = String(n?.id ?? '').trim().toLowerCase();
+          const nSlug = String(n?.slug ?? '').trim().toLowerCase();
+          return nId === normQuery || (nSlug && nSlug === normQuery);
+        });
+
         if (found) {
           setSelectedNewsArticle(found);
+          setMissingArticleQuery(null);
+          return;
         }
+
+        const foundInactive = inactiveArticles.find(n => {
+          const nId = String(n?.id ?? '').trim().toLowerCase();
+          const nSlug = String(n?.slug ?? '').trim().toLowerCase();
+          return nId === normQuery || (nSlug && nSlug === normQuery);
+        });
+
+        if (foundInactive || isSheetsLoaded) {
+          setSelectedNewsArticle(null);
+          setMissingArticleQuery(cleanedQuery);
+        }
+      } catch {
+        setMissingArticleQuery(null);
       }
     };
 
     syncArticleFromUrl();
     window.addEventListener('popstate', syncArticleFromUrl);
     return () => window.removeEventListener('popstate', syncArticleFromUrl);
-  }, [newsList]);
+  }, [newsList, inactiveArticles, isSheetsLoaded]);
 
   // Scroll Slider Helper
   const scrollSlider = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
@@ -2449,33 +2534,49 @@ export default function App() {
 
   // Article Select Helper with Recently Viewed History Tracking and URL Routing
   const handleSelectArticle = (news: NewsItem) => {
+    if (!news) return;
+    setMissingArticleQuery(null);
     setSelectedNewsArticle(news);
+    setIsAiSummaryExpanded(false);
     if (news.category) {
       trackCategoryClick(news.category);
     }
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('haber', news.id);
-      window.history.pushState({ haberId: news.id }, '', url.toString());
+    try {
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        url.searchParams.set('haber', String(news.slug || news.id));
+        window.history.pushState({ haberId: news.id }, '', url.toString());
+      }
+    } catch {
+      // Ignore history API errors
     }
-    if (!recentlyViewedIds.includes(news.id)) {
+    if (news.id && !recentlyViewedIds.includes(news.id)) {
       const updated = [news.id, ...recentlyViewedIds.filter(id => id !== news.id)].slice(0, 6);
       setRecentlyViewedIds(updated);
-      localStorage.setItem('whsk_recently_viewed', JSON.stringify(updated));
+      try {
+        localStorage.setItem('whsk_recently_viewed', JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota errors
+      }
     }
   };
 
   const handleCloseArticle = () => {
     setSelectedNewsArticle(null);
+    setMissingArticleQuery(null);
     setIsAiSummaryExpanded(false);
     setAudioProgress(0);
     stopSpeech();
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has('haber') || window.location.hash.includes('haber-')) {
-        url.searchParams.delete('haber');
-        window.history.pushState({}, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams.toString()}` : ''));
+    try {
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('haber') || window.location.hash.includes('haber-')) {
+          url.searchParams.delete('haber');
+          window.history.pushState({}, '', url.pathname + (url.searchParams.toString() ? `?${url.searchParams.toString()}` : ''));
+        }
       }
+    } catch {
+      // Ignore history API errors
     }
   };
 
@@ -3123,7 +3224,7 @@ export default function App() {
 
   return (
     <div className={cn(
-      "min-h-screen flex flex-col transition-colors duration-300 font-sans antialiased selection:bg-[#2563EB] selection:text-white pb-16 lg:pb-0", 
+      "min-h-screen w-full max-w-full overflow-x-hidden flex flex-col transition-colors duration-300 font-sans antialiased selection:bg-[#2563EB] selection:text-white pb-16 lg:pb-0", 
       isDarkMode ? "bg-[#070D19] text-[#F8FAFC]" : "bg-zinc-50 text-zinc-900"
     )}>
       
@@ -3822,6 +3923,46 @@ export default function App() {
             </section>
             )}
 
+            {/* EKSİK / TASLAK / ARŞİVDEKİ ?haber=... İÇİN TEMİZ GERİ DÖNÜŞ EKRANI */}
+            <AnimatePresence>
+              {!selectedNewsArticle && missingArticleQuery && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12 }}
+                  className="fixed inset-0 z-50 bg-[#060913] text-[#F8FAFC] overflow-y-auto w-full min-h-screen flex items-center justify-center p-5 font-sans"
+                >
+                  <div className="max-w-lg w-full bg-[#0D1526] border border-[#1E293B] rounded-2xl overflow-hidden shadow-2xl">
+                    <div className="h-1 w-full bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#F59E0B]" />
+                    <div className="p-6 sm:p-8 space-y-5 text-center">
+                      <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FBBF24] flex items-center justify-center">
+                        <Newspaper size={22} />
+                      </div>
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#38BDF8] block">
+                          WEBDEHEPSEEK İÇERİK KONTROLÜ
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-bold text-[#F8FAFC]">
+                          İçerik bulunamadı veya taslak/arşivde
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+                          Aradığınız <span className="font-mono text-[#FCD34D] break-all">"{missingArticleQuery}"</span> kaydı yayından kaldırılmış, taslak aşamasında veya arşivlenmiş olabilir.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCloseArticle}
+                        className="w-full py-3 px-5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-extrabold rounded-xl transition-all inline-flex items-center justify-center gap-2 shadow-lg"
+                      >
+                        <ArrowLeft size={16} />
+                        <span>Ana Sayfaya Dön</span>
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* ULUSLARARASI HABER AJANSI STANDARTLARINDA TAM EKRAN HABER OKUMA SAYFASI */}
             <AnimatePresence>
               {selectedNewsArticle && (
@@ -3829,8 +3970,13 @@ export default function App() {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 15 }}
-                  className="fixed inset-0 z-50 bg-[#060913] text-white overflow-y-auto w-full min-h-screen font-sans"
+                  className="fixed inset-0 z-50 bg-[#060913] text-white overflow-y-auto overflow-x-hidden w-full min-h-screen font-sans"
                 >
+                  <ErrorBoundary
+                    resetKey={selectedNewsArticle.id}
+                    onReset={handleCloseArticle}
+                    fallbackTitle="Haber detayı görüntülenirken bir hata yakalandı"
+                  >
                   {/* 1. OKUMA İLERLEME ÇUBUĞU */}
                   <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-900">
                     <div 
@@ -4006,13 +4152,13 @@ export default function App() {
                         <div className="space-y-1">
                           <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-bold">🧠 Konunun Özü</span>
                           <p className="text-zinc-300 leading-relaxed font-sans font-medium">
-                            {selectedNewsArticle.pSeoData?.quickDecision?.winner || selectedNewsArticle.title.split(':').slice(-1)[0]?.trim() || "Sektörel ve teknolojik inovasyon analizi."}
+                            {selectedNewsArticle.pSeoData?.quickDecision?.winner || String(selectedNewsArticle.title ?? '').split(':').slice(-1)[0]?.trim() || "Sektörel ve teknolojik inovasyon analizi."}
                           </p>
                         </div>
                         <div className="space-y-1">
                           <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-bold">🏢 Sektörel Etki</span>
                           <p className="text-zinc-300 leading-relaxed font-sans font-semibold">
-                            {selectedNewsArticle.category} • <span className="text-[#38BDF8]">{selectedNewsArticle.subcategory}</span>
+                            {selectedNewsArticle.category || 'Teknoloji & Kodlama'} • <span className="text-[#38BDF8]">{selectedNewsArticle.subcategory || selectedNewsArticle.category || 'Gündem'}</span>
                           </p>
                         </div>
                         <div className="space-y-1">
@@ -4032,18 +4178,19 @@ export default function App() {
                     <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#0D1526] border border-zinc-800/80 rounded-2xl text-xs">
                       <div 
                         onClick={() => {
-                          const matchAuth = AUTHORS_LIST.find(a => a.name === selectedNewsArticle.author) || AUTHORS_LIST[0];
+                          const authorName = String(selectedNewsArticle.author || 'WebdeHepSeeK Editör Masası');
+                          const matchAuth = AUTHORS_LIST.find(a => a.name === authorName) || AUTHORS_LIST[0];
                           setSelectedAuthorProfile(matchAuth);
                         }}
                         className="flex items-center gap-3 cursor-pointer group"
                       >
                         <div className="w-10 h-10 rounded-full bg-[#2563EB] text-white font-serif font-extrabold flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition-transform shadow-md">
-                          {selectedNewsArticle.author.slice(0, 1)}
+                          {String(selectedNewsArticle.author || 'W').slice(0, 1).toUpperCase()}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-white text-sm group-hover:text-[#38BDF8] transition-colors">
-                              {selectedNewsArticle.author}
+                              {selectedNewsArticle.author || 'WebdeHepSeeK Editör Masası'}
                             </span>
                             <span className="text-[10px] bg-zinc-800 text-[#38BDF8] px-2 py-0.5 rounded font-mono font-semibold">
                               {selectedNewsArticle.authorTitle || 'Kıdemli Yazar'}
@@ -4232,7 +4379,7 @@ export default function App() {
                                 <strong className="text-[#38BDF8]">Önerilen Seçim:</strong> {selectedNewsArticle.pSeoData.quickDecision.winner}
                               </p>
                               <ul className="space-y-1.5 text-xs text-zinc-400 list-disc pl-5 leading-relaxed">
-                                {selectedNewsArticle.pSeoData.quickDecision.points.map((pt: string, idx: number) => (
+                                {(Array.isArray(selectedNewsArticle.pSeoData.quickDecision.points) ? selectedNewsArticle.pSeoData.quickDecision.points : []).map((pt: string, idx: number) => (
                                   <li key={idx}>{pt}</li>
                                 ))}
                               </ul>
@@ -4247,15 +4394,15 @@ export default function App() {
                                 <table className="w-full text-left border-collapse text-xs">
                                   <thead>
                                     <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
-                                      {selectedNewsArticle.pSeoData.table.headers.map((h: string, idx: number) => (
+                                      {(Array.isArray(selectedNewsArticle.pSeoData.table.headers) ? selectedNewsArticle.pSeoData.table.headers : []).map((h: string, idx: number) => (
                                         <th key={idx} className="p-4">{h}</th>
                                       ))}
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-zinc-800/60 text-zinc-400">
-                                    {selectedNewsArticle.pSeoData.table.rows.map((row: string[], rowIdx: number) => (
+                                    {(Array.isArray(selectedNewsArticle.pSeoData.table.rows) ? selectedNewsArticle.pSeoData.table.rows : []).map((row: string[], rowIdx: number) => (
                                       <tr key={rowIdx} className="hover:bg-zinc-900/30 transition-colors">
-                                        {row.map((cell: string, cellIdx: number) => (
+                                        {(Array.isArray(row) ? row : []).map((cell: string, cellIdx: number) => (
                                           <td key={cellIdx} className={cn("p-4", cellIdx === 0 ? "font-semibold text-zinc-300 font-sans" : "font-mono text-[#38BDF8]/90")}>
                                             {cell}
                                           </td>
@@ -4328,15 +4475,15 @@ export default function App() {
                                 <table className="w-full text-left border-collapse text-xs">
                                   <thead>
                                     <tr className="bg-zinc-900 border-b border-zinc-800 text-zinc-300 font-semibold font-mono">
-                                      {selectedNewsArticle.pSeoData.table.headers.map((h: string, idx: number) => (
+                                      {(Array.isArray(selectedNewsArticle.pSeoData.table.headers) ? selectedNewsArticle.pSeoData.table.headers : []).map((h: string, idx: number) => (
                                         <th key={idx} className="p-4">{h}</th>
                                       ))}
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-zinc-800/60 text-zinc-400">
-                                    {selectedNewsArticle.pSeoData.table.rows.map((row: string[], rowIdx: number) => (
+                                    {(Array.isArray(selectedNewsArticle.pSeoData.table.rows) ? selectedNewsArticle.pSeoData.table.rows : []).map((row: string[], rowIdx: number) => (
                                       <tr key={rowIdx} className="hover:bg-zinc-900/30 transition-colors">
-                                        {row.map((cell: string, cellIdx: number) => (
+                                        {(Array.isArray(row) ? row : []).map((cell: string, cellIdx: number) => (
                                           <td key={cellIdx} className={cn("p-4", cellIdx === 0 ? "font-semibold text-zinc-300 font-sans" : "font-mono text-zinc-300")}>
                                             {cell}
                                           </td>
@@ -4350,7 +4497,7 @@ export default function App() {
                           )}
 
                           {/* Tasarruf İpuçları */}
-                          {selectedNewsArticle.pSeoData.savings && (
+                          {Array.isArray(selectedNewsArticle.pSeoData.savings) && selectedNewsArticle.pSeoData.savings.length > 0 && (
                             <div className="p-5 bg-emerald-950/20 border border-emerald-500/20 rounded-2xl space-y-3 text-left">
                               <h4 className="text-xs font-bold text-emerald-400 flex items-center gap-2 uppercase tracking-widest font-mono">
                                 <Smile size={14} />
@@ -4377,7 +4524,7 @@ export default function App() {
                           </div>
 
                           {/* Adım Adım İşlemler */}
-                          {selectedNewsArticle.pSeoData.steps && (
+                          {Array.isArray(selectedNewsArticle.pSeoData.steps) && selectedNewsArticle.pSeoData.steps.length > 0 && (
                             <div className="space-y-4 text-left">
                               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">🛠️ Sıralı Kurulum ve Uygulama Adımları</span>
                               <div className="space-y-3">
@@ -4387,8 +4534,8 @@ export default function App() {
                                       {idx + 1}
                                     </span>
                                     <div className="space-y-1">
-                                      <h4 className="text-xs font-bold text-white font-sans">{step.heading}</h4>
-                                      <p className="text-xs text-zinc-400 leading-relaxed font-sans">{step.body}</p>
+                                      <h4 className="text-xs font-bold text-white font-sans">{step?.heading || `Adım ${idx + 1}`}</h4>
+                                      <p className="text-xs text-zinc-400 leading-relaxed font-sans">{step?.body || ''}</p>
                                     </div>
                                   </div>
                                 ))}
@@ -4432,7 +4579,7 @@ export default function App() {
                                 Güçlü Yönleri (Artılar)
                               </h4>
                               <ul className="space-y-2 text-xs text-zinc-300 font-sans leading-relaxed list-inside list-disc">
-                                {selectedNewsArticle.pSeoData.pros.map((p: string, idx: number) => (
+                                {(Array.isArray(selectedNewsArticle.pSeoData.pros) ? selectedNewsArticle.pSeoData.pros : []).map((p: string, idx: number) => (
                                   <li key={idx} className="pl-1">{p}</li>
                                 ))}
                               </ul>
@@ -4443,7 +4590,7 @@ export default function App() {
                                 Zayıf Yönleri (Eksiler)
                               </h4>
                               <ul className="space-y-2 text-xs text-zinc-300 font-sans leading-relaxed list-inside list-disc">
-                                {selectedNewsArticle.pSeoData.cons.map((c: string, idx: number) => (
+                                {(Array.isArray(selectedNewsArticle.pSeoData.cons) ? selectedNewsArticle.pSeoData.cons : []).map((c: string, idx: number) => (
                                   <li key={idx} className="pl-1">{c}</li>
                                 ))}
                               </ul>
@@ -4468,31 +4615,31 @@ export default function App() {
                       )}
 
                       {/* DEFAULT BODY SECTIONS */}
-                      {selectedNewsArticle.sections ? (
+                      {Array.isArray(selectedNewsArticle.sections) && selectedNewsArticle.sections.length > 0 ? (
                         (() => {
                           let wordCounter = 0;
                           return selectedNewsArticle.sections.map((sec, idx) => {
-                            const sectionWords = sec.body.split(/\s+/).length;
+                            const safeHeading = String(sec?.heading ?? `Bölüm ${idx + 1}`);
+                            const safeBody = String(sec?.body ?? '');
+                            const sectionWords = safeBody.split(/\s+/).filter(Boolean).length;
                             wordCounter += sectionWords;
                             
-                            // Decide if we should place a subsequent ad
                             const showSubsequentAd = idx > 1 && wordCounter >= 300;
                             if (showSubsequentAd) {
-                              wordCounter = 0; // reset counter after placement
+                              wordCounter = 0;
                             }
 
                             return (
-                              <React.Fragment key={sec.id}>
-                                <div id={sec.id} className="space-y-3 pt-2 text-left">
+                              <React.Fragment key={sec?.id || `sec-${idx}`}>
+                                <div id={sec?.id || `sec-${idx}`} className="space-y-3 pt-2 text-left">
                                   <h3 className="text-xl sm:text-2xl font-serif font-bold text-white border-b border-zinc-800 pb-2">
-                                    {sec.heading}
+                                    {safeHeading}
                                   </h3>
-                                  <p className="text-zinc-300 leading-relaxed font-sans">
-                                    {sec.body}
+                                  <p className="text-zinc-300 leading-relaxed font-sans whitespace-pre-line break-words">
+                                    {safeBody}
                                   </p>
                                 </div>
 
-                                {/* First ad after paragraph 3 (idx === 1 is 2nd block after the main lead excerpt) */}
                                 {idx === 1 && (
                                   <div className="space-y-6 my-8 font-sans">
                                     <AdSenseSlot format="in-feed" />
@@ -4500,7 +4647,6 @@ export default function App() {
                                   </div>
                                 )}
 
-                                {/* Subsequent ads placed every 300 words */}
                                 {showSubsequentAd && (
                                   <div className="space-y-6 my-8 font-sans">
                                     <AdSenseSlot format="in-feed" />
@@ -4845,18 +4991,19 @@ export default function App() {
                     {/* YAZAR BİYOGRAFİ KARTI */}
                     <div 
                       onClick={() => {
-                        const matchAuth = AUTHORS_LIST.find(a => a.name === selectedNewsArticle.author) || AUTHORS_LIST[0];
+                        const authorName = String(selectedNewsArticle.author || 'WebdeHepSeeK Editör Masası');
+                        const matchAuth = AUTHORS_LIST.find(a => a.name === authorName) || AUTHORS_LIST[0];
                         setSelectedAuthorProfile(matchAuth);
                       }}
                       className="p-5 bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] rounded-2xl flex items-start gap-4 shadow-md cursor-pointer transition-all group my-6"
                     >
                       <div className="w-12 h-12 rounded-full bg-[#2563EB] text-white font-serif font-extrabold flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
-                        {selectedNewsArticle.author.slice(0, 1)}
+                        {String(selectedNewsArticle.author || 'W').slice(0, 1).toUpperCase()}
                       </div>
                       <div className="space-y-1 text-xs">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white text-sm group-hover:text-[#38BDF8] transition-colors">
-                            {selectedNewsArticle.author}
+                            {selectedNewsArticle.author || 'WebdeHepSeeK Editör Masası'}
                           </span>
                           <span className="text-[10px] bg-zinc-800 text-[#38BDF8] px-2 py-0.5 rounded font-mono">
                             {selectedNewsArticle.authorTitle || 'Kıdemli Yazar'}
@@ -4965,8 +5112,7 @@ export default function App() {
                             <div 
                               key={rel.id} 
                               onClick={() => {
-                                setSelectedNewsArticle(rel);
-                                setIsAiSummaryExpanded(false);
+                                handleSelectArticle(rel);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
                               className="bg-[#0D1526] border border-zinc-800 hover:border-[#2563EB] p-4 rounded-2xl cursor-pointer space-y-2 transition-all hover:-translate-y-1 group"
@@ -4997,12 +5143,7 @@ export default function App() {
                     {/* EN ALT GERİ DÖNÜŞ BUTONU */}
                     <div className="pt-8 text-center border-t border-zinc-800">
                       <button 
-                        onClick={() => {
-                          setSelectedNewsArticle(null);
-                          setIsAiSummaryExpanded(false);
-                          setAudioProgress(0);
-                          stopSpeech();
-                        }}
+                        onClick={handleCloseArticle}
                         className="px-6 py-3 bg-[#2563EB] text-white font-extrabold text-xs uppercase rounded-xl hover:brightness-110 shadow-lg transition-all inline-flex items-center gap-2"
                       >
                         <ArrowLeft size={16} />
@@ -5010,6 +5151,7 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+                  </ErrorBoundary>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -6192,6 +6334,13 @@ ${gscTag ? `\n<!-- Google Search Console Verification -->\n${gscTag}` : ''}`}
                 onError={(e) => {
                   const target = e.currentTarget;
                   if (!target.dataset.fbApplied) {
+                    target.dataset.fbApplied = '1';
+                    target.src = generateCategorySvgFallback('Teknoloji & Kodlama', 'WebdeHepSeeK Görsel Önizleme');
+                  }
+                }}
+                onLoad={(e) => {
+                  const target = e.currentTarget;
+                  if (target.naturalWidth === 0 && !target.dataset.fbApplied) {
                     target.dataset.fbApplied = '1';
                     target.src = generateCategorySvgFallback('Teknoloji & Kodlama', 'WebdeHepSeeK Görsel Önizleme');
                   }

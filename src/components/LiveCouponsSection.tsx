@@ -24,47 +24,71 @@ export const LiveCouponsSection: React.FC<LiveCouponsSectionProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [votedMap, setVotedMap] = useState<Record<string, 'worked' | 'failed'>>({});
 
+  const safeCoupons = useMemo(
+    () =>
+      (Array.isArray(coupons) ? coupons : [])
+        .filter(Boolean)
+        .map((c, idx) => ({
+          ...c,
+          id: String(c.id ?? `cpn-${idx}`),
+          brand: String(c.brand ?? 'WebdeHepSeeK Fırsat') || 'WebdeHepSeeK Fırsat',
+          category: String(c.category ?? 'Canlı Kuponlar') || 'Canlı Kuponlar',
+          discountRate: String(c.discountRate ?? 'Özel İndirim') || 'Özel İndirim',
+          title: String(c.title ?? `${c.brand || 'Aktif'} İndirim Kodu`),
+          description: String(c.description ?? 'Topluluk tarafından kontrol edilen aktif kampanya kodu.'),
+          code: String(c.code ?? 'KOD-AKTIF') || 'KOD-AKTIF',
+          lastCheckedMinutes: Math.max(1, Number(c.lastCheckedMinutes) || 10),
+          affiliateUrl: String(c.affiliateUrl ?? 'https://webdehepseek.com') || 'https://webdehepseek.com',
+          workedCount: Math.max(0, Number(c.workedCount) || 0),
+          failedCount: Math.max(0, Number(c.failedCount) || 0)
+        })),
+    [coupons]
+  );
+
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(coupons.map(c => c.category))).filter(Boolean);
+    const unique = Array.from(new Set(safeCoupons.map(c => c.category))).filter(Boolean);
     return ['Tümü', ...unique];
-  }, [coupons]);
+  }, [safeCoupons]);
 
   const visibleCoupons = useMemo(() => {
     if (compact) {
       if (!activeCategory || activeCategory === 'Canlı Kuponlar') {
-        return coupons.slice(0, 3);
+        return safeCoupons.slice(0, 3);
       }
-      const lower = activeCategory.toLowerCase();
-      const matched = coupons.filter(
+      const lower = String(activeCategory).toLowerCase();
+      const matched = safeCoupons.filter(
         c => c.category.toLowerCase().includes(lower) || lower.includes(c.category.toLowerCase())
       );
       if (matched.length >= 3) return matched.slice(0, 3);
       const used = new Set(matched.map(m => m.id));
-      const rest = coupons.filter(c => !used.has(c.id));
+      const rest = safeCoupons.filter(c => !used.has(c.id));
       return [...matched, ...rest].slice(0, 3);
     }
 
-    if (selectedFilter === 'Tümü') return coupons;
-    return coupons.filter(c => c.category === selectedFilter);
-  }, [coupons, activeCategory, compact, selectedFilter]);
+    if (selectedFilter === 'Tümü') return safeCoupons;
+    return safeCoupons.filter(c => c.category === selectedFilter);
+  }, [safeCoupons, activeCategory, compact, selectedFilter]);
 
   const handleCopyAndRedirect = (coupon: LiveCoupon) => {
+    const safeCode = String(coupon.code || 'KOD-AKTIF');
+    const safeBrand = String(coupon.brand || 'Mağaza');
+    const safeLink = String(coupon.affiliateUrl || 'https://webdehepseek.com');
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(coupon.code).catch(() => {});
+      navigator.clipboard.writeText(safeCode).catch(() => {});
     }
     setCopiedId(coupon.id);
-    onShowToast(`✓ Kopyalandı (${coupon.code}) — ${coupon.brand} açılıyor...`);
+    onShowToast(`✓ Kopyalandı (${safeCode}) — ${safeBrand} açılıyor...`);
 
     postSheetsAction('trackClick', {
       source: compact ? 'category_coupon_strip' : 'live_coupons_hub',
       couponId: coupon.id,
-      brand: coupon.brand,
+      brand: safeBrand,
       category: coupon.category,
-      code: coupon.code,
-      affiliateUrl: coupon.affiliateUrl
+      code: safeCode,
+      affiliateUrl: safeLink
     });
 
-    window.open(coupon.affiliateUrl, '_blank', 'noopener,noreferrer');
+    window.open(safeLink, '_blank', 'noopener,noreferrer');
 
     setTimeout(() => {
       setCopiedId(prev => (prev === coupon.id ? null : prev));

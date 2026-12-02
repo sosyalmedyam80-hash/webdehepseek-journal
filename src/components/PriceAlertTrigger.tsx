@@ -37,9 +37,14 @@ export const PriceAlertTrigger: React.FC<PriceAlertTriggerProps> = ({
       setIsSubscribed(true);
       onShowToast('🔔 Fiyat alarmınız kuruldu! İndirim anında bilgilendirileceksiniz.');
 
-      const savedAlerts = JSON.parse(localStorage.getItem('whsk_price_alerts') || '[]');
-      savedAlerts.push({ email: email.trim(), itemTitle, currentPrice, date: new Date().toISOString() });
-      localStorage.setItem('whsk_price_alerts', JSON.stringify(savedAlerts));
+      try {
+        const savedAlerts = JSON.parse(localStorage.getItem('whsk_price_alerts') || '[]');
+        const list = Array.isArray(savedAlerts) ? savedAlerts : [];
+        list.push({ email: email.trim(), itemTitle, currentPrice, date: new Date().toISOString() });
+        localStorage.setItem('whsk_price_alerts', JSON.stringify(list));
+      } catch {
+        // Ignore storage errors
+      }
     }, 500);
   };
 

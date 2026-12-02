@@ -8,39 +8,49 @@ export interface InArticlePollProps {
 }
 
 export const InArticlePoll: React.FC<InArticlePollProps> = ({ articleId, title }) => {
-  const storageKey = `whsk_poll_voted_${articleId}`;
+  const safeId = String(articleId ?? 'poll-default');
+  const safeTitle = String(title ?? '');
+  const storageKey = `whsk_poll_voted_${safeId}`;
 
   const initialVotes = useMemo(() => {
     let hash = 0;
-    for (let i = 0; i < articleId.length; i++) {
-      hash = articleId.charCodeAt(i) + ((hash << 5) - hash);
+    for (let i = 0; i < safeId.length; i++) {
+      hash = safeId.charCodeAt(i) + ((hash << 5) - hash);
     }
     const yesCount = Math.abs((hash % 150) + 90);
     const noCount = Math.abs(((hash >> 3) % 70) + 28);
     return { yes: yesCount, no: noCount };
-  }, [articleId]);
+  }, [safeId]);
 
   const [votedOption, setVotedOption] = useState<'yes' | 'no' | null>(null);
   const [votes, setVotes] = useState({ yes: initialVotes.yes, no: initialVotes.no });
 
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === 'yes' || saved === 'no') {
-      setVotedOption(saved);
-      setVotes({
-        yes: saved === 'yes' ? initialVotes.yes + 1 : initialVotes.yes,
-        no: saved === 'no' ? initialVotes.no + 1 : initialVotes.no
-      });
-    } else {
-      setVotedOption(null);
-      setVotes({ yes: initialVotes.yes, no: initialVotes.no });
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved === 'yes' || saved === 'no') {
+        setVotedOption(saved);
+        setVotes({
+          yes: saved === 'yes' ? initialVotes.yes + 1 : initialVotes.yes,
+          no: saved === 'no' ? initialVotes.no + 1 : initialVotes.no
+        });
+        return;
+      }
+    } catch {
+      // Ignore storage access errors
     }
+    setVotedOption(null);
+    setVotes({ yes: initialVotes.yes, no: initialVotes.no });
   }, [storageKey, initialVotes]);
 
   const handleVote = (option: 'yes' | 'no') => {
     if (votedOption) return;
 
-    localStorage.setItem(storageKey, option);
+    try {
+      localStorage.setItem(storageKey, option);
+    } catch {
+      // Ignore storage quota errors
+    }
     setVotedOption(option);
     setVotes(prev => ({
       ...prev,
@@ -49,8 +59,8 @@ export const InArticlePoll: React.FC<InArticlePollProps> = ({ articleId, title }
 
     postSheetsAction('vote', {
       targetType: 'article_poll',
-      targetId: articleId,
-      title,
+      targetId: safeId,
+      title: safeTitle,
       voteType: option === 'yes' ? 'worth_it' : 'expensive'
     });
   };

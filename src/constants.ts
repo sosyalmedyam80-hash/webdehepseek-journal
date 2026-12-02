@@ -81,6 +81,12 @@ export interface NewsItem {
     analytic: number;
     mindblown: number;
   };
+  slug?: string;
+  status?: string;
+  tags?: string[];
+  rawMarkdown?: string;
+  jsonLd?: Record<string, unknown> | null;
+  affiliateId?: string;
   sections?: ContentSection[];
   pSeoType?: 'comparison' | 'price' | 'howto' | 'review';
   pSeoData?: any;
@@ -402,7 +408,7 @@ export const MOCK_NEWS: NewsItem[] = [
     "subcategory": "Otonom AI Ajanları",
     "subCategory": "Otonom AI Ajanları",
     "date": "18 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&h=675&q=80",
+    "imageUrl": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&h=675&q=80",
     "readTime": "4 dk",
     "author": "AI Masası",
     "authorTitle": "Ajan Sistemleri Raporu",
@@ -447,7 +453,7 @@ export const MOCK_NEWS: NewsItem[] = [
     "subcategory": "Nöromorfik Çipler",
     "subCategory": "Nöromorfik Çipler",
     "date": "15 Ekim 2026",
-    "imageUrl": "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1200&h=675&q=80",
+    "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&h=675&q=80",
     "readTime": "5 dk",
     "author": "Donanım Servisi",
     "authorTitle": "Yarı İletken Mimarisi",

@@ -18,11 +18,15 @@ export const GeoAnswerBox: React.FC<GeoAnswerBoxProps> = ({
   subcategory,
   canonicalUrl = 'https://webdehepseek.com'
 }) => {
-  const accent = getCategoryAccent(category);
+  const safeArticleId = String(articleId ?? 'article');
+  const safeTitle = String(title ?? 'WebdeHepSeeK Analizi');
+  const safeCategory = String(category ?? 'Teknoloji & Kodlama');
+  const safeSubcategory = String(subcategory ?? safeCategory);
+  const accent = getCategoryAccent(safeCategory);
 
   const dynamicAnswer = useMemo(() => {
-    const cleanTitle = title.replace(/[#?]/g, '').trim();
-    const norm = category.toLowerCase();
+    const cleanTitle = safeTitle.replace(/[#?]/g, '').trim();
+    const norm = safeCategory.toLowerCase();
     if (norm.includes('yapay zeka') || norm.includes('otomasyon') || norm.includes('ajan')) {
       return `${cleanTitle} incelemesi, yapay zeka ve otomasyon iş akışlarında somut zaman ve maliyet tasarrufu sağlayan kanıtlanmış mimari kararları özetler. Test verilerimiz doğru kurguyla operasyonel verimlilikte %40’a varan artış elde edildiğini doğrulamaktadır.`;
     }
@@ -33,19 +37,19 @@ export const GeoAnswerBox: React.FC<GeoAnswerBoxProps> = ({
       return `${cleanTitle} analizi, güncel piyasa dinamikleri, toplam sahip olma maliyeti ve risk/getiri dengesi ekseninde karar vermeyi kolaylaştıran doğrulanmış verileri bir araya getirir.`;
     }
     return `${cleanTitle} rehberi, geliştiriciler ve teknoloji profesyonelleri için performans, maliyet ve sürdürülebilirlik kriterleriyle test edilmiş uygulanabilir sonuçlar sunar.`;
-  }, [title, category]);
+  }, [safeTitle, safeCategory]);
 
   const takeaways = useMemo(() => {
     return [
       {
         id: '1',
         label: 'Kritik Odak:',
-        text: `${subcategory} alanında ölçülebilir performans artışı ve maliyet optimizasyonu.`
+        text: `${safeSubcategory} alanında ölçülebilir performans artışı ve maliyet optimizasyonu.`
       },
       {
         id: '2',
         label: 'Sektörel Etki:',
-        text: `${category} ekosisteminde 2026 standartlarına uygun araç ve mimari seçimi.`
+        text: `${safeCategory} ekosisteminde 2026 standartlarına uygun araç ve mimari seçimi.`
       },
       {
         id: '3',
@@ -53,7 +57,7 @@ export const GeoAnswerBox: React.FC<GeoAnswerBoxProps> = ({
         text: 'WebdeHepSeeK Editör Masası tarafından güncel test metrikleriyle onaylanmıştır.'
       }
     ];
-  }, [category, subcategory]);
+  }, [safeCategory, safeSubcategory]);
 
   const jsonLd = useMemo(() => {
     return {
@@ -61,11 +65,11 @@ export const GeoAnswerBox: React.FC<GeoAnswerBoxProps> = ({
       '@graph': [
         {
           '@type': 'FAQPage',
-          '@id': `${canonicalUrl}#faq-${articleId}`,
+          '@id': `${canonicalUrl}#faq-${safeArticleId}`,
           mainEntity: [
             {
               '@type': 'Question',
-              name: `${title} hakkında en güncel ve doğrulanmış özet bilgi nedir?`,
+              name: `${safeTitle} hakkında en güncel ve doğrulanmış özet bilgi nedir?`,
               acceptedAnswer: {
                 '@type': 'Answer',
                 text: dynamicAnswer

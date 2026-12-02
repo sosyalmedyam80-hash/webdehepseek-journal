@@ -21,22 +21,41 @@ export const CouponHubCard: React.FC<CouponHubCardProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [votedMap, setVotedMap] = useState<Record<string, 'worked' | 'failed'>>({});
 
+  const safeCoupons = (Array.isArray(coupons) ? coupons : [])
+    .filter(Boolean)
+    .map((c, idx) => ({
+      ...c,
+      id: String(c.id ?? `hub-cpn-${idx}`),
+      brand: String(c.brand ?? 'WebdeHepSeeK') || 'WebdeHepSeeK',
+      discountRate: String(c.discountRate ?? 'Özel İndirim') || 'Özel İndirim',
+      title: String(c.title ?? 'Aktif İndirim Fırsatı'),
+      description: String(c.description ?? 'Topluluk tarafından doğrulanan indirim kodu.'),
+      code: String(c.code ?? 'KOD-AKTIF') || 'KOD-AKTIF',
+      lastCheckedMinutes: Math.max(1, Number(c.lastCheckedMinutes) || 10),
+      affiliateUrl: String(c.affiliateUrl ?? 'https://webdehepseek.com') || 'https://webdehepseek.com',
+      workedCount: Math.max(0, Number(c.workedCount) || 0),
+      failedCount: Math.max(0, Number(c.failedCount) || 0)
+    }));
+
   const handleCopyAndGo = (coupon: LiveCoupon) => {
+    const safeCode = String(coupon.code || 'KOD-AKTIF');
+    const safeBrand = String(coupon.brand || 'Mağaza');
+    const safeLink = String(coupon.affiliateUrl || 'https://webdehepseek.com');
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(coupon.code).catch(() => {});
+      navigator.clipboard.writeText(safeCode).catch(() => {});
     }
     setCopiedId(coupon.id);
-    onShowToast(`✓ Kopyalandı (${coupon.code}) — ${coupon.brand} mağazasına yönlendiriliyor...`);
+    onShowToast(`✓ Kopyalandı (${safeCode}) — ${safeBrand} mağazasına yönlendiriliyor...`);
 
     postSheetsAction('trackClick', {
       source: 'sidebar_coupon_hub',
       couponId: coupon.id,
-      brand: coupon.brand,
-      code: coupon.code,
-      affiliateUrl: coupon.affiliateUrl
+      brand: safeBrand,
+      code: safeCode,
+      affiliateUrl: safeLink
     });
 
-    window.open(coupon.affiliateUrl, '_blank', 'noopener,noreferrer');
+    window.open(safeLink, '_blank', 'noopener,noreferrer');
 
     setTimeout(() => {
       setCopiedId(prev => (prev === coupon.id ? null : prev));
@@ -78,7 +97,7 @@ export const CouponHubCard: React.FC<CouponHubCardProps> = ({
         </div>
 
         <div className="space-y-3">
-          {coupons.map((coupon) => {
+          {safeCoupons.map((coupon) => {
             const total = coupon.workedCount + coupon.failedCount;
             const successRate = total > 0 ? Math.round((coupon.workedCount / total) * 100) : 95;
             const userVote = votedMap[coupon.id];

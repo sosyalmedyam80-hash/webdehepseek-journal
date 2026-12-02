@@ -20,42 +20,71 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
   onVoteComparison,
   onShowToast
 }) => {
+  const safePresets = useMemo(
+    () => (Array.isArray(presets) ? presets.filter(Boolean) : []),
+    [presets]
+  );
+
+  const allTools = useMemo(() => {
+    const map = new Map<string, ComparisonToolOption>();
+    COMPARISON_TOOLS.forEach(t => map.set(t.id, t));
+    safePresets.forEach(p => {
+      if (p.customToolA?.id) map.set(p.customToolA.id, p.customToolA);
+      if (p.customToolB?.id) map.set(p.customToolB.id, p.customToolB);
+    });
+    return Array.from(map.values());
+  }, [safePresets]);
+
   const initialPreset = useMemo(() => {
-    return presets.find(p => p.id === initialPresetId) || presets[0];
-  }, [presets, initialPresetId]);
+    return safePresets.find(p => p.id === initialPresetId) || safePresets[0];
+  }, [safePresets, initialPresetId]);
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(initialPreset?.id || 'cmp-claude-gpt');
-  const [toolAId, setToolAId] = useState<string>(initialPreset?.toolAId || 'claude-37');
-  const [toolBId, setToolBId] = useState<string>(initialPreset?.toolBId || 'gpt-4o');
+  const [toolAId, setToolAId] = useState<string>(initialPreset?.toolAId || allTools[0]?.id || 'claude-37');
+  const [toolBId, setToolBId] = useState<string>(initialPreset?.toolBId || allTools[1]?.id || 'gpt-4o');
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [votedMap, setVotedMap] = useState<Record<string, 'worth_it' | 'expensive'>>({});
 
+  React.useEffect(() => {
+    if (!initialPresetId) return;
+    const match = safePresets.find(p => p.id === initialPresetId);
+    if (match) {
+      setSelectedPresetId(match.id);
+      setToolAId(match.toolAId);
+      setToolBId(match.toolBId);
+    }
+  }, [initialPresetId, safePresets]);
+
   const toolA: ComparisonToolOption = useMemo(
-    () => COMPARISON_TOOLS.find(t => t.id === toolAId) || COMPARISON_TOOLS[0],
-    [toolAId]
+    () => allTools.find(t => t.id === toolAId) || allTools[0] || COMPARISON_TOOLS[0],
+    [allTools, toolAId]
   );
 
   const toolB: ComparisonToolOption = useMemo(
-    () => COMPARISON_TOOLS.find(t => t.id === toolBId) || COMPARISON_TOOLS[1],
-    [toolBId]
+    () => allTools.find(t => t.id === toolBId) || allTools[1] || COMPARISON_TOOLS[1],
+    [allTools, toolBId]
   );
 
   const activePreset = useMemo(() => {
     return (
-      presets.find(p => p.toolAId === toolA.id && p.toolBId === toolB.id) ||
-      presets.find(p => p.id === selectedPresetId) ||
-      presets[0]
+      safePresets.find(p => p.toolAId === toolA.id && p.toolBId === toolB.id) ||
+      safePresets.find(p => p.id === selectedPresetId) ||
+      safePresets[0]
     );
-  }, [presets, toolA.id, toolB.id, selectedPresetId]);
+  }, [safePresets, toolA.id, toolB.id, selectedPresetId]);
+
+  const scoreA = Number.isFinite(Number(toolA.overallScore)) ? Number(toolA.overallScore) : 8.8;
+  const scoreB = Number.isFinite(Number(toolB.overallScore)) ? Number(toolB.overallScore) : 8.5;
 
   const voteKey = `${toolA.id}__vs__${toolB.id}`;
-  const worthItCount = activePreset ? activePreset.worthItVotes : 240;
-  const expensiveCount = activePreset ? activePreset.expensiveVotes : 58;
+  const worthItCount = Math.max(0, Number(activePreset?.worthItVotes ?? 240) || 0);
+  const expensiveCount = Math.max(0, Number(activePreset?.expensiveVotes ?? 58) || 0);
   const totalVotes = worthItCount + expensiveCount;
   const worthItPct = totalVotes > 0 ? Math.round((worthItCount / totalVotes) * 100) : 80;
   const expensivePct = 100 - worthItPct;
 
-  const winner = toolA.overallScore >= toolB.overallScore ? toolA : toolB;
+  const winner = scoreA >= scoreB ? toolA : toolB;
+  const winnerScore = scoreA >= scoreB ? scoreA : scoreB;
 
   const handleSelectPreset = (preset: ComparisonPreset) => {
     setSelectedPresetId(preset.id);
@@ -150,7 +179,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
 
           {/* Preset Quick Chips */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            {presets.map(preset => {
+            {safePresets.map(preset => {
               const isSelected = preset.toolAId === toolA.id && preset.toolBId === toolB.id;
               return (
                 <button
@@ -178,7 +207,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
               onChange={(e) => setToolAId(e.target.value)}
               className="w-full bg-[#060913] border border-[#1E293B] focus:border-[#F59E0B] text-[#F8FAFC] text-xs font-bold rounded-xl px-3 py-2.5 outline-none"
             >
-              {COMPARISON_TOOLS.map(tool => (
+              {allTools.map(tool => (
                 <option key={`opt-a-${tool.id}`} value={tool.id}>
                   {tool.name} ({tool.category})
                 </option>
@@ -199,7 +228,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
               onChange={(e) => setToolBId(e.target.value)}
               className="w-full bg-[#060913] border border-[#1E293B] focus:border-[#38BDF8] text-[#F8FAFC] text-xs font-bold rounded-xl px-3 py-2.5 outline-none"
             >
-              {COMPARISON_TOOLS.map(tool => (
+              {allTools.map(tool => (
                 <option key={`opt-b-${tool.id}`} value={tool.id}>
                   {tool.name} ({tool.category})
                 </option>
@@ -240,21 +269,23 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                       <p className="text-xs text-[#94A3B8]">{tool.tagline}</p>
                     </div>
                     <div className="text-right shrink-0 bg-[#060913] border border-[#1E293B] rounded-xl px-3 py-2">
-                      <div className={`text-xl font-mono font-black ${accentText}`}>{tool.overallScore.toFixed(1)}</div>
+                      <div className={`text-xl font-mono font-black ${accentText}`}>
+                        {(Number.isFinite(Number(tool.overallScore)) ? Number(tool.overallScore) : 8.5).toFixed(1)}
+                      </div>
                       <div className="text-[9px] font-mono text-[#94A3B8]">/ 10 PUAN</div>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs bg-[#0B1220] border border-[#1E293B] rounded-xl px-3.5 py-2.5">
                     <span className="text-[#94A3B8]">Başlangıç Fiyatı</span>
-                    <span className="font-mono font-bold text-[#F8FAFC]">{tool.startingPrice}</span>
+                    <span className="font-mono font-bold text-[#F8FAFC]">{tool.startingPrice || 'Ücretsiz / Pro'}</span>
                   </div>
 
                   {/* Pros & Cons */}
                   <div className="space-y-2.5">
                     <div className="space-y-1.5">
                       <span className="text-[10px] font-mono uppercase font-bold text-[#34D399]">Artılar</span>
-                      {tool.pros.map((pro, i) => (
+                      {(Array.isArray(tool.pros) && tool.pros.length > 0 ? tool.pros : ['Yüksek verimlilik ve güncel ekosistem']).map((pro, i) => (
                         <div key={i} className="flex items-start gap-2 text-xs text-[#CBD5E1]">
                           <CheckCircle2 size={14} className="text-[#10B981] shrink-0 mt-0.5" />
                           <span>{pro}</span>
@@ -263,7 +294,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
                     </div>
                     <div className="space-y-1.5 pt-1">
                       <span className="text-[10px] font-mono uppercase font-bold text-[#94A3B8]">Dikkat Edilmesi Gerekenler</span>
-                      {tool.cons.map((con, i) => (
+                      {(Array.isArray(tool.cons) && tool.cons.length > 0 ? tool.cons : ['Gelişmiş özellikler üst planlarda yer alır']).map((con, i) => (
                         <div key={i} className="flex items-start gap-2 text-xs text-[#94A3B8]">
                           <XCircle size={14} className="text-[#F59E0B] shrink-0 mt-0.5" />
                           <span>{con}</span>
@@ -307,9 +338,9 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
             <span className="text-[10px] font-mono uppercase text-[#CBD5E1] hidden sm:inline">TEKNİK METRİK KARŞILAŞTIRMASI</span>
             <span className="text-[#7DD3FC] truncate">{toolB.name}</span>
           </div>
-          {renderMetricBar('Hız & Tepki Süresi', toolA.speedScore, toolB.speedScore)}
-          {renderMetricBar('Fiyat / Performans', toolA.pricePerfScore, toolB.pricePerfScore)}
-          {renderMetricBar('Ekosistem & Entegrasyon', toolA.ecosystemScore, toolB.ecosystemScore)}
+          {renderMetricBar('Hız & Tepki Süresi', Number(toolA.speedScore) || 88, Number(toolB.speedScore) || 85)}
+          {renderMetricBar('Fiyat / Performans', Number(toolA.pricePerfScore) || 86, Number(toolB.pricePerfScore) || 84)}
+          {renderMetricBar('Ekosistem & Entegrasyon', Number(toolA.ecosystemScore) || 90, Number(toolB.ecosystemScore) || 87)}
         </div>
 
         {/* Editor Verdict + Community Voting */}
@@ -322,7 +353,7 @@ export const ComparisonEngine: React.FC<ComparisonEngineProps> = ({
               </span>
               <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
                 {activePreset?.verdict ||
-                  `${winner.name}, ${winner.overallScore.toFixed(1)}/10 genel puanıyla bu ikilide öne çıkıyor. Fiyat/performans önceliğinize göre iki seçeneği de aktif kuponla test edebilirsiniz.`}
+                  `${winner.name}, ${winnerScore.toFixed(1)}/10 genel puanıyla bu ikilide öne çıkıyor. Fiyat/performans önceliğinize göre iki seçeneği de aktif kuponla test edebilirsiniz.`}
               </p>
             </div>
           </div>
@@ -392,11 +423,16 @@ export const FeaturedComparisonBox: React.FC<FeaturedComparisonBoxProps> = ({
   onShowToast
 }) => {
   const [voted, setVoted] = useState<'worth_it' | 'expensive' | null>(null);
-  const toolA = COMPARISON_TOOLS.find(t => t.id === preset.toolAId) || COMPARISON_TOOLS[0];
-  const toolB = COMPARISON_TOOLS.find(t => t.id === preset.toolBId) || COMPARISON_TOOLS[1];
+  if (!preset) return null;
+  const toolA = preset.customToolA || COMPARISON_TOOLS.find(t => t.id === preset.toolAId) || COMPARISON_TOOLS[0];
+  const toolB = preset.customToolB || COMPARISON_TOOLS.find(t => t.id === preset.toolBId) || COMPARISON_TOOLS[1];
+  const scoreA = Number.isFinite(Number(toolA.overallScore)) ? Number(toolA.overallScore) : 8.8;
+  const scoreB = Number.isFinite(Number(toolB.overallScore)) ? Number(toolB.overallScore) : 8.5;
 
-  const total = preset.worthItVotes + preset.expensiveVotes;
-  const worthPct = total > 0 ? Math.round((preset.worthItVotes / total) * 100) : 78;
+  const worthVotes = Math.max(0, Number(preset.worthItVotes) || 0);
+  const expVotes = Math.max(0, Number(preset.expensiveVotes) || 0);
+  const total = worthVotes + expVotes;
+  const worthPct = total > 0 ? Math.round((worthVotes / total) * 100) : 78;
 
   const handleQuickVote = (type: 'worth_it' | 'expensive') => {
     if (voted) {
@@ -423,29 +459,31 @@ export const FeaturedComparisonBox: React.FC<FeaturedComparisonBoxProps> = ({
             <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#D97706]/25 text-[#FDE68A] border border-[#FBBF24]/40">
               KIYASLAMA (X vs Y)
             </span>
-            <span className="text-[10px] font-mono text-[#CBD5E1]">{preset.category}</span>
+            <span className="text-[10px] font-mono text-[#CBD5E1]">{preset.category || 'Kıyaslamalar'}</span>
           </div>
-          <h4 className="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug break-words">{preset.title}</h4>
+          <h4 className="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug break-words">
+            {preset.title || `${toolA.name} vs ${toolB.name}`}
+          </h4>
         </div>
 
         <div className="space-y-2">
           <div className="p-3 bg-[#111A2E] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3 min-w-0">
             <div className="min-w-0">
               <span className="text-xs font-bold text-[#F8FAFC] block truncate">{toolA.name}</span>
-              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolA.startingPrice}</span>
+              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolA.startingPrice || 'Pro Plan'}</span>
             </div>
-            <span className="text-sm font-mono font-black text-[#FDE68A] shrink-0">{toolA.overallScore.toFixed(1)}/10</span>
+            <span className="text-sm font-mono font-black text-[#FDE68A] shrink-0">{scoreA.toFixed(1)}/10</span>
           </div>
           <div className="p-3 bg-[#111A2E] border border-[#1E293B] rounded-xl flex items-center justify-between gap-3 min-w-0">
             <div className="min-w-0">
               <span className="text-xs font-bold text-[#F8FAFC] block truncate">{toolB.name}</span>
-              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolB.startingPrice}</span>
+              <span className="text-[11px] text-[#CBD5E1] block truncate">{toolB.startingPrice || 'Pro Plan'}</span>
             </div>
-            <span className="text-sm font-mono font-black text-[#7DD3FC] shrink-0">{toolB.overallScore.toFixed(1)}/10</span>
+            <span className="text-sm font-mono font-black text-[#7DD3FC] shrink-0">{scoreB.toFixed(1)}/10</span>
           </div>
         </div>
 
-        <p className="text-xs text-[#CBD5E1] leading-relaxed line-clamp-2">{preset.verdict}</p>
+        <p className="text-xs text-[#CBD5E1] leading-relaxed line-clamp-2">{preset.verdict || ''}</p>
 
         <div className="space-y-2.5 pt-2.5 border-t border-[#1E293B]">
           <div className="grid grid-cols-2 gap-2">

@@ -34,7 +34,9 @@ export const AffiliateComparisonCard: React.FC<AffiliateComparisonCardProps> = (
     }
   });
 
-  const norm = (category || '').toLowerCase();
+  const safeArticleId = String(articleId ?? 'article');
+  const safeTitle = String(articleTitle ?? 'Teknoloji Ürünü');
+  const norm = String(category ?? '').toLowerCase();
   const shouldShow =
     norm.includes('teknoloji') ||
     norm.includes('kodlama') ||
@@ -51,7 +53,7 @@ export const AffiliateComparisonCard: React.FC<AffiliateComparisonCardProps> = (
   if (!shouldShow) return null;
 
   const getMarketOffers = (title: string): AffiliateItem[] => {
-    const hash = title.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const hash = String(title || 'webdehepseek').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const basePrice = Math.abs((hash % 32000) + 2900);
 
     return [
@@ -85,17 +87,21 @@ export const AffiliateComparisonCard: React.FC<AffiliateComparisonCardProps> = (
     ];
   };
 
-  const prices = getMarketOffers(articleTitle);
+  const prices = getMarketOffers(safeTitle);
 
   const handleCtaClick = (marketplace: string, link: string) => {
-    const key = `${articleId}-${marketplace}`;
+    const key = `${safeArticleId}-${marketplace}`;
     const nextCounts = { ...clickCounts, [key]: (clickCounts[key] || 0) + 1 };
     setClickCounts(nextCounts);
-    localStorage.setItem('whsk_affiliate_clicks', JSON.stringify(nextCounts));
+    try {
+      localStorage.setItem('whsk_affiliate_clicks', JSON.stringify(nextCounts));
+    } catch {
+      // Ignore storage quota errors
+    }
 
     postSheetsAction('trackClick', {
       source: 'affiliate_comparison_card',
-      articleId,
+      articleId: safeArticleId,
       marketplace,
       link
     });

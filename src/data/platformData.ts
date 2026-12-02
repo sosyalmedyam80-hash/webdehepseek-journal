@@ -270,6 +270,8 @@ export interface ComparisonPreset {
   verdict: string;
   worthItVotes: number;
   expensiveVotes: number;
+  customToolA?: ComparisonToolOption;
+  customToolB?: ComparisonToolOption;
 }
 
 export interface AffiliateToolRecommendation {
@@ -1141,7 +1143,7 @@ export const FALLBACK_NEWS_ITEMS: NewsItem[] = [
     'Büyük Dil Modelleri',
     '2026 LLM Benchmark Raporu: Kodlama, Türkçe Doğruluk ve Token Maliyeti',
     'Claude Sonnet 4, GPT-4o, Gemini 2.5 Pro ve DeepSeek R2 modellerini 120 gerçek üretim görevinde yan yana test ettik.',
-    'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&h=675&q=80',
     '9 dk',
     'Ahmet Karadağ',
     'Bugün, 11:40'
@@ -1163,7 +1165,7 @@ export const FALLBACK_NEWS_ITEMS: NewsItem[] = [
     'Yerel LLM',
     'Ollama ve vLLM İle İnternetsiz Kurumsal Yapay Zeka Sunucusu Kurulumu',
     'Hassas şirket verilerini buluta göndermeden tek RTX 5090 veya Mac Studio üzerinde çalışan özel RAG altyapısı.',
-    'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1200&h=675&q=80',
+    'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&h=675&q=80',
     '8 dk',
     'Selin Yılmaz',
     'Dün, 18:50'
@@ -1863,14 +1865,18 @@ export function getGuaranteedTabArticles(
 }
 
 export function getCouponsForCategory(coupons: LiveCoupon[], category: string | null, limit = 4): LiveCoupon[] {
+  const safeList = Array.isArray(coupons) ? coupons.filter(Boolean) : [];
   if (!category || category === 'Canlı Kuponlar') {
-    return coupons.slice(0, limit);
+    return safeList.slice(0, limit);
   }
-  const lower = category.toLowerCase();
-  const direct = coupons.filter(c => c.category.toLowerCase().includes(lower) || lower.includes(c.category.toLowerCase()));
+  const lower = String(category).toLowerCase();
+  const direct = safeList.filter(c => {
+    const cat = String(c.category ?? '').toLowerCase();
+    return cat.includes(lower) || lower.includes(cat);
+  });
   if (direct.length >= limit) return direct.slice(0, limit);
   const used = new Set(direct.map(c => c.id));
-  const fill = coupons.filter(c => !used.has(c.id));
+  const fill = safeList.filter(c => !used.has(c.id));
   return [...direct, ...fill].slice(0, limit);
 }
 
@@ -1878,28 +1884,35 @@ export function getFeaturedComparisonForCategory(
   comparisons: ComparisonPreset[],
   category: string | null
 ): ComparisonPreset {
-  if (!category) return comparisons[0] || FALLBACK_COMPARISONS[0];
-  const lower = category.toLowerCase();
-  const found = comparisons.find(
-    c =>
-      c.category.toLowerCase().includes(lower) ||
-      lower.includes(c.category.toLowerCase()) ||
+  const safeList = Array.isArray(comparisons) && comparisons.length > 0 ? comparisons : FALLBACK_COMPARISONS;
+  if (!category) return safeList[0] || FALLBACK_COMPARISONS[0];
+  const lower = String(category).toLowerCase();
+  const found = safeList.find(c => {
+    const cat = String(c?.category ?? '').toLowerCase();
+    return (
+      cat.includes(lower) ||
+      lower.includes(cat) ||
       (lower.includes('araç') && c.id === 'cmp-cursor-windsurf') ||
       (lower.includes('kupon') && c.id === 'cmp-beehiiv-ghost') ||
       (lower.includes('kıyaslama') && c.id === 'cmp-claude-gpt')
-  );
-  return found || comparisons[0] || FALLBACK_COMPARISONS[0];
+    );
+  });
+  return found || safeList[0] || FALLBACK_COMPARISONS[0];
 }
 
 export function getAffiliateToolForCategory(
   tools: AffiliateToolRecommendation[],
   category: string | null
 ): AffiliateToolRecommendation {
-  const list = tools.length > 0 ? tools : FALLBACK_AFFILIATE_TOOLS;
-  if (!category) return list[0];
-  const lower = category.toLowerCase();
+  const list = Array.isArray(tools) && tools.length > 0 ? tools : FALLBACK_AFFILIATE_TOOLS;
+  if (!category) return list[0] || FALLBACK_AFFILIATE_TOOLS[0];
+  const lower = String(category).toLowerCase();
   return (
-    list.find(t => t.category.toLowerCase() === lower || lower.includes(t.category.toLowerCase()) || t.category.toLowerCase().includes(lower)) ||
-    list[0]
+    list.find(t => {
+      const cat = String(t?.category ?? '').toLowerCase();
+      return cat === lower || (cat && lower.includes(cat)) || cat.includes(lower);
+    }) ||
+    list[0] ||
+    FALLBACK_AFFILIATE_TOOLS[0]
   );
 }

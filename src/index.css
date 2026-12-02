@@ -71,6 +71,13 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
   body {
     @apply bg-[#060913] text-[#F8FAFC] font-sans antialiased;
   }
